@@ -1761,14 +1761,14 @@ export default function App() {
   // 1. Initial Session Loading Indicator
   if (authLoading) {
     return (
-      <div className="min-h-screen w-full bg-[#F2F1ED] dark:bg-[#0B0C0E] flex flex-col items-center justify-center p-4 selection:bg-[#ECBD56]/30 selection:text-current font-sans">
+      <div className="min-h-screen w-full bg-[#F5F7FA] dark:bg-[#080E1A] flex flex-col items-center justify-center p-4 selection:bg-[#0B1E38]/20 dark:selection:bg-[#3B82F6]/30 selection:text-current font-sans">
         <div className="flex flex-col items-center gap-4 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-[#111216] text-[#ECBD56] dark:bg-[#15171C] dark:text-[#ECBD56] border border-black/10 dark:border-white/10 flex items-center justify-center font-bold text-xl shadow-xl animate-pulse">
+          <div className="w-14 h-14 rounded-2xl bg-[#0B1E38] text-white dark:bg-[#111C2E] dark:text-[#60A5FA] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] flex items-center justify-center font-bold text-xl shadow-xl animate-pulse">
             VW
           </div>
           <div className="space-y-1.5">
-            <h2 className="text-base font-bold font-display tracking-tight text-[#111216] dark:text-[#F5F6F8]">Vessel Wash System</h2>
-            <div className="flex items-center justify-center gap-2 text-xs text-[#555962] dark:text-[#989CA6] font-medium">
+            <h2 className="text-base font-bold font-display tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">Vessel Wash System</h2>
+            <div className="flex items-center justify-center gap-2 text-xs text-[#475569] dark:text-[#94A3B8] font-medium">
               <span className="w-3.5 h-3.5 border-2 border-black/20 dark:border-white/20 border-t-black dark:border-t-white rounded-full animate-spin" />
               <span>Verifying authentication session...</span>
             </div>
@@ -1789,9 +1789,9 @@ export default function App() {
   }
 
   return (
-    <div className="w-full h-full min-h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-col items-center bg-[#F2F1ED] dark:bg-[#0B0C0E] text-[#111216] dark:text-[#F5F6F8] selection:bg-[#ECBD56]/30 selection:text-current font-sans">
+    <div className="w-full h-full min-h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-col items-center bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] selection:bg-[#0B1E38]/20 dark:selection:bg-[#3B82F6]/30 selection:text-current font-sans">
       {/* Locked Full-Viewport Shell Container (Mobile: full-width / max 430px, Tablet: md:max-w-3xl, Desktop: lg:max-w-6xl) */}
-      <div className="w-full max-w-full sm:max-w-[430px] md:max-w-3xl lg:max-w-6xl h-full max-h-[100dvh] flex flex-col bg-[#F2F1ED] dark:bg-[#0B0C0E] shadow-2xl relative border-x-0 sm:border-x border-black/[0.07] dark:border-white/[0.08] overflow-hidden">
+      <div className="w-full max-w-full sm:max-w-[430px] md:max-w-3xl lg:max-w-6xl h-full max-h-[100dvh] flex flex-col bg-[#F5F7FA] dark:bg-[#080E1A] shadow-2xl relative border-x-0 sm:border-x border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] overflow-hidden">
         {/* Top Header: strictly static (shrink-0) */}
         <TopAppBar
           title="Vessel Washing"

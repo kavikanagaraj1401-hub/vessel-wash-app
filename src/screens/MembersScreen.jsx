@@ -509,15 +509,15 @@ export function MembersScreen({
   const adminCount = deduplicatedMembersList.filter((m) => isMemberAdmin(m)).length;
 
   return (
-    <div className="space-y-4 pb-6 sm:pb-8 px-4 pt-2 max-w-4xl mx-auto">
+    <div className="space-y-4 pb-6 sm:pb-8 px-4 pt-2 max-w-4xl mx-auto text-[#0F172A] dark:text-[#F8FAFC]">
       {/* 1. Header & Bento Summary Section */}
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-2">
           <div>
-            <h1 className="text-[28px] sm:text-[32px] font-bold tracking-[-0.03em] text-[#F5F6F8] leading-tight">
+            <h1 className="text-[28px] sm:text-[32px] font-bold tracking-[-0.03em] text-[#0F172A] dark:text-[#F8FAFC] leading-tight">
               Members
             </h1>
-            <p className="text-[13px] text-[#989CA6] mt-0.5 tabular-nums">
+            <p className="text-[13px] text-[#475569] dark:text-[#94A3B8] mt-0.5 tabular-nums">
               {deduplicatedMembersList.length} {deduplicatedMembersList.length === 1 ? 'Member' : 'Members'} &bull; Active Roster &amp; Roles
             </p>
           </div>
@@ -529,13 +529,13 @@ export function MembersScreen({
                 size="sm"
                 icon={UserPlus}
                 onClick={handleOpenAdd}
-                className="shadow-2xs rounded-full bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_3px_8px_rgba(245,192,66,0.35)]"
+                className="shadow-xs rounded-full bg-[#0B1E38] hover:bg-[#102A4C] text-white dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] font-bold border border-transparent"
               >
                 Add Member
               </Button>
             ) : (
               <div
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full bg-[#1B1E24] text-[#989CA6] border border-white/[0.08] cursor-not-allowed select-none"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full bg-[#EBF1F8] dark:bg-[#16243B] text-[#475569] dark:text-[#94A3B8] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] cursor-not-allowed select-none"
                 title="Only Administrator can add or edit members"
               >
                 <Lock className="w-3.5 h-3.5" />
@@ -547,39 +547,39 @@ export function MembersScreen({
 
         {/* Bento Stat Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-          <div className="bg-white dark:bg-[#15171C] rounded-[20px] p-3.5 sm:p-4 border border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.16] shadow-[0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)]">
-            <span className="micro-label text-[#555962] dark:text-[#989CA6] block">
+          <div className="bg-white dark:bg-[#111C2E] rounded-[20px] p-3.5 sm:p-4 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-[0_2px_8px_rgba(11,30,56,0.04)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),_0_4px_16px_rgba(0,0,0,0.4)]">
+            <span className="micro-label text-[#475569] dark:text-[#94A3B8] block">
               Active in Rotation
             </span>
-            <div className="font-display text-[24px] sm:text-[26px] font-bold tracking-tight text-[#111216] dark:text-[#F5F6F8] mt-1 tabular-nums">
+            <div className="font-display text-[24px] sm:text-[26px] font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] mt-1 tabular-nums">
               {activeCount}
             </div>
-            <span className="text-[11px] text-[#555962] dark:text-[#64748B] mt-0.5 block">
+            <span className="text-[11px] text-[#475569] dark:text-[#94A3B8] mt-0.5 block">
               Members in wash roster
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#15171C] rounded-[20px] p-3.5 sm:p-4 border border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.16] shadow-[0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)]">
-            <span className="micro-label text-[#555962] dark:text-[#989CA6] block">
+          <div className="bg-white dark:bg-[#111C2E] rounded-[20px] p-3.5 sm:p-4 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-[0_2px_8px_rgba(11,30,56,0.04)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),_0_4px_16px_rgba(0,0,0,0.4)]">
+            <span className="micro-label text-[#475569] dark:text-[#94A3B8] block">
               Inactive
             </span>
-            <div className="font-display text-[24px] sm:text-[26px] font-bold tracking-tight text-[#111216] dark:text-[#F5F6F8] mt-1 tabular-nums">
+            <div className="font-display text-[24px] sm:text-[26px] font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] mt-1 tabular-nums">
               {inactiveCount}
             </div>
-            <span className="text-[11px] text-[#555962] dark:text-[#64748B] mt-0.5 block">
+            <span className="text-[11px] text-[#475569] dark:text-[#94A3B8] mt-0.5 block">
               Paused / on leave
             </span>
           </div>
 
-          <div className="bg-white dark:bg-[#15171C] rounded-[20px] p-3.5 sm:p-4 border border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.16] shadow-[0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)]">
-            <span className="micro-label text-[#555962] dark:text-[#989CA6] block">
+          <div className="bg-white dark:bg-[#111C2E] rounded-[20px] p-3.5 sm:p-4 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-[0_2px_8px_rgba(11,30,56,0.04)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),_0_4px_16px_rgba(0,0,0,0.4)]">
+            <span className="micro-label text-[#475569] dark:text-[#94A3B8] block">
               Admins
             </span>
-            <div className="font-display text-[24px] sm:text-[26px] font-bold tracking-tight text-[#111216] dark:text-[#F5F6F8] mt-1 tabular-nums flex items-baseline gap-1.5">
+            <div className="font-display text-[24px] sm:text-[26px] font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] mt-1 tabular-nums flex items-baseline gap-1.5">
               <span>{adminUserIds.length}</span>
-              <span className="text-xs font-normal text-[#555962] dark:text-[#64748B]">/ 2 max</span>
+              <span className="text-xs font-normal text-[#475569] dark:text-[#94A3B8]">/ 2 max</span>
             </div>
-            <span className="text-[11px] text-[#555962] dark:text-[#64748B] mt-0.5 block truncate">
+            <span className="text-[11px] text-[#475569] dark:text-[#94A3B8] mt-0.5 block truncate">
               Kavipriyan (Primary Admin)
             </span>
           </div>
@@ -588,8 +588,8 @@ export function MembersScreen({
 
       {/* Non-Admin Notice Banner */}
       {!isAdmin && (
-        <div className="p-3.5 rounded-[16px] bg-gold/10 border border-gold/30 text-[#111216] dark:text-[#F5F6F8] text-xs flex items-center gap-2.5">
-          <Lock className="w-4 h-4 text-gold shrink-0" />
+        <div className="p-3.5 rounded-[16px] bg-[#EBF1F8] dark:bg-[#16243B] border border-[#DCE6F2] dark:border-[rgba(148,184,232,0.2)] text-[#0F172A] dark:text-[#F8FAFC] text-xs flex items-center gap-2.5">
+          <Lock className="w-4 h-4 text-[#0B1E38] dark:text-[#60A5FA] shrink-0" />
           <span className="leading-snug">
             <strong>View-Only Mode:</strong> Member additions, credential assignments, role delegation, and removal are restricted to <strong>Kavipriyan (Primary Admin)</strong>.
           </span>
@@ -600,19 +600,19 @@ export function MembersScreen({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         {/* Search Bar */}
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#555962] dark:text-[#989CA6] absolute left-3.5 top-3 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] absolute left-3.5 top-3 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name, code (e.g. M1), or email..."
-            className="w-full h-10 pl-10 pr-9 text-xs bg-[#EAE8E2] dark:bg-[#0D0F13] rounded-full border border-black/[0.08] dark:border-white/[0.08] text-[#111216] dark:text-[#F5F6F8] placeholder-[#555962] dark:placeholder-[#989CA6] focus:outline-none focus:bg-white dark:focus:bg-[#15171C] focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all"
+            className="w-full h-10 pl-10 pr-9 text-xs bg-[#F5F7FA] dark:bg-[#080E1A] rounded-full border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#475569] dark:placeholder-[#94A3B8] focus:outline-none focus:bg-white dark:focus:bg-[#111C2E] focus:border-[#0B1E38] dark:focus:border-[#60A5FA] focus:ring-1 focus:ring-[#0B1E38]/20 dark:focus:ring-[#60A5FA]/20 transition-all"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-2.5 text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8] p-0.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              className="absolute right-3 top-2.5 text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] p-0.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -620,7 +620,7 @@ export function MembersScreen({
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1 bg-[#EAE8E2] dark:bg-[#0D0F13] p-1 rounded-full border border-black/[0.08] dark:border-white/[0.08] overflow-x-auto scrollbar-none shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]">
+        <div className="flex items-center gap-1 bg-[#EBF1F8] dark:bg-[#080E1A] p-1 rounded-full border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] overflow-x-auto scrollbar-none shadow-inner">
           {[
             { id: 'all', label: `All (${members.length})` },
             { id: 'active', label: `Active (${activeCount})` },
@@ -633,8 +633,8 @@ export function MembersScreen({
               onClick={() => setActiveFilter(tab.id)}
               className={`px-3 py-1.5 text-xs font-bold rounded-full transition-all whitespace-nowrap cursor-pointer tabular-nums ${
                 activeFilter === tab.id
-                  ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(245,192,66,0.35)]'
-                  : 'text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8]'
+                  ? 'bg-[#0B1E38] text-white shadow-xs dark:bg-[#F1F5F9] dark:text-[#0B1E38]'
+                  : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]'
               }`}
             >
               {tab.label}
@@ -645,10 +645,10 @@ export function MembersScreen({
 
       {/* 3. Member Cards List */}
       {filteredMembers.length === 0 ? (
-        <div className="text-center py-12 px-4 rounded-[20px] border border-dashed border-black/[0.07] dark:border-white/[0.08] bg-white/50 dark:bg-[#141518]/50">
-          <Users className="w-8 h-8 text-[#555962] dark:text-[#8E8E93] mx-auto mb-2" />
-          <p className="font-display text-sm font-semibold text-[#111216] dark:text-[#F5F5F7]">No members match your criteria</p>
-          <p className="text-xs text-[#555962] dark:text-[#8E8E93] mt-1 max-w-sm mx-auto">
+        <div className="text-center py-12 px-4 rounded-[20px] border border-dashed border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] bg-white/50 dark:bg-[#111C2E]/50">
+          <Users className="w-8 h-8 text-[#475569] dark:text-[#94A3B8] mx-auto mb-2" />
+          <p className="font-display text-sm font-semibold text-[#0F172A] dark:text-[#F8FAFC]">No members match your criteria</p>
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-1 max-w-sm mx-auto">
             {searchQuery
               ? `No results found for "${searchQuery}". Try a different name or clear the filter.`
               : 'There are no members listed under this filter.'}
@@ -660,7 +660,7 @@ export function MembersScreen({
                 setSearchQuery('');
                 setActiveFilter('all');
               }}
-              className="mt-3 text-xs font-bold text-[#111216] dark:text-[#F5F5F7] hover:underline cursor-pointer"
+              className="mt-3 text-xs font-bold text-[#0B1E38] dark:text-[#60A5FA] hover:underline cursor-pointer"
             >
               Clear Search &amp; Filter
             </button>
@@ -684,8 +684,8 @@ export function MembersScreen({
                 key={member.id}
                 className={`group rounded-[20px] border transition-all ${
                   isActive
-                    ? 'bg-white dark:bg-[#15171C] border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.16] shadow-[0_4px_16px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] hover:border-black/15 dark:hover:border-white/20'
-                    : 'bg-white/50 dark:bg-[#15171C]/50 border-black/[0.04] dark:border-white/[0.04] opacity-75'
+                    ? 'bg-white dark:bg-[#111C2E] border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-[0_4px_16px_rgba(11,30,56,0.04)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),_0_4px_16px_rgba(0,0,0,0.4)] hover:border-[#CBD5E1] dark:hover:border-[rgba(148,184,232,0.28)]'
+                    : 'bg-white/50 dark:bg-[#111C2E]/50 border-[#E2E8F0]/60 dark:border-[rgba(148,184,232,0.08)] opacity-75'
                 }`}
               >
                 <div className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -695,10 +695,10 @@ export function MembersScreen({
                     <div
                       className={`w-10 h-10 rounded-[14px] flex items-center justify-center font-bold text-xs shrink-0 select-none tabular-nums ${
                         isPrimary || isThisAdmin
-                          ? 'bg-gradient-to-br from-[#ECBD56] to-[#111216] text-[#F5F6F8] shadow-xs'
+                          ? 'bg-gradient-to-br from-[#0B1E38] to-[#102A4C] dark:from-[#1E293B] dark:to-[#0F172A] text-white dark:text-[#F8FAFC] border border-[#0B1E38]/20 dark:border-[rgba(148,184,232,0.25)] shadow-xs'
                           : isActive
-                          ? 'bg-[#EAE8E2] dark:bg-[#1B1E24] text-[#111216] dark:text-[#F5F6F8] border border-black/[0.07] dark:border-white/[0.08]'
-                          : 'bg-[#EAE8E2]/60 dark:bg-[#1B1E24]/60 text-[#848A96] dark:text-[#64748B] border border-black/[0.05] dark:border-white/[0.05]'
+                          ? 'bg-[#EBF1F8] dark:bg-[#16243B] text-[#0B1E38] dark:text-[#F8FAFC] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]'
+                          : 'bg-[#F5F7FA] dark:bg-[#16243B]/60 text-[#94A3B8] border border-[#E2E8F0]/50 dark:border-[rgba(148,184,232,0.08)]'
                       }`}
                       title={`Member ID: ${memberCode}`}
                     >
@@ -707,30 +707,30 @@ export function MembersScreen({
 
                     {/* 2. Member Name, 3. Role Badge, 4. Active Status Indicator */}
                     <div className="flex items-center gap-2 flex-wrap min-w-0">
-                      <h3 className="font-display text-sm font-bold text-[#111216] dark:text-[#F5F6F8] truncate max-w-[140px] sm:max-w-[200px]">
+                      <h3 className="font-display text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] truncate max-w-[140px] sm:max-w-[200px]">
                         {member.name}
                       </h3>
 
                       {/* 3. Role Badge */}
                       {isPrimary ? (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-br from-[#ECBD56] to-[#111216] text-[#F5F6F8] border border-gold/40 inline-flex items-center gap-1 shadow-2xs shrink-0">
-                          <Crown className="w-3 h-3 text-[#ECBD56] fill-current" />
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0B1E38] text-white border border-[#102A4C] dark:bg-[#1B2B44] dark:text-[#60A5FA] dark:border-[#3B82F6]/30 inline-flex items-center gap-1 shadow-xs shrink-0">
+                          <Crown className="w-3 h-3 text-amber-400 fill-current" />
                           Primary Admin
                         </span>
                       ) : isThisAdmin ? (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold/15 text-gold border border-gold/30 inline-flex items-center gap-1 shrink-0">
-                          <ShieldCheck className="w-3 h-3 text-gold" />
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EBF1F8] text-[#0B1E38] border border-[#DCE6F2] dark:bg-[#1B2B44]/60 dark:text-[#60A5FA] dark:border-[rgba(148,184,232,0.2)] inline-flex items-center gap-1 shrink-0">
+                          <ShieldCheck className="w-3 h-3 text-[#0B1E38] dark:text-[#60A5FA]" />
                           Admin
                         </span>
                       ) : (
-                        <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-white/[0.06] text-[#989CA6] border border-white/[0.08] shrink-0">
+                        <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F5F7FA] text-[#475569] border border-[#E2E8F0] dark:bg-[#16243B]/60 dark:text-[#94A3B8] dark:border-[rgba(148,184,232,0.14)] shrink-0">
                           Member
                         </span>
                       )}
 
                       {/* Temporary Member Badge */}
                       {(member.memberType === 'temporary' || member.member_type === 'temporary') && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold/15 text-gold border border-gold/30 inline-flex items-center gap-1 shrink-0">
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 inline-flex items-center gap-1 shrink-0">
                           <Sparkles className="w-2.5 h-2.5" />
                           Temporary
                         </span>
@@ -740,13 +740,13 @@ export function MembersScreen({
                       <span
                         className={`text-[10px] font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1.5 shrink-0 ${
                           isActive
-                            ? 'bg-[#22AC77]/20 text-[#4ADE80] border border-[#22AC77]/30'
-                            : 'bg-white/[0.04] text-[#64748B] border border-white/[0.06]'
+                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                            : 'bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20'
                         }`}
                       >
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${
-                            isActive ? 'bg-[#4ADE80]' : 'bg-[#64748B]'
+                            isActive ? 'bg-emerald-500' : 'bg-slate-400'
                           }`}
                         />
                         {isActive ? 'Active' : 'Inactive'}
@@ -755,14 +755,14 @@ export function MembersScreen({
                   </div>
 
                   {/* Right: Clean, Structured Action Toolbar with Consistent Touch Targets */}
-                  <div className="flex items-center gap-1.5 shrink-0 justify-end flex-wrap sm:flex-nowrap pt-1 sm:pt-0 border-t sm:border-t-0 border-white/[0.05]">
+                  <div className="flex items-center gap-1.5 shrink-0 justify-end flex-wrap sm:flex-nowrap pt-1 sm:pt-0 border-t sm:border-t-0 border-[#E2E8F0] dark:border-[rgba(148,184,232,0.08)]">
                     {/* Credential Action Button ("Generate" for new users, "Update" for existing users) */}
                     {isAdmin && (
                       !credStatus.hasLogin ? (
                         <button
                           type="button"
                           onClick={() => handleOpenCreateCredentials(memberWithCreds)}
-                          className="h-8 px-3 text-xs font-bold text-[#111216] bg-gradient-to-b from-[#F5C042] to-[#C87E10] border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(245,192,66,0.35)] rounded-full transition-all flex items-center gap-1.5 cursor-pointer active-scale shrink-0 whitespace-nowrap"
+                          className="h-8 px-3 text-xs font-bold bg-[#0B1E38] hover:bg-[#102A4C] text-white dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] shadow-xs rounded-full transition-all flex items-center gap-1.5 cursor-pointer active-scale shrink-0 whitespace-nowrap"
                           title="Generate credentials for new user"
                         >
                           <KeyRound className="w-3.5 h-3.5" />
@@ -772,7 +772,7 @@ export function MembersScreen({
                         <button
                           type="button"
                           onClick={() => handleOpenResetPassword(memberWithCreds)}
-                          className="h-8 px-3 text-xs font-bold text-[#111216] bg-gradient-to-b from-[#F5C042] to-[#C87E10] border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(245,192,66,0.35)] rounded-full transition-all flex items-center gap-1.5 cursor-pointer active-scale shrink-0 whitespace-nowrap"
+                          className="h-8 px-3 text-xs font-bold bg-[#0B1E38] hover:bg-[#102A4C] text-white dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] shadow-xs rounded-full transition-all flex items-center gap-1.5 cursor-pointer active-scale shrink-0 whitespace-nowrap"
                           title="Update credentials for existing user"
                         >
                           <KeyRound className="w-3.5 h-3.5" />
@@ -787,23 +787,23 @@ export function MembersScreen({
                         {/* Make Admin / Co-Admin */}
                         {isPrimary ? (
                           <div
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-transparent text-[#64748B] cursor-not-allowed opacity-40 shrink-0"
+                            className="w-8 h-8 flex items-center justify-center rounded-full border border-transparent text-[#94A3B8] cursor-not-allowed opacity-40 shrink-0"
                             title="Primary Admin (Permanent)"
                           >
-                            <Crown className="w-4 h-4 text-gold fill-current" />
+                            <Crown className="w-4 h-4 text-amber-500 fill-current" />
                           </div>
                         ) : isSuryakumar(member) ? (
                           <div
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-transparent text-[#64748B] cursor-not-allowed opacity-30 shrink-0"
+                            className="w-8 h-8 flex items-center justify-center rounded-full border border-transparent text-[#94A3B8] cursor-not-allowed opacity-30 shrink-0"
                             title="Suryakumar is designated as a standard Member (Admin promotion restricted)"
                           >
-                            <Shield className="w-4 h-4 text-[#64748B]" />
+                            <Shield className="w-4 h-4 text-[#94A3B8]" />
                           </div>
                         ) : !isPrimaryAdmin ? (
                           <button
                             type="button"
                             disabled
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-white/[0.08] bg-[#1B1E24] text-[#64748B] cursor-not-allowed opacity-40 shrink-0"
+                            className="w-8 h-8 flex items-center justify-center rounded-full border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] bg-[#F5F7FA] dark:bg-[#16243B] text-[#94A3B8] cursor-not-allowed opacity-40 shrink-0"
                             title="Only the Primary Administrator (Kavipriyan) can grant or revoke admin privileges"
                           >
                             {isThisAdmin ? <ShieldAlert className="w-4 h-4" /> : <Shield className="w-4 h-4" />}
@@ -818,16 +818,16 @@ export function MembersScreen({
                                 action: 'revoke',
                               })
                             }
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-white/[0.08] bg-[#1B1E24] text-[#F5F6F8] hover:bg-[#222630] transition-colors cursor-pointer shrink-0 shadow-[0_2px_4px_rgba(0,0,0,0.3)]"
+                            className="w-8 h-8 flex items-center justify-center rounded-full border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] bg-[#F5F7FA] hover:bg-[#EBF1F8] dark:bg-[#16243B] dark:hover:bg-[#1B2B44] text-[#0F172A] dark:text-[#F8FAFC] transition-colors cursor-pointer shrink-0 shadow-2xs"
                             title="Remove Co-Admin privileges"
                           >
-                            <ShieldAlert className="w-4 h-4 text-gold" />
+                            <ShieldAlert className="w-4 h-4 text-amber-500" />
                           </button>
                         ) : adminUserIds.length >= 2 ? (
                           <button
                             type="button"
                             disabled
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-white/[0.08] bg-[#1B1E24] text-[#64748B] cursor-not-allowed opacity-40 shrink-0"
+                            className="w-8 h-8 flex items-center justify-center rounded-full border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] bg-[#F5F7FA] dark:bg-[#16243B] text-[#94A3B8] cursor-not-allowed opacity-40 shrink-0"
                             title="Max 2 Admins reached. Remove Co-Admin to designate another."
                           >
                             <ShieldCheck className="w-4 h-4" />
@@ -842,7 +842,7 @@ export function MembersScreen({
                                 action: 'grant',
                               })
                             }
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-white/[0.08] bg-[#1B1E24] text-[#989CA6] hover:text-[#F5F6F8] hover:bg-[#222630] transition-colors cursor-pointer shrink-0 shadow-[0_2px_4px_rgba(0,0,0,0.3)]"
+                            className="w-8 h-8 flex items-center justify-center rounded-full border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] bg-[#F5F7FA] hover:bg-[#EBF1F8] dark:bg-[#16243B] dark:hover:bg-[#1B2B44] text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] transition-colors cursor-pointer shrink-0 shadow-2xs"
                             title="Make Co-Admin"
                           >
                             <Shield className="w-4 h-4" />
@@ -853,7 +853,7 @@ export function MembersScreen({
                         <button
                           type="button"
                           onClick={() => handleOpenEdit(member)}
-                          className="w-8 h-8 flex items-center justify-center rounded-full border border-white/[0.08] bg-[#1B1E24] text-[#989CA6] hover:text-[#F5F6F8] hover:bg-[#222630] transition-colors cursor-pointer shrink-0 shadow-[0_2px_4px_rgba(0,0,0,0.3)]"
+                          className="w-8 h-8 flex items-center justify-center rounded-full border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] bg-[#F5F7FA] hover:bg-[#EBF1F8] dark:bg-[#16243B] dark:hover:bg-[#1B2B44] text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] transition-colors cursor-pointer shrink-0 shadow-2xs"
                           title="Edit member"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -863,7 +863,7 @@ export function MembersScreen({
                         <button
                           type="button"
                           onClick={() => setDeactivateModal({ isOpen: true, member })}
-                          className="w-8 h-8 flex items-center justify-center rounded-full border border-white/[0.08] bg-[#1B1E24] text-[#989CA6] hover:text-[#F5F6F8] hover:bg-[#222630] transition-colors cursor-pointer shrink-0 shadow-[0_2px_4px_rgba(0,0,0,0.3)]"
+                          className="w-8 h-8 flex items-center justify-center rounded-full border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] bg-[#F5F7FA] hover:bg-[#EBF1F8] dark:bg-[#16243B] dark:hover:bg-[#1B2B44] text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] transition-colors cursor-pointer shrink-0 shadow-2xs"
                           title={isActive ? 'Mark Inactive' : 'Mark Active'}
                         >
                           {isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
@@ -874,14 +874,14 @@ export function MembersScreen({
                           <button
                             type="button"
                             onClick={() => handleOpenRemove(member)}
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-white/[0.08] bg-[#1B1E24] text-[#989CA6] hover:text-[#FF5A4E] hover:bg-red-500/10 transition-colors cursor-pointer shrink-0 shadow-[0_2px_4px_rgba(0,0,0,0.3)]"
+                            className="w-8 h-8 flex items-center justify-center rounded-full border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] bg-[#F5F7FA] hover:bg-red-500/10 dark:bg-[#16243B] dark:hover:bg-red-500/20 text-[#475569] hover:text-red-600 dark:text-[#94A3B8] dark:hover:text-red-400 transition-colors cursor-pointer shrink-0 shadow-2xs"
                             title="Delete member"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         ) : (
                           <div
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-transparent text-[#64748B] cursor-not-allowed opacity-30 shrink-0"
+                            className="w-8 h-8 flex items-center justify-center rounded-full border border-transparent text-[#94A3B8] cursor-not-allowed opacity-30 shrink-0"
                             title="Primary Admin cannot be deleted"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -921,37 +921,37 @@ export function MembersScreen({
       >
         <div className="space-y-4 p-1">
           {formError && (
-            <div className="p-3.5 rounded-[14px] bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs flex items-start gap-2.5 shadow-2xs">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#111214] dark:text-[#F5F5F7]" />
-              <span className="font-medium text-[#111214] dark:text-[#F5F5F7]">{formError}</span>
+            <div className="p-3.5 rounded-[14px] bg-red-500/10 border border-red-500/20 text-xs flex items-start gap-2.5 shadow-2xs">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
+              <span className="font-medium text-red-600 dark:text-red-400">{formError}</span>
             </div>
           )}
 
           {/* Sequential ID preview banner */}
-          <div className="p-3.5 rounded-[14px] bg-[#F5F5F7] dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] flex items-center justify-between">
+          <div className="p-3.5 rounded-[14px] bg-[#F5F7FA] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-[12px] bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] font-bold flex items-center justify-center text-xs shadow-2xs tabular-nums">
+              <div className="w-9 h-9 rounded-[12px] bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] font-bold flex items-center justify-center text-xs shadow-xs tabular-nums">
                 {newCode || 'M?'}
               </div>
               <div>
-                <span className="text-[10px] font-bold text-[#6E6E73] dark:text-[#8E8E93] uppercase tracking-wider block">
+                <span className="text-[10px] font-bold text-[#475569] dark:text-[#94A3B8] uppercase tracking-wider block">
                   Automatic Rotation Tag
                 </span>
-                <span className="text-xs font-bold text-[#111214] dark:text-[#F5F5F7] tabular-nums">
+                <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
                   Sequential Code: {newCode || 'Auto'}
                 </span>
               </div>
             </div>
-            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/10 text-[#111214] dark:text-[#F5F5F7] border border-black/10 dark:border-white/15">
+            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#EBF1F8] dark:bg-[#1B2B44] text-[#0B1E38] dark:text-[#60A5FA] border border-[#DCE6F2] dark:border-[rgba(148,184,232,0.2)]">
               New Member
             </span>
           </div>
 
           {/* Member Name Input */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#111214] dark:text-[#F5F5F7] flex items-center gap-1">
+            <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-1">
               <span>Member Full Name</span>
-              <span className="text-[#6E6E73] dark:text-[#8E8E93]">*</span>
+              <span className="text-[#475569] dark:text-[#94A3B8]">*</span>
             </label>
             <input
               type="text"
@@ -960,13 +960,13 @@ export function MembersScreen({
               value={newName}
               onChange={(e) => handleNameChangeForAdd(e.target.value)}
               placeholder="e.g. Arun Kumar"
-              className="w-full h-11 px-3.5 text-xs bg-[#F5F5F7] dark:bg-[#141518] text-[#111214] dark:text-[#F5F5F7] placeholder:text-[#8E8E93] rounded-[14px] border border-black/[0.07] dark:border-white/[0.08] outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black/10 dark:focus:ring-white/10 transition-all font-medium"
+              className="w-full h-11 px-3.5 text-xs bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] placeholder:text-[#94A3B8] rounded-[14px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#0B1E38] dark:focus:border-[#60A5FA] focus:ring-1 focus:ring-[#0B1E38]/20 dark:focus:ring-[#60A5FA]/20 transition-all font-medium"
             />
           </div>
 
           {/* Member Type: Temporary vs Permanent Segmented Cards */}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-[#111214] dark:text-[#F5F5F7] block">
+            <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] block">
               Rotation Assignment Type
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -976,20 +976,20 @@ export function MembersScreen({
                 onClick={() => setNewMemberType('permanent')}
                 className={`p-3 rounded-[14px] border text-left transition-all cursor-pointer relative ${
                   newMemberType === 'permanent'
-                    ? 'bg-white dark:bg-[#1C1D21] border-black dark:border-white ring-1 ring-black/10 dark:ring-white/15 shadow-2xs'
-                    : 'bg-[#F5F5F7] dark:bg-[#141518] border-black/[0.07] dark:border-white/[0.08] hover:bg-black/5 dark:hover:bg-white/5'
+                    ? 'bg-white dark:bg-[#1B2B44] border-[#0B1E38] dark:border-[#60A5FA] ring-1 ring-[#0B1E38]/20 dark:ring-[#60A5FA]/20 shadow-xs'
+                    : 'bg-[#F5F7FA] dark:bg-[#16243B] border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] hover:bg-[#EBF1F8] dark:hover:bg-[#1B2B44]/50'
                 }`}
               >
                 <div className="flex items-center justify-between pb-1">
-                  <div className="flex items-center gap-1.5 font-bold text-xs text-[#111214] dark:text-[#F5F5F7]">
-                    <Users className="w-3.5 h-3.5 text-[#111214] dark:text-[#F5F5F7]" />
+                  <div className="flex items-center gap-1.5 font-bold text-xs text-[#0F172A] dark:text-[#F8FAFC]">
+                    <Users className="w-3.5 h-3.5 text-[#0B1E38] dark:text-[#60A5FA]" />
                     <span>Permanent</span>
                   </div>
                   {newMemberType === 'permanent' && (
-                    <span className="w-2 h-2 rounded-full bg-[#111214] dark:bg-white" />
+                    <span className="w-2 h-2 rounded-full bg-[#0B1E38] dark:bg-[#60A5FA]" />
                   )}
                 </div>
-                <p className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] leading-snug">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] leading-snug">
                   Joins regular vessel wash rotation schedule at the end of queue.
                 </p>
               </button>
@@ -1000,20 +1000,20 @@ export function MembersScreen({
                 onClick={() => setNewMemberType('temporary')}
                 className={`p-3 rounded-[14px] border text-left transition-all cursor-pointer relative ${
                   newMemberType === 'temporary'
-                    ? 'bg-white dark:bg-[#1C1D21] border-black dark:border-white ring-1 ring-black/10 dark:ring-white/15 shadow-2xs'
-                    : 'bg-[#F5F5F7] dark:bg-[#141518] border-black/[0.07] dark:border-white/[0.08] hover:bg-black/5 dark:hover:bg-white/5'
+                    ? 'bg-white dark:bg-[#1B2B44] border-[#0B1E38] dark:border-[#60A5FA] ring-1 ring-[#0B1E38]/20 dark:ring-[#60A5FA]/20 shadow-xs'
+                    : 'bg-[#F5F7FA] dark:bg-[#16243B] border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] hover:bg-[#EBF1F8] dark:hover:bg-[#1B2B44]/50'
                 }`}
               >
                 <div className="flex items-center justify-between pb-1">
-                  <div className="flex items-center gap-1.5 font-bold text-xs text-[#111214] dark:text-[#F5F5F7]">
-                    <Sparkles className="w-3.5 h-3.5" />
+                  <div className="flex items-center gap-1.5 font-bold text-xs text-[#0F172A] dark:text-[#F8FAFC]">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                     <span>Temporary</span>
                   </div>
                   {newMemberType === 'temporary' && (
-                    <span className="w-2 h-2 rounded-full bg-[#111214] dark:bg-white" />
+                    <span className="w-2 h-2 rounded-full bg-[#0B1E38] dark:bg-[#60A5FA]" />
                   )}
                 </div>
-                <p className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] leading-snug">
+                <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] leading-snug">
                   Assigned as vessel washer for any date marked present in attendance.
                 </p>
               </button>
@@ -1022,7 +1022,7 @@ export function MembersScreen({
 
           {/* Account Role Selector */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-[#111214] dark:text-[#F5F5F7] block">
+            <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] block">
               Account Role
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -1031,8 +1031,8 @@ export function MembersScreen({
                 onClick={() => setNewRole('member')}
                 className={`py-2 px-3 rounded-full text-xs font-bold border transition-all text-center cursor-pointer ${
                   newRole === 'member'
-                    ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] border-transparent shadow-2xs'
-                    : 'bg-[#F5F5F7] dark:bg-[#141518] text-[#6E6E73] dark:text-[#8E8E93] border-black/[0.07] dark:border-white/[0.08] hover:bg-black/5 dark:hover:bg-white/5'
+                    ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] border-transparent shadow-xs'
+                    : 'bg-[#F5F7FA] dark:bg-[#16243B] text-[#475569] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] hover:bg-[#EBF1F8] dark:hover:bg-[#1B2B44]/50'
                 }`}
               >
                 Standard Member
@@ -1043,10 +1043,10 @@ export function MembersScreen({
                 onClick={() => setNewRole('admin')}
                 className={`py-2 px-3 rounded-full text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                   !isPrimaryAdmin || adminUserIds.length >= 2 || isSuryakumar(newName)
-                    ? 'opacity-40 cursor-not-allowed bg-[#F5F5F7] dark:bg-[#141518] text-[#8E8E93] border-black/[0.07] dark:border-white/[0.08]'
+                    ? 'opacity-40 cursor-not-allowed bg-[#F5F7FA] dark:bg-[#16243B] text-[#94A3B8] border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]'
                     : newRole === 'admin'
-                    ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] border-transparent shadow-2xs'
-                    : 'bg-[#F5F5F7] dark:bg-[#141518] text-[#6E6E73] dark:text-[#8E8E93] border-black/[0.07] dark:border-white/[0.08] hover:bg-black/5 dark:hover:bg-white/5'
+                    ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] border-transparent shadow-xs'
+                    : 'bg-[#F5F7FA] dark:bg-[#16243B] text-[#475569] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] hover:bg-[#EBF1F8] dark:hover:bg-[#1B2B44]/50'
                 }`}
                 title={
                   !isPrimaryAdmin
@@ -1065,13 +1065,13 @@ export function MembersScreen({
           </div>
 
           {/* Inline Credential Setup Section */}
-          <div className="pt-2 border-t border-black/[0.07] dark:border-white/[0.08] space-y-3">
+          <div className="pt-2 border-t border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-xs font-bold text-[#111214] dark:text-[#F5F5F7] block">
+                <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] block">
                   Assign Login Credentials
                 </span>
-                <span className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
+                <span className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Optional: Register Supabase Auth account immediately
                 </span>
               </div>
@@ -1081,11 +1081,11 @@ export function MembersScreen({
                 aria-checked={addCreateCredentials}
                 onClick={() => setAddCreateCredentials(!addCreateCredentials)}
                 className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out ${
-                  addCreateCredentials ? 'bg-[#111214] dark:bg-white' : 'bg-black/10 dark:bg-white/15'
+                  addCreateCredentials ? 'bg-[#0B1E38] dark:bg-[#F1F5F9]' : 'bg-[#E2E8F0] dark:bg-[#1B2B44]'
                 }`}
               >
                 <span
-                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white dark:bg-[#0B0C0E] shadow-xs transition duration-200 ease-in-out ${
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white dark:bg-[#0B1E38] shadow-xs transition duration-200 ease-in-out ${
                     addCreateCredentials ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
@@ -1093,10 +1093,10 @@ export function MembersScreen({
             </div>
 
             {addCreateCredentials && (
-              <div className="p-3.5 rounded-[14px] bg-[#F5F5F7] dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] space-y-3 animate-fadeIn">
+              <div className="p-3.5 rounded-[14px] bg-[#F5F7FA] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] space-y-3 animate-fadeIn">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-[#6E6E73] dark:text-[#8E8E93]">
+                    <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                       Email Address
                     </label>
                     <input
@@ -1104,11 +1104,11 @@ export function MembersScreen({
                       value={addEmail}
                       onChange={(e) => setAddEmail(e.target.value)}
                       placeholder="name@vesselwash.app"
-                      className="w-full h-10 px-3 text-xs bg-white dark:bg-[#1C1D21] text-[#111214] dark:text-[#F5F5F7] rounded-[12px] border border-black/[0.07] dark:border-white/[0.08] outline-none focus:border-black dark:focus:border-white font-medium"
+                      className="w-full h-10 px-3 text-xs bg-white dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-[12px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#0B1E38] dark:focus:border-[#60A5FA] font-medium"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-[#6E6E73] dark:text-[#8E8E93]">
+                    <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                       Default Username
                     </label>
                     <input
@@ -1116,20 +1116,20 @@ export function MembersScreen({
                       value={addUsername}
                       onChange={(e) => setAddUsername(e.target.value)}
                       placeholder="e.g. arun"
-                      className="w-full h-10 px-3 text-xs bg-white dark:bg-[#1C1D21] text-[#111214] dark:text-[#F5F5F7] rounded-[12px] border border-black/[0.07] dark:border-white/[0.08] outline-none focus:border-black dark:focus:border-white font-medium"
+                      className="w-full h-10 px-3 text-xs bg-white dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-[12px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#0B1E38] dark:focus:border-[#60A5FA] font-medium"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-bold text-[#6E6E73] dark:text-[#8E8E93]">
+                    <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8]">
                       Temporary Password (min 6 chars)
                     </label>
                     <button
                       type="button"
                       onClick={() => setAddPassword(generateTemporaryPassword())}
-                      className="text-[10px] font-bold text-[#111214] dark:text-[#F5F5F7] hover:underline flex items-center gap-1 cursor-pointer"
+                      className="text-[10px] font-bold text-[#0B1E38] dark:text-[#60A5FA] hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <Sparkles className="w-3 h-3" />
                       <span>Randomize</span>
@@ -1141,12 +1141,12 @@ export function MembersScreen({
                       value={addPassword}
                       onChange={(e) => setAddPassword(e.target.value)}
                       placeholder="Temporary password"
-                      className="w-full h-10 px-3 pr-10 text-xs font-mono font-semibold bg-white dark:bg-[#1C1D21] text-[#111214] dark:text-[#F5F5F7] rounded-[12px] border border-black/[0.07] dark:border-white/[0.08] outline-none focus:border-black dark:focus:border-white"
+                      className="w-full h-10 px-3 pr-10 text-xs font-mono font-semibold bg-white dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-[12px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#0B1E38] dark:focus:border-[#60A5FA]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowAddPassword(!showAddPassword)}
-                      className="absolute right-3 top-2.5 text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] cursor-pointer"
+                      className="absolute right-3 top-2.5 text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] cursor-pointer"
                     >
                       {showAddPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -1190,31 +1190,31 @@ export function MembersScreen({
           />
 
           {editModal.member && isKavipriyan(editModal.member) ? (
-            <div className="p-3 rounded-[14px] bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs text-[#111214] dark:text-[#F5F5F7] font-semibold flex items-center gap-2">
-              <Crown className="w-4 h-4 fill-current" />
+            <div className="p-3 rounded-[14px] bg-[#EBF1F8] dark:bg-[#16243B] border border-[#DCE6F2] dark:border-[rgba(148,184,232,0.2)] text-xs text-[#0F172A] dark:text-[#F8FAFC] font-semibold flex items-center gap-2">
+              <Crown className="w-4 h-4 text-amber-500 fill-current" />
               <span>Primary Administrator (Permanent Role)</span>
             </div>
           ) : editModal.member && isSuryakumar(editModal.member) ? (
-            <div className="p-3 rounded-[14px] bg-[#F5F5F7] dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] text-xs text-[#6E6E73] dark:text-[#8E8E93] font-semibold flex items-center gap-2">
-              <User className="w-4 h-4 text-[#111214] dark:text-[#F5F5F7]" />
+            <div className="p-3 rounded-[14px] bg-[#F5F7FA] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-xs text-[#475569] dark:text-[#94A3B8] font-semibold flex items-center gap-2">
+              <User className="w-4 h-4 text-[#0F172A] dark:text-[#F8FAFC]" />
               <span>Standard Member (Permanent in Rotation)</span>
             </div>
           ) : !isPrimaryAdmin ? (
-            <div className="p-3 rounded-[14px] bg-[#F5F5F7] dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] text-xs text-[#6E6E73] dark:text-[#8E8E93] font-semibold flex items-center gap-2">
-              <Lock className="w-4 h-4 text-[#8E8E93]" />
+            <div className="p-3 rounded-[14px] bg-[#F5F7FA] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-xs text-[#475569] dark:text-[#94A3B8] font-semibold flex items-center gap-2">
+              <Lock className="w-4 h-4 text-[#94A3B8]" />
               <span>Role: {isMemberAdmin(editModal.member) ? 'Admin' : 'Member'} (Role changes restricted to Primary Admin)</span>
             </div>
           ) : (
             <div className="space-y-1.5 pt-1">
-              <label className="text-xs font-bold text-[#111214] dark:text-[#F5F5F7] block">Account Role</label>
-              <div className="flex p-1 bg-[#EFEFF1] dark:bg-[#1C1D21] rounded-full border border-black/[0.07] dark:border-white/[0.08]">
+              <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] block">Account Role</label>
+              <div className="flex p-1 bg-[#EBF1F8] dark:bg-[#080E1A] rounded-full border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
                 <button
                   type="button"
                   onClick={() => setEditRole('member')}
                   className={`flex-1 py-1.5 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                     editRole === 'member'
-                      ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] shadow-2xs'
-                      : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7]'
+                      ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] shadow-xs'
+                      : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]'
                   }`}
                 >
                   <span>Member</span>
@@ -1225,17 +1225,17 @@ export function MembersScreen({
                   onClick={() => setEditRole('admin')}
                   className={`flex-1 py-1.5 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                     !isMemberAdmin(editModal.member) && adminUserIds.length >= 2
-                      ? 'opacity-40 cursor-not-allowed text-[#8E8E93]'
+                      ? 'opacity-40 cursor-not-allowed text-[#94A3B8]'
                       : editRole === 'admin'
-                      ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] shadow-2xs'
-                      : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7]'
+                      ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] shadow-xs'
+                      : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]'
                   }`}
                 >
                   <Crown className="w-3.5 h-3.5" />
                   <span>Admin</span>
                 </button>
               </div>
-              <p className="text-[10px] text-[#6E6E73] dark:text-[#8E8E93]">
+              <p className="text-[10px] text-[#475569] dark:text-[#94A3B8]">
                 Admins have full access to manage members and timetable rules. Members have daily
                 attendance entry.
               </p>
@@ -1245,17 +1245,17 @@ export function MembersScreen({
           {/* Member Type: Permanent vs Temporary */}
           {editModal.member && !isKavipriyan(editModal.member) && (
             <div className="space-y-1.5 pt-1">
-              <label className="text-xs font-bold text-[#111214] dark:text-[#F5F5F7] block">
+              <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] block">
                 Member Type
               </label>
-              <div className="flex p-1 bg-[#EFEFF1] dark:bg-[#1C1D21] rounded-full border border-black/[0.07] dark:border-white/[0.08]">
+              <div className="flex p-1 bg-[#EBF1F8] dark:bg-[#080E1A] rounded-full border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
                 <button
                   type="button"
                   onClick={() => setEditMemberType('permanent')}
                   className={`flex-1 py-1.5 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                     editMemberType === 'permanent'
-                      ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] shadow-2xs'
-                      : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7]'
+                      ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] shadow-xs'
+                      : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]'
                   }`}
                 >
                   <span>Permanent</span>
@@ -1265,15 +1265,15 @@ export function MembersScreen({
                   onClick={() => setEditMemberType('temporary')}
                   className={`flex-1 py-1.5 px-3 rounded-full text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                     editMemberType === 'temporary'
-                      ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] shadow-2xs'
-                      : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7]'
+                      ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] shadow-xs'
+                      : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]'
                   }`}
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Temporary</span>
                 </button>
               </div>
-              <p className="text-[10px] text-[#6E6E73] dark:text-[#8E8E93]">
+              <p className="text-[10px] text-[#475569] dark:text-[#94A3B8]">
                 {editMemberType === 'permanent'
                   ? 'Permanent member: Follows regular rotation schedule at the end of the queue.'
                   : 'Temporary member: Whenever marked present in attendance, automatically assigned as the vessel washer for that present date.'}
@@ -1311,19 +1311,19 @@ export function MembersScreen({
           </>
         }
       >
-        <div className="flex items-start gap-3 p-3.5 rounded-[14px] bg-[#F5F5F7] dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] text-xs">
-          <AlertTriangle className="w-5 h-5 text-[#111214] dark:text-[#F5F5F7] shrink-0 mt-0.5" />
+        <div className="flex items-start gap-3 p-3.5 rounded-[14px] bg-[#F5F7FA] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-xs">
+          <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-bold text-[#111214] dark:text-[#F5F5F7] text-sm">
+            <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC] text-sm">
               {deactivateModal.member?.name} ({deactivateModal.member?.code})
             </p>
             {deactivateModal.member?.status === 'active' ? (
-              <p className="text-[#6E6E73] dark:text-[#8E8E93] leading-relaxed">
+              <p className="text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                 Deactivating removes this member from future washing rotations. Their past attendance
                 logs and history remain safely recorded.
               </p>
             ) : (
-              <p className="text-[#6E6E73] dark:text-[#8E8E93] leading-relaxed">
+              <p className="text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                 Reactivating returns this member to the active rotation queue following standard rotation
                 priority.
               </p>
@@ -1378,23 +1378,23 @@ export function MembersScreen({
           </>
         }
       >
-        <div className="flex items-start gap-3 p-3.5 rounded-[14px] bg-[#F5F5F7] dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] text-xs">
+        <div className="flex items-start gap-3 p-3.5 rounded-[14px] bg-[#F5F7FA] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-xs">
           {adminModal.action === 'grant' ? (
-            <ShieldCheck className="w-5 h-5 text-[#111214] dark:text-[#F5F5F7] shrink-0 mt-0.5" />
+            <ShieldCheck className="w-5 h-5 text-[#0B1E38] dark:text-[#60A5FA] shrink-0 mt-0.5" />
           ) : (
-            <AlertTriangle className="w-5 h-5 text-[#111214] dark:text-[#F5F5F7] shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
           )}
           <div className="space-y-1">
-            <p className="font-bold text-[#111214] dark:text-[#F5F5F7] text-sm">
+            <p className="font-bold text-[#0F172A] dark:text-[#F8FAFC] text-sm">
               {adminModal.member?.name} ({adminModal.member?.code})
             </p>
             {adminModal.action === 'grant' ? (
-              <p className="text-[#6E6E73] dark:text-[#8E8E93] leading-relaxed">
+              <p className="text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                 This member will be granted Co-Admin permissions (maximum 2 admins). They will be able to
                 manage members, attendance, rosters, and timetable settings.
               </p>
             ) : (
-              <p className="text-[#6E6E73] dark:text-[#8E8E93] leading-relaxed">
+              <p className="text-[#475569] dark:text-[#94A3B8] leading-relaxed">
                 Revoke administrator privileges from {adminModal.member?.name}? They will return to
                 standard member access.
               </p>
@@ -1430,30 +1430,30 @@ export function MembersScreen({
         }
       >
         <div className="space-y-3.5">
-          <div className="flex items-start gap-3 p-3.5 rounded-[14px] bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-xs text-[#111214] dark:text-[#F5F5F7]">
-            <Trash2 className="w-5 h-5 shrink-0 mt-0.5 text-[#111214] dark:text-[#F5F5F7]" />
+          <div className="flex items-start gap-3 p-3.5 rounded-[14px] bg-red-500/10 border border-red-500/20 text-xs text-red-600 dark:text-red-400">
+            <Trash2 className="w-5 h-5 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
             <div className="space-y-1">
-              <p className="font-bold text-sm">
+              <p className="font-bold text-sm text-[#0F172A] dark:text-[#F8FAFC]">
                 Remove {removeModal.member?.name} ({removeModal.member?.code})
               </p>
-              <p className="leading-relaxed opacity-90 text-[#6E6E73] dark:text-[#8E8E93]">
+              <p className="leading-relaxed opacity-90 text-[#475569] dark:text-[#94A3B8]">
                 Are you sure you want to permanently remove this member from the roster and rotation queue?
               </p>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-[14px] bg-[#F5F5F7] dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] text-xs space-y-2 text-[#6E6E73] dark:text-[#8E8E93]">
+          <div className="p-3.5 rounded-[14px] bg-[#F5F7FA] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-xs space-y-2 text-[#475569] dark:text-[#94A3B8]">
             <div className="flex items-center justify-between">
-              <span className="font-medium text-[#6E6E73] dark:text-[#8E8E93]">Attendance Records:</span>
-              <span className="font-bold text-[#111214] dark:text-[#F5F5F7]">Preserved in history</span>
+              <span className="font-medium text-[#475569] dark:text-[#94A3B8]">Attendance Records:</span>
+              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">Preserved in history</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="font-medium text-[#6E6E73] dark:text-[#8E8E93]">Future Rotations:</span>
-              <span className="font-bold text-[#111214] dark:text-[#F5F5F7]">Excluded immediately</span>
+              <span className="font-medium text-[#475569] dark:text-[#94A3B8]">Future Rotations:</span>
+              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">Excluded immediately</span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="font-medium text-[#6E6E73] dark:text-[#8E8E93]">Database Sync:</span>
-              <span className="font-bold text-[#111214] dark:text-[#F5F5F7]">Deleted from Supabase members</span>
+              <span className="font-medium text-[#475569] dark:text-[#94A3B8]">Database Sync:</span>
+              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">Deleted from Supabase members</span>
             </div>
           </div>
         </div>
@@ -1508,21 +1508,21 @@ export function MembersScreen({
         {credentialModal.step === 'form' ? (
           <div className="space-y-3.5 p-0.5">
             {credError && (
-              <div className="p-3 rounded-[14px] bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[#111214] dark:text-[#F5F5F7] text-xs flex items-start gap-2">
+              <div className="p-3 rounded-[14px] bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{credError}</span>
               </div>
             )}
 
-            <div className="p-3 rounded-[14px] bg-[#F5F5F7] dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] text-xs flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-[12px] bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] font-bold flex items-center justify-center text-xs shrink-0 shadow-2xs tabular-nums">
+            <div className="p-3 rounded-[14px] bg-[#F5F7FA] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-xs flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-[12px] bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] font-bold flex items-center justify-center text-xs shrink-0 shadow-xs tabular-nums">
                 {credentialModal.member?.code || 'M'}
               </div>
               <div>
-                <strong className="text-[#111214] dark:text-[#F5F5F7] text-xs block">
+                <strong className="text-[#0F172A] dark:text-[#F8FAFC] text-xs block">
                   {credentialModal.member?.name}
                 </strong>
-                <span className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
+                <span className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   Role: {isMemberAdmin(credentialModal.member) ? '👑 Admin' : 'Standard Member'}
                 </span>
               </div>
@@ -1548,15 +1548,15 @@ export function MembersScreen({
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-[#111214] dark:text-[#F5F5F7] block">
+                <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] block">
                   Temporary Password
                 </label>
                 <button
                   type="button"
                   onClick={() => setCredPassword(generateTemporaryPassword())}
-                  className="text-[11px] font-bold text-[#111214] dark:text-[#F5F5F7] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-bold text-[#0B1E38] dark:text-[#60A5FA] hover:underline flex items-center gap-1 cursor-pointer"
                 >
-                  <Sparkles className="w-3 h-3 text-[#111214] dark:text-[#F5F5F7]" />
+                  <Sparkles className="w-3 h-3 text-[#0B1E38] dark:text-[#60A5FA]" />
                   <span>Generate Random</span>
                 </button>
               </div>
@@ -1569,51 +1569,51 @@ export function MembersScreen({
                   value={credPassword}
                   onChange={(e) => setCredPassword(e.target.value)}
                   placeholder="Enter or generate temporary password"
-                  className="w-full h-10 px-3 pr-10 text-xs font-mono font-semibold bg-white dark:bg-[#1C1D21] rounded-[12px] border border-black/[0.07] dark:border-white/[0.08] text-[#111214] dark:text-[#F5F5F7] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black/10 dark:focus:ring-white/10"
+                  className="w-full h-10 px-3 pr-10 text-xs font-mono font-semibold bg-white dark:bg-[#080E1A] rounded-[12px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-[#0F172A] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0B1E38] dark:focus:border-[#60A5FA] focus:ring-1 focus:ring-[#0B1E38]/20 dark:focus:ring-[#60A5FA]/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowCredPassword(!showCredPassword)}
-                  className="absolute right-3 top-2.5 text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] cursor-pointer"
+                  className="absolute right-3 top-2.5 text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] cursor-pointer"
                   tabIndex={-1}
                 >
                   {showCredPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              <p className="text-[10px] text-[#6E6E73] dark:text-[#8E8E93]">
+              <p className="text-[10px] text-[#475569] dark:text-[#94A3B8]">
                 Temporary password for first login (min 6 characters).
               </p>
             </div>
           </div>
         ) : (
           <div className="space-y-4 p-0.5">
-            <div className="p-3.5 rounded-[14px] bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[#111214] dark:text-[#F5F5F7] space-y-1 text-xs">
-              <span className="font-bold flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#111214] dark:text-[#F5F5F7]" />
+            <div className="p-3.5 rounded-[14px] bg-emerald-500/10 border border-emerald-500/20 text-[#0F172A] dark:text-[#F8FAFC] space-y-1 text-xs">
+              <span className="font-bold flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="w-4 h-4" />
                 Account Created in Supabase Auth
               </span>
-              <p className="text-[11px] opacity-90 leading-snug text-[#6E6E73] dark:text-[#8E8E93]">
+              <p className="text-[11px] opacity-90 leading-snug text-[#475569] dark:text-[#94A3B8]">
                 Credentials have been registered. The member can now log in using either their username or
                 email.
               </p>
             </div>
 
-            <div className="p-4 rounded-[14px] bg-[#F5F5F7] dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] space-y-2.5 text-xs font-mono">
-              <div className="flex items-center justify-between pb-1 border-b border-black/[0.07] dark:border-white/[0.08]">
-                <span className="text-[#6E6E73] dark:text-[#8E8E93] font-sans text-[11px]">Member:</span>
-                <strong className="text-[#111214] dark:text-[#F5F5F7] font-sans">{credentialModal.member?.name}</strong>
+            <div className="p-4 rounded-[14px] bg-[#F5F7FA] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] space-y-2.5 text-xs font-mono">
+              <div className="flex items-center justify-between pb-1 border-b border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
+                <span className="text-[#475569] dark:text-[#94A3B8] font-sans text-[11px]">Member:</span>
+                <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-sans">{credentialModal.member?.name}</strong>
               </div>
-              <div className="flex items-center justify-between pb-1 border-b border-black/[0.07] dark:border-white/[0.08]">
-                <span className="text-[#6E6E73] dark:text-[#8E8E93] font-sans text-[11px]">Username:</span>
-                <span className="font-bold text-[#111214] dark:text-[#F5F5F7]">{credUsername}</span>
+              <div className="flex items-center justify-between pb-1 border-b border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
+                <span className="text-[#475569] dark:text-[#94A3B8] font-sans text-[11px]">Username:</span>
+                <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">{credUsername}</span>
               </div>
-              <div className="flex items-center justify-between pb-1 border-b border-black/[0.07] dark:border-white/[0.08]">
-                <span className="text-[#6E6E73] dark:text-[#8E8E93] font-sans text-[11px]">Email:</span>
-                <span className="text-[#111214] dark:text-[#F5F5F7]">{credEmail}</span>
+              <div className="flex items-center justify-between pb-1 border-b border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
+                <span className="text-[#475569] dark:text-[#94A3B8] font-sans text-[11px]">Email:</span>
+                <span className="text-[#0F172A] dark:text-[#F8FAFC]">{credEmail}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#6E6E73] dark:text-[#8E8E93] font-sans text-[11px]">Temporary Password:</span>
-                <span className="font-bold text-[#111214] dark:text-[#F5F5F7] bg-white dark:bg-[#1C1D21] px-2 py-0.5 rounded-lg border border-black/[0.07] dark:border-white/[0.08]">
+                <span className="text-[#475569] dark:text-[#94A3B8] font-sans text-[11px]">Temporary Password:</span>
+                <span className="font-bold text-[#0B1E38] dark:text-[#60A5FA] bg-white dark:bg-[#080E1A] px-2 py-0.5 rounded-lg border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
                   {credPassword}
                 </span>
               </div>
@@ -1624,9 +1624,9 @@ export function MembersScreen({
               onClick={() =>
                 handleCopyCredentials(credUsername, credEmail, credPassword, setCopiedCreds)
               }
-              className="w-full py-2.5 px-4 rounded-full bg-[#111214] hover:bg-black dark:bg-white dark:text-[#0B0C0E] dark:hover:bg-[#E5E5EA] text-white font-bold text-xs shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-full bg-[#0B1E38] hover:bg-[#102A4C] text-white dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] font-bold text-xs shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
-              {copiedCreds ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {copiedCreds ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
               <span>{copiedCreds ? 'Credentials Copied to Clipboard!' : 'Copy Credentials'}</span>
             </button>
           </div>
@@ -1678,30 +1678,30 @@ export function MembersScreen({
         {resetModal.step === 'form' ? (
           <div className="space-y-3.5 p-0.5">
             {resetError && (
-              <div className="p-3 rounded-[14px] bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[#111214] dark:text-[#F5F5F7] text-xs flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#111214] dark:text-[#F5F5F7]" />
+              <div className="p-3 rounded-[14px] bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>{resetError}</span>
               </div>
             )}
 
-            <div className="p-3 rounded-[14px] bg-[#F5F5F7] dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] text-xs space-y-1">
-              <span className="font-bold text-[#111214] dark:text-[#F5F5F7] block">{resetModal.member?.name}</span>
-              <span className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] font-mono block">
+            <div className="p-3 rounded-[14px] bg-[#F5F7FA] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-xs space-y-1">
+              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC] block">{resetModal.member?.name}</span>
+              <span className="text-[11px] text-[#475569] dark:text-[#94A3B8] font-mono block">
                 {resetModal.member?.email}
               </span>
             </div>
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-[#111214] dark:text-[#F5F5F7] block">
+                <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] block">
                   New Password
                 </label>
                 <button
                   type="button"
                   onClick={() => setResetPasswordVal(generateTemporaryPassword())}
-                  className="text-[11px] font-bold text-[#111214] dark:text-[#F5F5F7] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-bold text-[#0B1E38] dark:text-[#60A5FA] hover:underline flex items-center gap-1 cursor-pointer"
                 >
-                  <Sparkles className="w-3 h-3 text-[#111214] dark:text-[#F5F5F7]" />
+                  <Sparkles className="w-3 h-3 text-[#0B1E38] dark:text-[#60A5FA]" />
                   <span>Generate Random</span>
                 </button>
               </div>
@@ -1714,47 +1714,47 @@ export function MembersScreen({
                   value={resetPasswordVal}
                   onChange={(e) => setResetPasswordVal(e.target.value)}
                   placeholder="Enter new password"
-                  className="w-full h-10 px-3 pr-10 text-xs font-mono font-semibold bg-white dark:bg-[#1C1D21] rounded-[12px] border border-black/[0.07] dark:border-white/[0.08] text-[#111214] dark:text-[#F5F5F7] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black/10 dark:focus:ring-white/10"
+                  className="w-full h-10 px-3 pr-10 text-xs font-mono font-semibold bg-white dark:bg-[#080E1A] rounded-[12px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-[#0F172A] dark:text-[#F8FAFC] focus:outline-none focus:border-[#0B1E38] dark:focus:border-[#60A5FA] focus:ring-1 focus:ring-[#0B1E38]/20 dark:focus:ring-[#60A5FA]/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowResetPassword(!showResetPassword)}
-                  className="absolute right-3 top-2.5 text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] cursor-pointer"
+                  className="absolute right-3 top-2.5 text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] cursor-pointer"
                   tabIndex={-1}
                 >
                   {showResetPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              <p className="text-[10px] text-[#6E6E73] dark:text-[#8E8E93]">
+              <p className="text-[10px] text-[#475569] dark:text-[#94A3B8]">
                 Admin override: Immediately updates authentication password in Supabase Auth.
               </p>
             </div>
           </div>
         ) : (
           <div className="space-y-4 p-0.5">
-            <div className="p-3.5 rounded-[14px] bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 text-[#111214] dark:text-[#F5F5F7] space-y-1 text-xs">
-              <span className="font-bold flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-[#111214] dark:text-[#F5F5F7]" />
+            <div className="p-3.5 rounded-[14px] bg-emerald-500/10 border border-emerald-500/20 text-[#0F172A] dark:text-[#F8FAFC] space-y-1 text-xs">
+              <span className="font-bold flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="w-4 h-4" />
                 Password Reset Successfully
               </span>
-              <p className="text-[11px] opacity-90 leading-snug text-[#6E6E73] dark:text-[#8E8E93]">
+              <p className="text-[11px] opacity-90 leading-snug text-[#475569] dark:text-[#94A3B8]">
                 The password for {resetModal.member?.name} has been updated. Provide the new password
                 below.
               </p>
             </div>
 
-            <div className="p-4 rounded-[14px] bg-[#F5F5F7] dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] space-y-2 text-xs font-mono">
-              <div className="flex items-center justify-between pb-1 border-b border-black/[0.07] dark:border-white/[0.08]">
-                <span className="text-[#6E6E73] dark:text-[#8E8E93] font-sans text-[11px]">Member:</span>
-                <strong className="text-[#111214] dark:text-[#F5F5F7] font-sans">{resetModal.member?.name}</strong>
+            <div className="p-4 rounded-[14px] bg-[#F5F7FA] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] space-y-2 text-xs font-mono">
+              <div className="flex items-center justify-between pb-1 border-b border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
+                <span className="text-[#475569] dark:text-[#94A3B8] font-sans text-[11px]">Member:</span>
+                <strong className="text-[#0F172A] dark:text-[#F8FAFC] font-sans">{resetModal.member?.name}</strong>
               </div>
-              <div className="flex items-center justify-between pb-1 border-b border-black/[0.07] dark:border-white/[0.08]">
-                <span className="text-[#6E6E73] dark:text-[#8E8E93] font-sans text-[11px]">Email:</span>
-                <span className="text-[#111214] dark:text-[#F5F5F7]">{resetModal.member?.email}</span>
+              <div className="flex items-center justify-between pb-1 border-b border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
+                <span className="text-[#475569] dark:text-[#94A3B8] font-sans text-[11px]">Email:</span>
+                <span className="text-[#0F172A] dark:text-[#F8FAFC]">{resetModal.member?.email}</span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-[#6E6E73] dark:text-[#8E8E93] font-sans text-[11px]">New Password:</span>
-                <span className="font-bold text-[#111214] dark:text-[#F5F5F7] bg-white dark:bg-[#1C1D21] px-2 py-0.5 rounded-lg border border-black/[0.07] dark:border-white/[0.08]">
+                <span className="text-[#475569] dark:text-[#94A3B8] font-sans text-[11px]">New Password:</span>
+                <span className="font-bold text-[#0B1E38] dark:text-[#60A5FA] bg-white dark:bg-[#080E1A] px-2 py-0.5 rounded-lg border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
                   {resetPasswordVal}
                 </span>
               </div>
@@ -1770,9 +1770,9 @@ export function MembersScreen({
                   setCopiedReset
                 )
               }
-              className="w-full py-2.5 px-4 rounded-full bg-[#111214] hover:bg-black dark:bg-white dark:text-[#0B0C0E] dark:hover:bg-[#E5E5EA] text-white font-bold text-xs shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-full bg-[#0B1E38] hover:bg-[#102A4C] text-white dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] font-bold text-xs shadow-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
-              {copiedReset ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {copiedReset ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
               <span>{copiedReset ? 'New Password Copied!' : 'Copy New Password'}</span>
             </button>
           </div>

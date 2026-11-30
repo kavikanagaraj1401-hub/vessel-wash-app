@@ -24,7 +24,7 @@ export function BottomNav({ activeTab, onTabChange }) {
     <div className="shrink-0 w-full px-4 pb-safe pt-1 pointer-events-none z-30 flex justify-center">
       <nav
         aria-label="Bottom Navigation"
-        className="pointer-events-auto w-full max-w-[400px] mb-2 sm:mb-3 p-1.5 rounded-full bg-white/95 dark:bg-[#15171C]/95 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.08] dark:border-t-white/[0.16] shadow-[0_12px_32px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_16px_36px_rgba(0,0,0,0.65)] select-none transition-all duration-200"
+        className="pointer-events-auto w-full max-w-[400px] mb-2 sm:mb-3 p-1.5 rounded-full bg-white/95 dark:bg-[#111C2E]/95 backdrop-blur-xl border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-[0_12px_32px_rgba(11,30,56,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_16px_36px_rgba(0,0,0,0.65)] select-none transition-all duration-200"
       >
         <div className="grid grid-cols-4 gap-1">
           {tabs.map((tab) => {
@@ -40,8 +40,8 @@ export function BottomNav({ activeTab, onTabChange }) {
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-full text-xs transition-all duration-200 select-none active-scale cursor-pointer ${
                   isActive
-                    ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_3px_8px_rgba(245,192,66,0.35),_inset_0_1px_1px_rgba(255,255,255,0.6)]'
-                    : 'text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
+                    ? 'bg-[#0B1E38] text-white font-bold border-t border-white/20 shadow-[0_3px_8px_rgba(11,30,56,0.25)] dark:bg-[#F1F5F9] dark:text-[#0B1E38] dark:border-t dark:border-white dark:shadow-[0_3px_12px_rgba(241,245,249,0.3)]'
+                    : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#EBF1F8] dark:hover:bg-[#16243B]'
                 }`}
               >
                 <Icon

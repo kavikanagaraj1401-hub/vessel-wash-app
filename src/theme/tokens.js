@@ -1,54 +1,54 @@
 // Vessel Wash Application - Refined Pure Grayscale Monochrome Design Tokens (Dorme Architecture)
 
 export const tokens = {
-  // Light Grayscale Surface Mode
+  // Light Deep Navy & Ice-Blue Surface Mode
   light: {
-    paper: '#F5F5F7',            // Soft Alabaster canvas
+    paper: '#F5F7FA',            // Soft Ice-White / Cool Alabaster canvas
     surface: '#FFFFFF',          // Pure white cards
-    surfaceSecondary: '#EFEFF1', // Soft pill track / secondary surface
-    border: 'rgba(0, 0, 0, 0.07)', // Subtle hairline border
-    borderSubtle: 'rgba(0, 0, 0, 0.04)',
-    borderStrong: 'rgba(0, 0, 0, 0.14)',
-    ink: '#111214',              // Deep charcoal primary text
-    textPrimary: '#111214',
-    textSecondary: '#6E6E73',    // Neutral slate secondary text
-    textTertiary: '#8E8E93',     // Ash metadata text
-    activeDock: '#111214',       // Obsidian solid active pill
+    surfaceSecondary: '#EBF1F8', // Soft Ice-Blue tint secondary surface
+    border: '#E2E8F0',           // Cool-slate hairline border
+    borderSubtle: '#F1F5F9',
+    borderStrong: '#CBD5E1',
+    ink: '#0F172A',              // Deep Charcoal-Navy primary text
+    textPrimary: '#0F172A',
+    textSecondary: '#475569',    // Accessible Slate secondary text
+    textTertiary: '#94A3B8',     // Cool silver metadata text
+    activeDock: '#0B1E38',       // Deep Midnight Navy solid active pill
     activeDockText: '#FFFFFF',
-    pillTrack: '#EFEFF1',
-    pillActive: '#FFFFFF',
-    pillActiveText: '#111214',
-    semanticOk: '#111214',
-    semanticOkSubtle: '#EFEFF1',
-    semanticWarn: '#6E6E73',
-    semanticWarnSubtle: '#F5F5F7',
-    semanticError: '#111214',
-    semanticErrorSubtle: '#EFEFF1',
+    pillTrack: '#EBF1F8',
+    pillActive: '#0B1E38',
+    pillActiveText: '#FFFFFF',
+    semanticOk: '#059669',
+    semanticOkSubtle: '#E6F4EA',
+    semanticWarn: '#D97706',
+    semanticWarnSubtle: '#FEF3C7',
+    semanticError: '#DC2626',
+    semanticErrorSubtle: '#FEE2E2',
   },
 
-  // Dark Grayscale Surface Mode
+  // Dark Deep Obsidian-Navy Surface Mode
   dark: {
-    paper: '#0B0C0E',            // Deep Charcoal / Obsidian canvas
-    surface: '#141518',          // Elevated dark graphite cards
-    surfaceSecondary: '#1C1D21', // Soft pill track / elevated secondary surface
-    border: 'rgba(255, 255, 255, 0.08)', // Subtle hairline border
-    borderSubtle: 'rgba(255, 255, 255, 0.04)',
-    borderStrong: 'rgba(255, 255, 255, 0.16)',
-    ink: '#F5F5F7',              // Crisp off-white primary text
-    textPrimary: '#F5F5F7',
-    textSecondary: '#8E8E93',    // Muted silver secondary text
-    textTertiary: '#636366',     // Slate tertiary text
-    activeDock: '#FFFFFF',       // Solid pure white active pill
-    activeDockText: '#0B0C0E',
-    pillTrack: '#1C1D21',
-    pillActive: '#2C2E33',
-    pillActiveText: '#F5F5F7',
-    semanticOk: '#F5F5F7',
-    semanticOkSubtle: '#1C1D21',
-    semanticWarn: '#8E8E93',
-    semanticWarnSubtle: '#141518',
-    semanticError: '#F5F5F7',
-    semanticErrorSubtle: '#1C1D21',
+    paper: '#080E1A',            // Deep Obsidian-Navy canvas
+    surface: '#111C2E',          // Rich Dark Navy-Slate cards
+    surfaceSecondary: '#16243B', // Elevated secondary surface
+    border: 'rgba(148, 184, 232, 0.14)', // Subtle luminous slate-blue border
+    borderSubtle: 'rgba(148, 184, 232, 0.08)',
+    borderStrong: 'rgba(148, 184, 232, 0.28)',
+    ink: '#F8FAFC',              // Crisp Soft White primary text
+    textPrimary: '#F8FAFC',
+    textSecondary: '#94A3B8',    // Accessible Cool Silver secondary text
+    textTertiary: '#64748B',     // Slate tertiary text
+    activeDock: '#F1F5F9',       // Solid Ice-White active pill
+    activeDockText: '#0B1E38',
+    pillTrack: '#1B2B44',
+    pillActive: '#F1F5F9',
+    pillActiveText: '#0B1E38',
+    semanticOk: '#34D399',
+    semanticOkSubtle: '#064E3B',
+    semanticWarn: '#FBBF24',
+    semanticWarnSubtle: '#78350F',
+    semanticError: '#F87171',
+    semanticErrorSubtle: '#7F1D1D',
   },
 
   typography: {

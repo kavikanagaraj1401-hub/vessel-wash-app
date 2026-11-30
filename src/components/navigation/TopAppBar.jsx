@@ -98,12 +98,12 @@ export function TopAppBar({
   return (
     <>
       {/* Top Header: Responsive Header (Strictly Static shrink-0) */}
-      <header className="shrink-0 z-40 bg-white dark:bg-[#101216] border-b border-black/[0.07] dark:border-white/[0.08] shadow-[0_2px_12px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.5)] pt-safe transition-colors duration-200">
+      <header className="shrink-0 z-40 bg-white dark:bg-[#111C2E] border-b border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] shadow-[0_2px_12px_rgba(11,30,56,0.04)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.6)] pt-safe transition-colors duration-200">
         <div className="flex items-center justify-between px-4 sm:px-6 h-16 gap-3">
           {/* Left: Clean Greeting / Page Title + Date Subtitle */}
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-[20px] sm:text-[22px] font-semibold font-display tracking-[-0.03em] text-[#111216] dark:text-[#F5F6F8] leading-tight truncate">
+              <h1 className="text-[20px] sm:text-[22px] font-semibold font-display tracking-[-0.03em] text-[#0F172A] dark:text-[#F8FAFC] leading-tight truncate">
                 {title || 'Vessel Wash'}
               </h1>
               {/* Connection Status Dot */}
@@ -111,18 +111,18 @@ export function TopAppBar({
                 className="relative flex h-2 w-2 flex-shrink-0"
                 title={isLiveConnected ? "Supabase Live Synchronization Active" : "Connecting to Supabase..."}
               >
-                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isLiveConnected ? 'bg-[#4ADE80]' : 'bg-zinc-400'}`} />
-                <span className={`relative inline-flex rounded-full h-2 w-2 ${isLiveConnected ? 'bg-[#4ADE80]' : 'bg-zinc-400'}`} />
+                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isLiveConnected ? 'bg-[#34D399]' : 'bg-slate-400'}`} />
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${isLiveConnected ? 'bg-[#34D399]' : 'bg-slate-400'}`} />
               </span>
             </div>
-            <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] text-[#555962] dark:text-[#989CA6] font-normal tracking-normal truncate mt-0.5">
+            <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] text-[#475569] dark:text-[#94A3B8] font-normal tracking-normal truncate mt-0.5">
               <span className="tabular-nums">{currentDateStr}</span>
               <span>&bull;</span>
               <span className="tabular-nums">{resolvedName} ({resolvedCode})</span>
               {isAdmin && (
                 <>
                   <span>&bull;</span>
-                  <span className="font-semibold text-gold">Primary Admin</span>
+                  <span className="font-semibold text-[#0B1E38] dark:text-[#60A5FA]">Primary Admin</span>
                 </>
               )}
             </div>
@@ -136,12 +136,12 @@ export function TopAppBar({
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="w-9 h-9 rounded-full bg-[#EAE8E2] dark:bg-[#1B1E24] hover:bg-[#E0DED7] dark:hover:bg-[#222630] text-[#111216] dark:text-[#F5F6F8] flex items-center justify-center border border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.15] shadow-[0_2px_4px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.4)] active-scale transition-all cursor-pointer"
+              className="w-9 h-9 rounded-full bg-[#EBF1F8] dark:bg-[#16243B] hover:bg-[#DCE6F2] dark:hover:bg-[#1B2B44] text-[#0B1E38] dark:text-[#F8FAFC] flex items-center justify-center border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-[0_2px_4px_rgba(11,30,56,0.06)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.4)] active-scale transition-all cursor-pointer"
             >
               {isDark ? (
-                <Sun className="w-4 h-4 text-[#F5C042]" strokeWidth={2} />
+                <Sun className="w-4 h-4 text-[#F1F5F9]" strokeWidth={2} />
               ) : (
-                <Moon className="w-4 h-4 text-[#2563EB]" strokeWidth={2} />
+                <Moon className="w-4 h-4 text-[#0B1E38]" strokeWidth={2} />
               )}
             </button>
 
@@ -153,8 +153,8 @@ export function TopAppBar({
               title={`Logged in as ${resolvedName} (${resolvedCode}) - ${userEmail || 'Active session'}`}
               className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs select-none active-scale transition-all cursor-pointer ${
                 isAdmin
-                  ? 'bg-gradient-to-br from-[#ECBD56] to-[#111216] text-[#F5F6F8] border border-gold/40 shadow-xs'
-                  : 'bg-[#EAE8E2] dark:bg-[#1B1E24] hover:bg-[#E0DED7] dark:hover:bg-[#222630] text-[#111216] dark:text-[#F5F6F8] border border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.15] shadow-[0_2px_4px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.4)]'
+                  ? 'bg-[#0B1E38] dark:bg-[#F1F5F9] text-white dark:text-[#0B1E38] border border-[#102A4C] dark:border-white shadow-xs'
+                  : 'bg-[#EBF1F8] dark:bg-[#16243B] hover:bg-[#DCE6F2] dark:hover:bg-[#1B2B44] text-[#0B1E38] dark:text-[#F8FAFC] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-[0_2px_4px_rgba(11,30,56,0.06)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.4)]'
               }`}
             >
               {isAdmin ? '👑' : (resolvedCode || resolvedName.charAt(0) || 'U')}
@@ -167,7 +167,7 @@ export function TopAppBar({
                 onClick={onSettingsClick}
                 aria-label="Open menu and settings"
                 title="Menu & Settings"
-                className="w-9 h-9 rounded-full bg-[#EAE8E2] dark:bg-[#1B1E24] hover:bg-[#E0DED7] dark:hover:bg-[#222630] text-[#111216] dark:text-[#F5F6F8] flex items-center justify-center border border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.15] shadow-[0_2px_4px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.4)] active-scale transition-all cursor-pointer"
+                className="w-9 h-9 rounded-full bg-[#EBF1F8] dark:bg-[#16243B] hover:bg-[#DCE6F2] dark:hover:bg-[#1B2B44] text-[#0B1E38] dark:text-[#F8FAFC] flex items-center justify-center border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-[0_2px_4px_rgba(11,30,56,0.06)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.4)] active-scale transition-all cursor-pointer"
               >
                 <Menu className="w-4 h-4" strokeWidth={2} />
               </button>

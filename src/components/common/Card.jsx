@@ -22,17 +22,17 @@ export function Card({
   };
 
   const highlightBorder = highlight
-    ? 'border-[#ECBD56] ring-2 ring-[#ECBD56]/30 shadow-[0_4px_20px_rgba(236,189,86,0.18)]'
-    : 'border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.16] shadow-[0_4px_16px_rgba(0,0,0,0.04),_0_1px_2px_rgba(0,0,0,0.02)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] hover:border-black/15 dark:hover:border-white/20';
+    ? 'border-[#3B82F6] ring-2 ring-[#3B82F6]/30 shadow-[0_4px_20px_rgba(59,130,246,0.18)]'
+    : 'border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-[0_4px_16px_rgba(11,30,56,0.04),_0_1px_2px_rgba(11,30,56,0.02)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.5)] hover:border-[#CBD5E1] dark:hover:border-[rgba(148,184,232,0.28)]';
 
   const clickableStyles = onClick
-    ? 'cursor-pointer active-scale hover:border-black/20 dark:hover:border-white/30 transition-all'
+    ? 'cursor-pointer active-scale hover:border-[#94A3B8] dark:hover:border-[rgba(148,184,232,0.35)] transition-all'
     : '';
 
   return (
     <div
       onClick={onClick}
-      className={`bg-white dark:bg-[#15171C] text-[#111216] dark:text-[#F5F6F8] rounded-[20px] border ${highlightBorder} ${paddingStyles[padding]} ${clickableStyles} ${className}`}
+      className={`bg-white dark:bg-[#111C2E] text-[#0F172A] dark:text-[#F8FAFC] rounded-[20px] border ${highlightBorder} ${paddingStyles[padding]} ${clickableStyles} ${className}`}
       {...props}
     >
       {children}

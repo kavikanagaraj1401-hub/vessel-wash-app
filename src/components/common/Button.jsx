@@ -28,20 +28,20 @@ export function Button({
   };
 
   const variantStyles = {
-    // Primary 3D Gold Accent
-    primary: 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border-t border-[#FFF1BA]/80 shadow-[0_3px_8px_rgba(245,192,66,0.35),_inset_0_1px_1px_rgba(255,255,255,0.6)] font-bold hover:brightness-105 active:scale-95 transition-all',
+    // Primary Deep Navy (Light) & Crisp Ice-White / Sky-Slate (Dark)
+    primary: 'bg-[#0B1E38] hover:bg-[#102A4C] text-white border-t border-white/20 shadow-[0_3px_8px_rgba(11,30,56,0.25)] dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] dark:border-t dark:border-white dark:shadow-[0_3px_12px_rgba(241,245,249,0.3)] font-bold active:scale-95 transition-all',
     // Tactile Dark Surface Button
-    dark: 'bg-[#1B1E24] hover:bg-[#222630] text-[#F5F6F8] border border-white/[0.08] border-t-white/[0.15] shadow-[0_2px_4px_rgba(0,0,0,0.4)] font-semibold active:scale-95',
-    // Secondary 3D Card Surface
-    secondary: 'bg-[#15171C] text-[#F5F6F8] border border-white/[0.08] border-t-white/[0.16] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_2px_4px_rgba(0,0,0,0.4)] hover:bg-[#1B1E24] active:scale-95',
+    dark: 'bg-[#16243B] hover:bg-[#1B2B44] text-[#F8FAFC] border border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-[0_2px_4px_rgba(0,0,0,0.4)] font-semibold active:scale-95',
+    // Secondary Ice-Blue / Dark Slate Surface
+    secondary: 'bg-[#EBF1F8] text-[#0B1E38] border border-[#E2E8F0] hover:bg-[#DCE6F2] dark:bg-[#16243B] dark:text-[#F8FAFC] dark:border-[rgba(148,184,232,0.14)] dark:hover:bg-[#1B2B44] shadow-xs active:scale-95',
     // Ghost / Tertiary
-    tertiary: 'bg-transparent text-[#989CA6] hover:text-[#F5F6F8] hover:bg-white/[0.06] active:bg-white/[0.08]',
+    tertiary: 'bg-transparent text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#EBF1F8] dark:hover:bg-[#16243B] active:bg-[#DCE6F2]',
     // Semantic Error
-    destructive: 'bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500/20 shadow-2xs',
+    destructive: 'bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30 hover:bg-red-500/20 shadow-2xs',
     // Semantic OK
-    success: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 shadow-2xs',
+    success: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 shadow-2xs',
     // Admin Button
-    admin: 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border-t border-[#FFF1BA]/80 shadow-[0_3px_8px_rgba(245,192,66,0.35)] font-bold hover:brightness-105',
+    admin: 'bg-[#0B1E38] hover:bg-[#102A4C] text-white border-t border-white/20 shadow-[0_3px_8px_rgba(11,30,56,0.25)] dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] dark:border-t dark:border-white dark:shadow-[0_3px_12px_rgba(241,245,249,0.3)] font-bold',
   };
 
   const currentSizeStyle = variant === 'icon' ? sizeStyles.icon : sizeStyles[size];
