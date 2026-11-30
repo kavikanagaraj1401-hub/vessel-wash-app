@@ -58,19 +58,6 @@ export default function App() {
   const initialNav = useMemo(() => getInitialNavState(), []);
   const [activeTab, setActiveTab] = useState(initialNav.tab); // 'today' | 'members' | 'bill' | 'history' | 'activity'
   const [settingsOpen, setSettingsOpen] = useState(initialNav.settings);
-  const [newBillTrigger, setNewBillTrigger] = useState(0);
-
-  const handleOpenNewBillFlow = useCallback(() => {
-    setActiveTab('bill');
-    setSettingsOpen(false);
-    setNewBillTrigger(Date.now());
-    try {
-      sessionStorage.setItem('vw_active_tab', 'bill');
-      window.history.replaceState(null, '', '#bill');
-    } catch {
-      // ignore
-    }
-  }, []);
 
   const handleTabChange = useCallback((tab) => {
     if (!VALID_TABS.includes(tab)) return;
@@ -1859,7 +1846,6 @@ export default function App() {
               onSaveBill={handleCreateBill}
               onDeleteBill={handleDeleteBill}
               todayDateStr={actualTodayDateStr}
-              newBillTrigger={newBillTrigger}
             />
           )}
 
@@ -1893,7 +1879,6 @@ export default function App() {
           activeTab={activeTab}
           onTabChange={handleTabChange}
           onOpenSettings={handleOpenSettings}
-          onNewBillClick={handleOpenNewBillFlow}
         />
 
         {/* Settings & Management Hub */}

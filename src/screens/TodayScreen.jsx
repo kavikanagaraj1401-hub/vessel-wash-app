@@ -292,233 +292,7 @@ export function TodayScreen({
       </div>
 
       {/* ========================================================================= */}
-      {/* 2. MEAL SESSION & STATUS                                                  */}
-      {/* ========================================================================= */}
-      <div className="p-5 sm:p-6 rounded-[20px] bg-white dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] shadow-2xs space-y-5">
-        <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.06]">
-          <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#8E8E93] block">
-              MEAL SESSION &amp; STATUS
-            </span>
-            <h3 className="text-base font-semibold text-[#111214] dark:text-[#F5F5F7] tracking-tight mt-0.5">
-              Session Configuration
-            </h3>
-          </div>
-          <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${
-            isMealProvided
-              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
-              : 'bg-black/5 dark:bg-white/10 text-[#6E6E73] dark:text-[#8E8E93]'
-          }`}>
-            {isMealProvided ? `${selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'} Available ✓` : 'Not Available'}
-          </span>
-        </div>
-
-        {/* Soft, Light & Accessible Lunch / Dinner Segmented Tabs */}
-        <div className="space-y-2">
-          <label className="text-[12px] font-medium text-[#6E6E73] dark:text-[#8E8E93] block">
-            Select Session
-          </label>
-          <div className="p-1 rounded-full bg-[#EFEFF1] dark:bg-[#1C1D21] border border-black/[0.05] dark:border-white/[0.05] grid grid-cols-2 gap-1">
-            {/* Lunch Tab */}
-            <button
-              type="button"
-              onClick={() => handleSelectMeal('lunch')}
-              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-full text-xs transition-all duration-200 select-none active-scale cursor-pointer ${
-                selectedMeal === 'lunch'
-                  ? 'bg-white dark:bg-[#2C2E33] text-[#111214] dark:text-[#F5F5F7] font-semibold shadow-xs'
-                  : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7]'
-              }`}
-            >
-              <Sun className="w-3.5 h-3.5" strokeWidth={selectedMeal === 'lunch' ? 2.4 : 2} />
-              <span>Lunch</span>
-              {sessionMealProvided.lunch && (
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Lunch Available" />
-              )}
-            </button>
-
-            {/* Dinner Tab */}
-            <button
-              type="button"
-              onClick={() => handleSelectMeal('dinner')}
-              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-full text-xs transition-all duration-200 select-none active-scale cursor-pointer ${
-                selectedMeal === 'dinner'
-                  ? 'bg-white dark:bg-[#2C2E33] text-[#111214] dark:text-[#F5F5F7] font-semibold shadow-xs'
-                  : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7]'
-              }`}
-            >
-              <Moon className="w-3.5 h-3.5" strokeWidth={selectedMeal === 'dinner' ? 2.4 : 2} />
-              <span>Dinner</span>
-              {sessionMealProvided.dinner && (
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Dinner Available" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {/* Food Availability Control */}
-        <div className="p-4 rounded-[16px] bg-[#EFEFF1]/60 dark:bg-[#1C1D21]/60 border border-black/[0.05] dark:border-white/[0.06] space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#111214] dark:text-[#F5F5F7]">
-              {selectedMeal === 'lunch' ? 'Lunch Availability' : 'Dinner Availability'}
-            </span>
-            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-              isMealProvided
-                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
-                : 'bg-black/5 dark:bg-white/10 text-[#6E6E73] dark:text-[#8E8E93]'
-            }`}>
-              {isMealProvided ? 'Available ✓' : 'Not Available'}
-            </span>
-          </div>
-
-          <p className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] leading-relaxed">
-            {isMealProvided
-              ? 'Food cooked and served. Washer duty is in effect.'
-              : 'No food cooked for this session. Rotation turn is held.'}
-          </p>
-
-          <button
-            type="button"
-            onClick={() => handleToggleSessionMeal(!isMealProvided)}
-            className={`w-full py-2 px-4 rounded-full text-xs font-semibold transition-all active-scale cursor-pointer ${
-              isMealProvided
-                ? 'bg-white dark:bg-[#141518] text-[#111214] dark:text-[#F5F5F7] border border-black/[0.08] dark:border-white/[0.1] hover:bg-black/[0.04]'
-                : 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] hover:opacity-90 shadow-xs'
-            }`}
-          >
-            {isMealProvided ? 'Mark Food Not Available' : 'Mark Food Available ✓'}
-          </button>
-        </div>
-
-        {/* Lunch Washer Count Toggle (Single vs Dual) */}
-        {selectedMeal === 'lunch' && isMealProvided && (
-          <div className="space-y-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.06]">
-            <div className="flex items-center justify-between">
-              <label className="text-[12px] font-medium text-[#6E6E73] dark:text-[#8E8E93]">
-                Washer Count
-              </label>
-              <span className="text-[11px] text-[#8E8E93] dark:text-[#636366]">
-                {washersCount === 2 ? '2 Washers' : '1 Washer'}
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => onToggleLunchWashers && onToggleLunchWashers(1)}
-                className={`py-1.5 px-3 rounded-full text-xs font-semibold border transition-all active-scale cursor-pointer ${
-                  washersCount === 1
-                    ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] border-transparent shadow-xs'
-                    : 'bg-black/[0.03] dark:bg-white/[0.05] text-[#6E6E73] dark:text-[#8E8E93] border-black/[0.06] dark:border-white/[0.08]'
-                }`}
-              >
-                Single (1)
-              </button>
-              <button
-                type="button"
-                onClick={() => onToggleLunchWashers && onToggleLunchWashers(2)}
-                className={`py-1.5 px-3 rounded-full text-xs font-semibold border transition-all active-scale cursor-pointer ${
-                  washersCount === 2
-                    ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] border-transparent shadow-xs'
-                    : 'bg-black/[0.03] dark:bg-white/[0.05] text-[#6E6E73] dark:text-[#8E8E93] border-black/[0.06] dark:border-white/[0.08]'
-                }`}
-              >
-                Dual (2)
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* ========================================================================= */}
-      {/* 3. ATTENDANCE SELECTION (WHO ATE)                                         */}
-      {/* ========================================================================= */}
-      <div className="p-5 sm:p-6 rounded-[20px] bg-white dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] shadow-2xs space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.06]">
-          <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#8E8E93] block">
-              ATTENDANCE SELECTION
-            </span>
-            <h3 className="text-base font-semibold text-[#111214] dark:text-[#F5F5F7] tracking-tight mt-0.5">
-              Who ate {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'}?
-            </h3>
-          </div>
-
-          {isMealProvided && (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleSelectAllEaters}
-                className="text-xs font-semibold text-[#111214] dark:text-[#F5F5F7] hover:underline cursor-pointer"
-              >
-                Select All
-              </button>
-              <span className="text-[#8E8E93] dark:text-[#636366]">&bull;</span>
-              <button
-                type="button"
-                onClick={handleClearAllEaters}
-                className="text-xs font-medium text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] cursor-pointer"
-              >
-                Clear
-              </button>
-            </div>
-          )}
-        </div>
-
-        {!isMealProvided ? (
-          <div className="p-8 rounded-[16px] bg-black/[0.02] dark:bg-white/[0.02] border border-dashed border-black/[0.08] dark:border-white/[0.1] text-center space-y-2">
-            <UtensilsCrossed className="w-8 h-8 text-[#8E8E93] dark:text-[#636366] mx-auto opacity-50" />
-            <h4 className="text-xs font-semibold text-[#111214] dark:text-[#F5F5F7]">
-              {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'} is Not Available
-            </h4>
-            <p className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] max-w-xs mx-auto">
-              Toggle "Mark Food Available" above to record attending members and compute today's washer.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs text-[#6E6E73] dark:text-[#8E8E93]">
-              <span>Tap members to toggle participation:</span>
-              <span className="font-semibold text-[#111214] dark:text-[#F5F5F7] tabular-nums">
-                {currentEaters.length} of {activeMembers.length} selected
-              </span>
-            </div>
-
-            {/* Soft, Light & Accessible Member Chips */}
-            <div className="flex flex-wrap gap-2 pt-1">
-              {activeMembers.map((member) => {
-                const ate = currentEaterSet.has(member.id);
-
-                return (
-                  <button
-                    key={member.id}
-                    type="button"
-                    onClick={(e) => handleToggleEater(member.id, e)}
-                    className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs transition-all duration-150 select-none active-scale cursor-pointer ${
-                      ate
-                        ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] font-semibold shadow-xs'
-                        : 'bg-[#EFEFF1] text-[#6E6E73] dark:bg-[#1C1D21] dark:text-[#8E8E93] border border-black/[0.06] dark:border-white/[0.06] hover:bg-black/[0.04] dark:hover:bg-white/[0.08]'
-                    }`}
-                  >
-                    <span
-                      className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-extrabold tabular-nums ${
-                        ate
-                          ? 'bg-white/20 text-white dark:bg-black/10 dark:text-[#0B0C0E]'
-                          : 'bg-black/5 dark:bg-white/10 text-current'
-                      }`}
-                    >
-                      {member.code}
-                    </span>
-                    <span>{member.name}</span>
-                    {ate && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* ========================================================================= */}
-      {/* 4. VESSEL WASHER TODAY & NEXT WASHER                                      */}
+      {/* 2. HERO FOCAL CARD (TODAY'S VESSEL WASHER)                                */}
       {/* ========================================================================= */}
       <div className="relative overflow-hidden rounded-[24px] bg-white dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] shadow-[0_4px_24px_rgba(0,0,0,0.04)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.4)] p-6 sm:p-8 transition-all">
         {/* Top Framing Bar: Overline + Status Pill */}
@@ -553,7 +327,7 @@ export function TodayScreen({
           </div>
         </div>
 
-        {/* Middle Hero Section: Big Display Typography & Subtle Theme Animation */}
+        {/* Middle Hero Section: Big Display Typography & Subtle Monochrome Animation */}
         <div className="py-6 sm:py-8 flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           <div className="space-y-2 min-w-0 flex-1">
             {/* Above Label (Yesterday's context) */}
@@ -596,7 +370,7 @@ export function TodayScreen({
             </div>
           </div>
 
-          {/* Right: Embedded Subtle Theme-Adaptive Vessel Washing Animation */}
+          {/* Right: Embedded Subtle Monochrome Vessel Washing Animation */}
           {isMealProvided && (
             <div className="shrink-0 flex items-center justify-center p-3 rounded-2xl bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.04] dark:border-white/[0.05]">
               <ThemeVesselWashingAnimation size="md" />
@@ -652,7 +426,9 @@ export function TodayScreen({
         )}
       </div>
 
-      {/* Bento Stat Cards (Rotation metrics & Next washer) */}
+      {/* ========================================================================= */}
+      {/* 3. BENTO STAT CARDS (3-COLUMN GRID BELOW HERO)                            */}
+      {/* ========================================================================= */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
         {/* Stat Card 1: Meal Attendance */}
         <div className="p-4 sm:p-5 rounded-[20px] bg-white dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] shadow-2xs space-y-2">
@@ -708,6 +484,224 @@ export function TodayScreen({
           <span className="text-[11px] text-[#8E8E93] dark:text-[#636366] block">
             {isMealProvided ? 'Active washing duty required' : 'No washing required'}
           </span>
+        </div>
+      </div>
+
+      {/* ========================================================================= */}
+      {/* 4. INTERACTIVE BENTO GRID: SESSION SETTINGS & ATTENDANCE SELECTION        */}
+      {/* ========================================================================= */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
+        {/* Card A: Meal Session & Food Status (5 Cols on Desktop) */}
+        <div className="lg:col-span-5 p-5 sm:p-6 rounded-[20px] bg-white dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] shadow-2xs space-y-5">
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#8E8E93] block">
+              MEAL SESSION &amp; STATUS
+            </span>
+            <h3 className="text-base font-semibold text-[#111214] dark:text-[#F5F5F7] tracking-tight mt-0.5">
+              Session Configuration
+            </h3>
+          </div>
+
+          {/* Soft, Light & Accessible Lunch / Dinner Segmented Tabs */}
+          <div className="space-y-2">
+            <label className="text-[12px] font-medium text-[#6E6E73] dark:text-[#8E8E93] block">
+              Select Session
+            </label>
+            <div className="p-1 rounded-full bg-[#EFEFF1] dark:bg-[#1C1D21] border border-black/[0.05] dark:border-white/[0.05] grid grid-cols-2 gap-1">
+              {/* Lunch Tab */}
+              <button
+                type="button"
+                onClick={() => handleSelectMeal('lunch')}
+                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-full text-xs transition-all duration-200 select-none active-scale cursor-pointer ${
+                  selectedMeal === 'lunch'
+                    ? 'bg-white dark:bg-[#2C2E33] text-[#111214] dark:text-[#F5F5F7] font-semibold shadow-xs'
+                    : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7]'
+                }`}
+              >
+                <Sun className="w-3.5 h-3.5" strokeWidth={selectedMeal === 'lunch' ? 2.4 : 2} />
+                <span>Lunch</span>
+                {sessionMealProvided.lunch && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Lunch Available" />
+                )}
+              </button>
+
+              {/* Dinner Tab */}
+              <button
+                type="button"
+                onClick={() => handleSelectMeal('dinner')}
+                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-full text-xs transition-all duration-200 select-none active-scale cursor-pointer ${
+                  selectedMeal === 'dinner'
+                    ? 'bg-white dark:bg-[#2C2E33] text-[#111214] dark:text-[#F5F5F7] font-semibold shadow-xs'
+                    : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7]'
+                }`}
+              >
+                <Moon className="w-3.5 h-3.5" strokeWidth={selectedMeal === 'dinner' ? 2.4 : 2} />
+                <span>Dinner</span>
+                {sessionMealProvided.dinner && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" title="Dinner Available" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Food Availability Control */}
+          <div className="p-4 rounded-[16px] bg-[#EFEFF1]/60 dark:bg-[#1C1D21]/60 border border-black/[0.05] dark:border-white/[0.06] space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#111214] dark:text-[#F5F5F7]">
+                {selectedMeal === 'lunch' ? 'Lunch Availability' : 'Dinner Availability'}
+              </span>
+              <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                isMealProvided
+                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20'
+                  : 'bg-black/5 dark:bg-white/10 text-[#6E6E73] dark:text-[#8E8E93]'
+              }`}>
+                {isMealProvided ? 'Available ✓' : 'Not Available'}
+              </span>
+            </div>
+
+            <p className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] leading-relaxed">
+              {isMealProvided
+                ? 'Food cooked and served. Washer duty is in effect.'
+                : 'No food cooked for this session. Rotation turn is held.'}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => handleToggleSessionMeal(!isMealProvided)}
+              className={`w-full py-2 px-4 rounded-full text-xs font-semibold transition-all active-scale cursor-pointer ${
+                isMealProvided
+                  ? 'bg-white dark:bg-[#141518] text-[#111214] dark:text-[#F5F5F7] border border-black/[0.08] dark:border-white/[0.1] hover:bg-black/[0.04]'
+                  : 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] hover:opacity-90 shadow-xs'
+              }`}
+            >
+              {isMealProvided ? 'Mark Food Not Available' : 'Mark Food Available ✓'}
+            </button>
+          </div>
+
+          {/* Lunch Washer Count Toggle (Single vs Dual) */}
+          {selectedMeal === 'lunch' && isMealProvided && (
+            <div className="space-y-2 pt-2 border-t border-black/[0.06] dark:border-white/[0.06]">
+              <div className="flex items-center justify-between">
+                <label className="text-[12px] font-medium text-[#6E6E73] dark:text-[#8E8E93]">
+                  Washer Count
+                </label>
+                <span className="text-[11px] text-[#8E8E93] dark:text-[#636366]">
+                  {washersCount === 2 ? '2 Washers' : '1 Washer'}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => onToggleLunchWashers && onToggleLunchWashers(1)}
+                  className={`py-1.5 px-3 rounded-full text-xs font-semibold border transition-all active-scale cursor-pointer ${
+                    washersCount === 1
+                      ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] border-transparent shadow-xs'
+                      : 'bg-black/[0.03] dark:bg-white/[0.05] text-[#6E6E73] dark:text-[#8E8E93] border-black/[0.06] dark:border-white/[0.08]'
+                  }`}
+                >
+                  Single (1)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleLunchWashers && onToggleLunchWashers(2)}
+                  className={`py-1.5 px-3 rounded-full text-xs font-semibold border transition-all active-scale cursor-pointer ${
+                    washersCount === 2
+                      ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] border-transparent shadow-xs'
+                      : 'bg-black/[0.03] dark:bg-white/[0.05] text-[#6E6E73] dark:text-[#8E8E93] border-black/[0.06] dark:border-white/[0.08]'
+                  }`}
+                >
+                  Dual (2)
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Card B: Who Ate Today? Member Chips Selection (7 Cols on Desktop) */}
+        <div className="lg:col-span-7 p-5 sm:p-6 rounded-[20px] bg-white dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] shadow-2xs space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-black/[0.06] dark:border-white/[0.06]">
+            <div>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#8E8E93] block">
+                ATTENDANCE SELECTION
+              </span>
+              <h3 className="text-base font-semibold text-[#111214] dark:text-[#F5F5F7] tracking-tight mt-0.5">
+                Who ate {selectedMeal}?
+              </h3>
+            </div>
+
+            {isMealProvided && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSelectAllEaters}
+                  className="text-xs font-semibold text-[#111214] dark:text-[#F5F5F7] hover:underline cursor-pointer"
+                >
+                  Select All
+                </button>
+                <span className="text-[#8E8E93] dark:text-[#636366]">&bull;</span>
+                <button
+                  type="button"
+                  onClick={handleClearAllEaters}
+                  className="text-xs font-medium text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] cursor-pointer"
+                >
+                  Clear
+                </button>
+              </div>
+            )}
+          </div>
+
+          {!isMealProvided ? (
+            <div className="p-8 rounded-[16px] bg-black/[0.02] dark:bg-white/[0.02] border border-dashed border-black/[0.08] dark:border-white/[0.1] text-center space-y-2">
+              <UtensilsCrossed className="w-8 h-8 text-[#8E8E93] dark:text-[#636366] mx-auto opacity-50" />
+              <h4 className="text-xs font-semibold text-[#111214] dark:text-[#F5F5F7]">
+                {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'} is Not Available
+              </h4>
+              <p className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] max-w-xs mx-auto">
+                Toggle "Mark Food Available" above to record attending members and compute today's washer.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between text-xs text-[#6E6E73] dark:text-[#8E8E93]">
+                <span>Tap members to toggle participation:</span>
+                <span className="font-semibold text-[#111214] dark:text-[#F5F5F7] tabular-nums">
+                  {currentEaters.length} of {activeMembers.length} selected
+                </span>
+              </div>
+
+              {/* Soft, Light & Accessible Member Chips */}
+              <div className="flex flex-wrap gap-2 pt-1">
+                {activeMembers.map((member) => {
+                  const ate = currentEaterSet.has(member.id);
+
+                  return (
+                    <button
+                      key={member.id}
+                      type="button"
+                      onClick={(e) => handleToggleEater(member.id, e)}
+                      className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs transition-all duration-150 select-none active-scale cursor-pointer ${
+                        ate
+                          ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] font-semibold shadow-xs'
+                          : 'bg-[#EFEFF1] text-[#6E6E73] dark:bg-[#1C1D21] dark:text-[#8E8E93] border border-black/[0.06] dark:border-white/[0.06] hover:bg-black/[0.04] dark:hover:bg-white/[0.08]'
+                      }`}
+                    >
+                      <span
+                        className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-extrabold tabular-nums ${
+                          ate
+                            ? 'bg-white/20 text-white dark:bg-black/10 dark:text-[#0B0C0E]'
+                            : 'bg-black/5 dark:bg-white/10 text-current'
+                        }`}
+                      >
+                        {member.code}
+                      </span>
+                      <span>{member.name}</span>
+                      {ate && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
