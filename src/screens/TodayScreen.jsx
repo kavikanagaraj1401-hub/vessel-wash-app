@@ -552,6 +552,15 @@ export function TodayScreen({
                 animation: 'mealGradientPulse 9s ease-in-out infinite',
               }}
             />
+
+            {/* Day / Night Reference Illustration Atmosphere at Bottom-Right of Meal Card */}
+            <div className="absolute -bottom-2 -right-2 sm:bottom-0 sm:right-0 w-36 sm:w-48 h-auto pointer-events-none select-none z-0 opacity-25 dark:opacity-20 rounded-br-[26px] overflow-hidden">
+              <img
+                src={selectedMeal === 'lunch' ? '/meal-day.jpg' : '/meal-night.jpg'}
+                alt=""
+                className="w-full h-auto object-cover"
+              />
+            </div>
           </div>
 
           {/* Part 1: Meal Session Toggle (3D Sun/Moon with Lunch & Dinner inside) */}
@@ -583,38 +592,62 @@ export function TodayScreen({
           </div>
 
           {/* Part 2: Food Availability */}
-          <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="micro-label text-[#475569] dark:text-[#94A3B8]">
-                  2. FOOD AVAILABILITY
-                </span>
-                <span
-                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full border transition-colors ${
+          <div className="p-4 sm:p-5 flex flex-col gap-3.5 relative z-10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="micro-label text-[#475569] dark:text-[#94A3B8]">
+                    2. FOOD AVAILABILITY
+                  </span>
+                  <span
+                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border transition-colors ${
+                      isMealProvided
+                        ? 'bg-[#22AC77]/20 text-[#166534] dark:text-[#4ADE80] border-[#22AC77]/40 shadow-[0_0_8px_rgba(34,172,119,0.2)]'
+                        : 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/25'
+                    }`}
+                  >
+                    {isMealProvided ? 'Food Available' : 'Food Not Available'}
+                  </span>
+                </div>
+                <h3 className="text-sm sm:text-base font-semibold text-[#0F172A] dark:text-[#F8FAFC] mt-1">
+                  Is {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'} cooked and served?
+                </h3>
+              </div>
+
+              {/* Food Availability CTA Button */}
+              <div className="w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => handleToggleSessionMeal(!isMealProvided)}
+                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer active:translate-y-[1px] ${
                     isMealProvided
-                      ? 'bg-[#22AC77]/20 text-[#166534] dark:text-[#4ADE80] border-[#22AC77]/40 shadow-[0_0_8px_rgba(34,172,119,0.2)]'
-                      : 'bg-black/5 dark:bg-white/5 text-[#475569] dark:text-[#94A3B8] border-black/[0.06] dark:border-white/[0.05]'
+                      ? 'bg-white dark:bg-[#16243B] text-[#475569] dark:text-[#94A3B8] hover:text-red-600 dark:hover:text-red-400 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] hover:border-red-300 dark:hover:border-red-500/30 shadow-xs'
+                      : selectedMeal === 'lunch'
+                      ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border border-[#FAD889]/60 border-t-[#FFF3D1] shadow-[0_4px_12px_rgba(245,192,66,0.35),_inset_0_1px_1px_rgba(255,255,255,0.6)] hover:brightness-105'
+                      : 'bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] text-white border border-[#60A5FA]/60 border-t-[#BFDBFE] shadow-[0_4px_12px_rgba(59,130,246,0.35),_inset_0_1px_1px_rgba(255,255,255,0.5)] hover:brightness-110'
                   }`}
                 >
-                  {isMealProvided ? 'Food Available' : 'Food Not Available'}
-                </span>
+                  {isMealProvided ? (
+                    <UtensilsCrossed className="w-3.5 h-3.5" />
+                  ) : (
+                    <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                  )}
+                  <span>{isMealProvided ? 'Mark Food Not Available' : 'Mark Food Available'}</span>
+                </button>
               </div>
-              <h3 className="text-sm sm:text-base font-semibold text-[#0F172A] dark:text-[#F8FAFC] mt-1">
-                Is {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'} cooked and served?
-              </h3>
             </div>
 
-            <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
-              {/* Lunch Washer Count Toggle (Single vs Dual) */}
-              {selectedMeal === 'lunch' && isMealProvided && (
-                <div className="p-1 rounded-full bg-[#EAE8E2] dark:bg-[#0D0F13] border border-black/10 dark:border-black/70 shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_2px_4px_rgba(0,0,0,0.8),_inset_0_-1px_1px_rgba(255,255,255,0.05)] inline-flex items-center">
+            {/* Lunch Washer Count Toggle (Single vs Dual) - Full-width tabs on mobile when food is available */}
+            {selectedMeal === 'lunch' && isMealProvided && (
+              <div className="pt-1">
+                <div className="w-full sm:w-auto grid grid-cols-2 p-1.5 rounded-full bg-[#EBF1F8] dark:bg-[#0B1322] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] shadow-inner text-center">
                   <button
                     type="button"
                     onClick={() => onToggleLunchWashers && onToggleLunchWashers(1)}
-                    className={`py-1 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer active:translate-y-[1px] ${
+                    className={`flex-1 py-1.5 px-3 rounded-full text-xs transition-all cursor-pointer active:translate-y-[1px] ${
                       washersCount === 1
-                        ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(0,0,0,0.25)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.6),_inset_0_1px_1px_rgba(255,255,255,0.6)]'
-                        : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]'
+                        ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(245,192,66,0.35)]'
+                        : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] font-semibold'
                     }`}
                   >
                     1 Washer
@@ -622,37 +655,17 @@ export function TodayScreen({
                   <button
                     type="button"
                     onClick={() => onToggleLunchWashers && onToggleLunchWashers(2)}
-                    className={`py-1 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer active:translate-y-[1px] ${
+                    className={`flex-1 py-1.5 px-3 rounded-full text-xs transition-all cursor-pointer active:translate-y-[1px] ${
                       washersCount === 2
-                        ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(0,0,0,0.25)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.6),_inset_0_1px_1px_rgba(255,255,255,0.6)]'
-                        : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]'
+                        ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(245,192,66,0.35)]'
+                        : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] font-semibold'
                     }`}
                   >
                     2 Washers
                   </button>
                 </div>
-              )}
-
-              {/* Food Available / Not Available Toggle Button with 3D bevel and click depth */}
-              <button
-                type="button"
-                onClick={() => handleToggleSessionMeal(!isMealProvided)}
-                className={`inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer active:translate-y-[1px] ${
-                  isMealProvided
-                    ? 'bg-gradient-to-b from-[#22AC77] to-[#168058] text-white border border-[#34D399]/60 border-t-[#A7F3D0] shadow-[0_4px_12px_rgba(34,172,119,0.35),_inset_0_1px_1px_rgba(255,255,255,0.4)] hover:brightness-110'
-                    : selectedMeal === 'lunch'
-                    ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border border-[#FAD889]/60 border-t-[#FFF3D1] shadow-[0_4px_12px_rgba(245,192,66,0.35),_inset_0_1px_1px_rgba(255,255,255,0.6)] hover:brightness-105'
-                    : 'bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] text-white border border-[#60A5FA]/60 border-t-[#BFDBFE] shadow-[0_4px_12px_rgba(59,130,246,0.35),_inset_0_1px_1px_rgba(255,255,255,0.5)] hover:brightness-110'
-                }`}
-              >
-                {isMealProvided ? (
-                  <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                ) : (
-                  <UtensilsCrossed className="w-3.5 h-3.5" />
-                )}
-                <span>{isMealProvided ? 'Food Available' : 'Food Not Available'}</span>
-              </button>
-            </div>
+              </div>
+            )}
           </div>
 
           {/* Part 3: Who Ate? (Attendance Chips) */}
@@ -698,11 +711,11 @@ export function TodayScreen({
                     {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'} is currently marked Food Not Available
                   </p>
                   <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
-                    Toggle "Food Available" above to record attending members and assign today's washer.
+                    Tap "Mark Food Available" above to record attending members and assign today's washer.
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-3.5">
                   <div className="flex items-center justify-between text-xs text-[#475569] dark:text-[#94A3B8]">
                     <span>Tap members to toggle participation:</span>
                     <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
@@ -710,7 +723,7 @@ export function TodayScreen({
                     </span>
                   </div>
 
-                  {/* Attendance Selection Chips styled with 3D tactile buttons */}
+                  {/* Attendance Selection Chips styled with reference status chip aesthetic */}
                   <div className="flex flex-wrap gap-2.5 pt-0.5">
                     {activeMembers.map((member) => {
                       const ate = currentEaterSet.has(member.id);
@@ -720,30 +733,61 @@ export function TodayScreen({
                           key={member.id}
                           type="button"
                           onClick={(e) => handleToggleEater(member.id, e)}
-                          className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs transition-all duration-150 select-none cursor-pointer active:translate-y-[1px] ${
+                          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 select-none cursor-pointer active:scale-95 ${
                             ate
                               ? selectedMeal === 'lunch'
-                                ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border border-[#FAD889]/60 border-t-[#FFF3D1] shadow-[0_3px_8px_rgba(245,192,66,0.35),_inset_0_1px_1px_rgba(255,255,255,0.6)]'
-                                : 'bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] text-white font-bold border border-[#60A5FA]/60 border-t-[#BFDBFE] shadow-[0_3px_8px_rgba(59,130,246,0.35),_inset_0_1px_1px_rgba(255,255,255,0.5)]'
-                              : 'bg-white dark:bg-[#16243B] hover:bg-[#F1F5F9] dark:hover:bg-[#1B2B44] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.3)]'
+                                ? 'bg-[#FEF3C7] dark:bg-[#78350F]/40 border-2 border-[#F59E0B] text-[#92400E] dark:text-[#FDE68A] shadow-[0_2px_6px_rgba(245,158,11,0.2),_inset_0_1px_0_rgba(255,255,255,0.8)]'
+                                : 'bg-[#DBEAFE] dark:bg-[#1E3A8A]/40 border-2 border-[#3B82F6] dark:border-[#60A5FA] text-[#1E40AF] dark:text-[#BFDBFE] shadow-[0_2px_6px_rgba(59,130,246,0.2),_inset_0_1px_0_rgba(255,255,255,0.8)]'
+                              : 'bg-[#F1F5F9] dark:bg-[#16243B] hover:bg-[#E2E8F0] dark:hover:bg-[#1E293B] text-[#64748B] dark:text-[#94A3B8] border-2 border-[#CBD5E1] dark:border-[rgba(148,184,232,0.2)] shadow-2xs'
                           }`}
                         >
                           <span
-                            className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-extrabold tabular-nums ${
+                            className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold tabular-nums ${
                               ate
                                 ? selectedMeal === 'lunch'
-                                  ? 'bg-[#111216]/20 text-[#111216]'
-                                  : 'bg-white/25 text-white'
-                                : 'bg-[#EBF1F8] dark:bg-[#080E1A] text-current border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.12)]'
+                                  ? 'bg-[#F59E0B]/25 text-[#92400E] dark:text-[#FDE68A]'
+                                  : 'bg-[#3B82F6]/25 text-[#1E40AF] dark:text-[#BFDBFE]'
+                                : 'bg-black/5 dark:bg-white/10 text-current'
                             }`}
                           >
                             {member.code}
                           </span>
                           <span>{member.name}</span>
-                          {ate && <Check className="w-3.5 h-3.5 stroke-[2.5]" />}
+                          {ate ? (
+                            <CheckCircle2
+                              className={`w-4 h-4 shrink-0 ${
+                                selectedMeal === 'lunch'
+                                  ? 'text-[#D97706] dark:text-[#FBBF24]'
+                                  : 'text-[#2563EB] dark:text-[#60A5FA]'
+                              }`}
+                            />
+                          ) : (
+                            <span className="w-3.5 h-3.5 rounded-full border-2 border-current opacity-40 shrink-0" />
+                          )}
                         </button>
                       );
                     })}
+                  </div>
+
+                  {/* Bottom-Right Day & Night Reference Image in Meal Card */}
+                  <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0]/80 dark:border-[rgba(148,184,232,0.12)]">
+                    <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8] flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                      {selectedMeal === 'lunch' ? 'Lunch Session (Day Scenario)' : 'Dinner Session (Night Scenario)'}
+                    </span>
+
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
+                        {selectedMeal === 'lunch' ? 'Day' : 'Night'}
+                      </span>
+                      <div className="overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.18)] shadow-sm bg-white dark:bg-[#111C2E]">
+                        <img
+                          src={selectedMeal === 'lunch' ? '/meal-day.jpg' : '/meal-night.jpg'}
+                          alt={selectedMeal === 'lunch' ? 'Day Scenario (Lunch)' : 'Night Scenario (Dinner)'}
+                          className="w-20 sm:w-24 h-auto object-cover"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}

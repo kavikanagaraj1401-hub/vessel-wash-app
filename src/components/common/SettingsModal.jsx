@@ -562,10 +562,10 @@ $$;`;
                         onClose();
                         await onSignOut();
                       }}
-                      className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#0B1E38] dark:text-[#F8FAFC] bg-[#EBF1F8] dark:bg-[#16243B] hover:bg-[#DCE6F2] dark:hover:bg-[#1B2B44] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] shadow-xs transition-colors flex items-center gap-1.5 active-scale flex-shrink-0 cursor-pointer"
+                      className="px-3.5 py-1.5 rounded-full text-[11px] font-bold text-white bg-[#DC2626] hover:bg-[#B91C1C] active:bg-[#991B1B] border border-[#EF4444] shadow-sm transition-colors flex items-center gap-1.5 active-scale flex-shrink-0 cursor-pointer"
                       title="Log Out"
                     >
-                      <LogOut className="w-3.5 h-3.5" />
+                      <LogOut className="w-3.5 h-3.5 text-white stroke-[2.5]" />
                       <span>Log Out</span>
                     </button>
                   )}
@@ -841,14 +841,14 @@ $$;`;
                         onClose();
                         await onSignOut();
                       }}
-                      className="w-full flex items-center justify-between p-3.5 hover:bg-[#F5F7FA] dark:hover:bg-[#16243B]/60 active:bg-[#EBF1F8] dark:active:bg-[#16243B] transition-colors text-left cursor-pointer group"
+                      className="w-full flex items-center justify-between p-3.5 hover:bg-red-500/10 active:bg-red-500/20 transition-colors text-left cursor-pointer group rounded-xl"
                     >
                       <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-[#EBF1F8] dark:bg-[#16243B] text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] group-hover:scale-105 transition-transform shadow-2xs">
-                          <LogOut className="w-5 h-5 text-rose-600 dark:text-rose-400" />
+                        <div className="w-10 h-10 rounded-xl bg-[#DC2626] text-white flex items-center justify-center shrink-0 border border-[#EF4444] group-hover:scale-105 transition-transform shadow-sm">
+                          <LogOut className="w-5 h-5 text-white" />
                         </div>
                         <div className="min-w-0">
-                          <span className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-tight block">
+                          <span className="text-sm font-bold text-[#DC2626] dark:text-[#EF4444] leading-tight block">
                             Log Out
                           </span>
                           <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] truncate mt-0.5">
@@ -856,7 +856,7 @@ $$;`;
                           </p>
                         </div>
                       </div>
-                      <ChevronRight className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0F172A] dark:group-hover:text-[#F8FAFC]" />
+                      <ChevronRight className="w-4 h-4 text-[#DC2626] dark:text-[#EF4444]" />
                     </div>
                   )}
                 </div>

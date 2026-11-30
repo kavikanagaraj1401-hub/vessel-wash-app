@@ -583,9 +583,9 @@ export function TopAppBar({
                 setProfileModalOpen(false);
                 if (onSignOut) await onSignOut();
               }}
-              className="w-full py-2.5 px-4 rounded-xl bg-black/[0.04] dark:bg-white/[0.04] hover:bg-black/10 dark:hover:bg-white/10 text-[#111214] dark:text-[#F5F5F7] font-bold text-xs border border-black/[0.08] dark:border-white/[0.08] transition-colors flex items-center justify-center gap-2 active-scale cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] active:bg-[#991B1B] text-white font-bold text-xs border border-[#EF4444] shadow-sm transition-colors flex items-center justify-center gap-2 active-scale cursor-pointer"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-4 h-4 text-white stroke-[2.5]" />
               <span>Log Out</span>
             </button>
           </div>
