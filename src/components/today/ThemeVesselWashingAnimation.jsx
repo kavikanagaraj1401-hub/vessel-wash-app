@@ -54,22 +54,40 @@ export function ThemeVesselWashingAnimation({
     lg: { width: 96, height: 74, svgClass: 'w-[96px] h-[74px]' },
   }[size] || { width: 54, height: 42, svgClass: 'w-[54px] h-[42px]' };
 
-  // Refined Subtle Palette with Gold Accent (#ECBD56)
-  const themeColors = {
-    waterGradStart: isDark ? '#64748B' : '#94A3B8',
-    waterGradEnd: isDark ? '#334155' : '#64748B',
-    waterWave: isDark ? 'rgba(255, 255, 255, 0.35)' : 'rgba(17, 18, 22, 0.15)',
-    bubbleStroke: isDark ? '#E2E8F0' : '#475569',
-    bubbleFill: isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.75)',
-    spongeTop: '#ECBD56',
-    spongeBase: '#DEAA3E',
-    spongeStroke: '#C9972E',
-    sparkleFill: '#ECBD56',
-    sparkleGlow: 'rgba(236, 189, 86, 0.65)',
-    potGlow: 'rgba(236, 189, 86, 0.12)',
-    rimStroke: isDark ? '#94A3B8' : '#475569',
-    badgeBg: isDark ? 'bg-gold/15 text-gold border-gold/30' : 'bg-gold/20 text-[#111216] border-gold/40',
-  };
+  // Theme-Adaptive palette:
+  // - Lunch (Day Scenario): Warm amber/golden water & bubble glow
+  // - Dinner (Night Scenario): Cool blue/indigo water & bubble glow
+  const themeColors = isDay
+    ? {
+        waterGradStart: '#F5C042',
+        waterGradEnd: '#D48812',
+        waterWave: 'rgba(255, 248, 220, 0.55)',
+        bubbleStroke: '#FFE58F',
+        bubbleFill: 'rgba(254, 240, 138, 0.45)',
+        spongeTop: '#F5C042',
+        spongeBase: '#D48812',
+        spongeStroke: '#B26F08',
+        sparkleFill: '#F5C042',
+        sparkleGlow: 'rgba(245, 192, 66, 0.75)',
+        potGlow: 'rgba(245, 192, 66, 0.28)',
+        rimStroke: isDark ? '#94A3B8' : '#475569',
+        badgeBg: isDark ? 'bg-gold/15 text-gold border-gold/30' : 'bg-gold/20 text-[#111216] border-gold/40',
+      }
+    : {
+        waterGradStart: '#3B82F6',
+        waterGradEnd: '#1D4ED8',
+        waterWave: 'rgba(219, 234, 254, 0.55)',
+        bubbleStroke: '#93C5FD',
+        bubbleFill: 'rgba(147, 197, 253, 0.4)',
+        spongeTop: '#60A5FA',
+        spongeBase: '#2563EB',
+        spongeStroke: '#1E40AF',
+        sparkleFill: '#93C5FD',
+        sparkleGlow: 'rgba(59, 130, 246, 0.75)',
+        potGlow: 'rgba(59, 130, 246, 0.32)',
+        rimStroke: isDark ? '#94A3B8' : '#475569',
+        badgeBg: 'bg-[#3B82F6]/15 text-[#93C5FD] border-[#3B82F6]/30',
+      };
 
   return (
     <div
