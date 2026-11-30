@@ -135,12 +135,28 @@ export default {
         floating: '0px 10px 30px rgba(17, 18, 22, 0.22)',
       },
       fontFamily: {
-        sans: [
+        display: [
           '"SF Pro Display"',
           '-apple-system',
           'BlinkMacSystemFont',
+          '"SF Pro"',
           '"Inter"',
           'sans-serif',
+        ],
+        sans: [
+          '"Inter"',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          '"SF Pro Text"',
+          'sans-serif',
+        ],
+        mono: [
+          'ui-monospace',
+          'SFMono-Regular',
+          'Menlo',
+          'Monaco',
+          'Consolas',
+          'monospace',
         ],
       },
     },

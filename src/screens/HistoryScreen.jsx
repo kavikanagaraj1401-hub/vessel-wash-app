@@ -1061,22 +1061,22 @@ function HistoryScreenContent({
         <div className="space-y-3">
           {/* Bento Metrics Bar */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-            <div className="p-3.5 sm:p-4 rounded-[20px] bg-[#15171C] border border-white/[0.08] border-t-white/[0.16] text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] min-w-0">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#989CA6] block truncate">Total Washes</span>
-              <span className="text-[22px] sm:text-[26px] font-bold text-[#F5F6F8] tracking-tight tabular-nums block mt-0.5">{totalWashes}</span>
+            <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#15171C] border border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.16] text-center shadow-[0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] min-w-0">
+              <span className="micro-label text-[#555962] dark:text-[#989CA6] block truncate">Total Washes</span>
+              <span className="font-display text-[22px] sm:text-[26px] font-bold text-[#111216] dark:text-[#F5F6F8] tracking-tight tabular-nums block mt-0.5">{totalWashes}</span>
             </div>
-            <div className="p-3.5 sm:p-4 rounded-[20px] bg-[#15171C] border border-white/[0.08] border-t-white/[0.16] text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] min-w-0">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#989CA6] block truncate">Lunch</span>
-              <span className="text-[22px] sm:text-[26px] font-bold text-[#F5F6F8] tracking-tight tabular-nums block mt-0.5">{totalLunchWashes}</span>
+            <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#15171C] border border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.16] text-center shadow-[0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] min-w-0">
+              <span className="micro-label text-[#555962] dark:text-[#989CA6] block truncate">Lunch</span>
+              <span className="font-display text-[22px] sm:text-[26px] font-bold text-[#111216] dark:text-[#F5F6F8] tracking-tight tabular-nums block mt-0.5">{totalLunchWashes}</span>
             </div>
-            <div className="p-3.5 sm:p-4 rounded-[20px] bg-[#15171C] border border-white/[0.08] border-t-white/[0.16] text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] min-w-0">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#989CA6] block truncate">Dinner</span>
-              <span className="text-[22px] sm:text-[26px] font-bold text-[#F5F6F8] tracking-tight tabular-nums block mt-0.5">{totalDinnerWashes}</span>
+            <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#15171C] border border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.16] text-center shadow-[0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] min-w-0">
+              <span className="micro-label text-[#555962] dark:text-[#989CA6] block truncate">Dinner</span>
+              <span className="font-display text-[22px] sm:text-[26px] font-bold text-[#111216] dark:text-[#F5F6F8] tracking-tight tabular-nums block mt-0.5">{totalDinnerWashes}</span>
             </div>
           </div>
 
           {/* Filter Tabs */}
-          <div className="flex p-1 bg-[#0D0F13] rounded-full border border-white/[0.08] shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)] gap-1">
+          <div className="flex p-1 bg-[#EAE8E2] dark:bg-[#0D0F13] rounded-full border border-black/[0.08] dark:border-white/[0.08] shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)] gap-1">
             {[
               { id: 'all', label: 'All Dates' },
               { id: 'lunch', label: 'Lunch' },
@@ -1093,7 +1093,7 @@ function HistoryScreenContent({
                   className={`flex-1 basis-0 min-w-0 py-2 px-1 text-[11px] sm:text-xs font-bold rounded-full transition-all select-none truncate cursor-pointer text-center ${
                     isSelected
                       ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(245,192,66,0.35)]'
-                      : 'text-[#989CA6] hover:text-[#F5F6F8] font-semibold'
+                      : 'text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8] font-semibold'
                   }`}
                 >
                   {f.label}
@@ -1199,15 +1199,15 @@ function HistoryScreenContent({
                   <Card
                     key={date}
                     padding="none"
-                    className={`overflow-hidden rounded-[20px] bg-[#15171C] border border-white/[0.08] border-t-white/[0.16] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] ${
-                      isToday ? 'ring-1 ring-[#F5C042]/40' : ''
+                    className={`overflow-hidden rounded-[20px] bg-white dark:bg-[#15171C] border border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.16] shadow-[0_4px_16px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] ${
+                      isToday ? 'ring-1 ring-[#F5C042]/50' : ''
                     }`}
                   >
                     {/* Date Card Header */}
-                    <div className="p-3.5 bg-[#15171C] border-b border-white/[0.08] flex items-center justify-between">
+                    <div className="p-3.5 bg-white dark:bg-[#15171C] border-b border-black/[0.06] dark:border-white/[0.08] flex items-center justify-between">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-10 h-10 rounded-[14px] bg-[#1B1E24] text-[#F5F6F8] border border-white/[0.08] border-t-white/[0.12] flex flex-col items-center justify-center font-bold shadow-2xs">
-                          <span className="text-[9px] uppercase leading-none font-semibold text-[#989CA6]">
+                        <div className="w-10 h-10 rounded-[14px] bg-[#EAE8E2] dark:bg-[#1B1E24] text-[#111216] dark:text-[#F5F6F8] border border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.12] flex flex-col items-center justify-center font-bold shadow-2xs">
+                          <span className="text-[9px] uppercase leading-none font-semibold text-[#555962] dark:text-[#989CA6]">
                             {weekdayName}
                           </span>
                           <span className="text-sm leading-none font-bold mt-0.5 tabular-nums">
@@ -1217,11 +1217,11 @@ function HistoryScreenContent({
 
                         <div>
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <h4 className="text-xs font-bold text-[#F5F6F8]">
+                            <h4 className="font-display text-xs font-bold text-[#111216] dark:text-[#F5F6F8]">
                               {fullDateStr}
                             </h4>
                             {isToday && (
-                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#F5C042]/20 border border-[#F5C042]/40 text-[#F5C042]">
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#F5C042]/20 border border-[#F5C042]/40 text-[#B45309] dark:text-[#F5C042]">
                                 Today
                               </span>
                             )}
@@ -1231,21 +1231,21 @@ function HistoryScreenContent({
                                   Current Washer
                                 </span>
                               ) : (
-                                <span className="text-[9px] font-semibold px-2.5 py-0.5 rounded-full bg-white/[0.06] text-[#989CA6] border border-white/[0.08]">
+                                <span className="text-[9px] font-semibold px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/[0.06] text-[#555962] dark:text-[#989CA6] border border-black/[0.06] dark:border-white/[0.08]">
                                   Pending / Food Not Marked
                                 </span>
                               )
                             ) : hasAnyConfirmedMeal ? (
-                              <span className="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                              <span className="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
                                 Washed
                               </span>
                             ) : (
-                              <span className="text-[9px] font-semibold px-2.5 py-0.5 rounded-full bg-white/[0.06] text-[#989CA6] border border-white/[0.08]">
+                              <span className="text-[9px] font-semibold px-2.5 py-0.5 rounded-full bg-black/5 dark:bg-white/[0.06] text-[#555962] dark:text-[#989CA6] border border-black/[0.06] dark:border-white/[0.08]">
                                 Food Not Marked
                               </span>
                             )}
                           </div>
-                          <span className="text-[10px] text-[#989CA6]">
+                          <span className="text-[10px] text-[#555962] dark:text-[#989CA6]">
                             {isLunchAvail && isDinnerAvail
                               ? 'Lunch & Dinner held'
                               : isLunchAvail
@@ -1261,35 +1261,35 @@ function HistoryScreenContent({
                     </div>
 
                     {/* Meal Details Sections */}
-                    <div className="p-3.5 space-y-3 bg-[#0D0F13]/60">
+                    <div className="p-3.5 space-y-3 bg-[#F2F1ED]/50 dark:bg-[#0D0F13]/60">
                       {/* 1. LUNCH SECTION */}
                       {isLunchAvail ? (
-                        <div className="p-3 rounded-[16px] bg-[#1B1E24] border border-white/[0.06] border-t-white/[0.12] shadow-2xs space-y-2.5">
+                        <div className="p-3 rounded-[16px] bg-white dark:bg-[#1B1E24] border border-black/[0.06] dark:border-white/[0.06] border-t-black/[0.08] dark:border-t-white/[0.12] shadow-xs space-y-2.5">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-1.5">
-                              <span className="p-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/20">
+                              <span className="p-1 rounded-lg bg-amber-500/15 text-amber-500 dark:text-amber-400 border border-amber-500/20">
                                 <Sun className="w-3.5 h-3.5" />
                               </span>
-                              <span className="text-xs font-bold text-[#F5F6F8]">
+                              <span className="text-xs font-bold text-[#111216] dark:text-[#F5F6F8]">
                                 Lunch
                               </span>
                             </div>
-                            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/[0.06] text-[#989CA6] border border-white/[0.08] tabular-nums">
+                            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-[#555962] dark:text-[#989CA6] border border-black/[0.06] dark:border-white/[0.08] tabular-nums">
                               Available ({(lunchWashers || []).length} {(lunchWashers || []).length === 1 ? 'Washer' : 'Washers'})
                             </span>
                           </div>
 
                           {/* Washer Row */}
-                          <div className="p-2.5 rounded-[12px] border border-white/[0.08] bg-[#15171C] flex items-center justify-between">
+                          <div className="p-2.5 rounded-[12px] border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F1ED] dark:bg-[#15171C] flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] shadow-[0_2px_4px_rgba(245,192,66,0.3)]">
                                 🧼
                               </div>
                               <div>
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-[#989CA6] block leading-none">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-[#555962] dark:text-[#989CA6] block leading-none">
                                   {isToday ? 'Current Washer:' : 'Washed Vessels:'}
                                 </span>
-                                <span className="text-xs font-bold text-[#F5F6F8] mt-0.5 block">
+                                <span className="text-xs font-bold text-[#111216] dark:text-[#F5F6F8] mt-0.5 block">
                                   {lunchWashers && lunchWashers.length > 0
                                     ? lunchWashers.map(w => `${w?.name || 'Washer'}${w?.markedBy ? ` (${w.markedBy})` : ''}`).join(' & ')
                                     : isToday
@@ -1299,7 +1299,7 @@ function HistoryScreenContent({
                               </div>
                             </div>
                             <div className="flex items-center gap-1.5 shrink-0">
-                              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
                                 {isToday
                                   ? (isLunchFoodConfirmed ? 'Current Washer' : 'Food Not Marked')
                                   : (isLunchVerified || isLunchAvail ? 'Washed' : 'Food Not Marked')}
@@ -1309,13 +1309,13 @@ function HistoryScreenContent({
 
                           {/* Present Members / Eaters */}
                           <div>
-                            <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#989CA6] mb-1.5">
+                            <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#555962] dark:text-[#989CA6] mb-1.5">
                               <Users className="w-3 h-3" />
                               <span>Present Members / Ate ({(lunchPresentMembers || []).length}):</span>
                             </div>
 
                             {(!lunchPresentMembers || lunchPresentMembers.length === 0) ? (
-                              <p className="text-xs text-[#989CA6] italic">
+                              <p className="text-xs text-[#555962] dark:text-[#989CA6] italic">
                                 No members marked present.
                               </p>
                             ) : (
@@ -1329,7 +1329,7 @@ function HistoryScreenContent({
                                       className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] transition-all ${
                                         isWasher
                                           ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold shadow-xs'
-                                          : 'bg-[#15171C] text-[#F5F6F8] border border-white/[0.08] font-medium'
+                                          : 'bg-white dark:bg-[#15171C] text-[#111216] dark:text-[#F5F6F8] border border-black/[0.08] dark:border-white/[0.08] font-medium'
                                       }`}
                                     >
                                       <span>{member.name}</span>
@@ -1346,12 +1346,12 @@ function HistoryScreenContent({
                           </div>
                         </div>
                       ) : (
-                        <div className="p-2.5 rounded-[14px] bg-[#1B1E24]/60 border border-white/[0.06] flex items-center justify-between text-xs text-[#989CA6]">
+                        <div className="p-2.5 rounded-[14px] bg-black/[0.03] dark:bg-[#1B1E24]/60 border border-black/[0.06] dark:border-white/[0.06] flex items-center justify-between text-xs text-[#555962] dark:text-[#989CA6]">
                           <div className="flex items-center gap-1.5">
-                            <Sun className="w-3.5 h-3.5 text-[#989CA6]" />
+                            <Sun className="w-3.5 h-3.5 text-[#555962] dark:text-[#989CA6]" />
                             <span>Lunch: {isToday ? 'Pending / Food Not Marked' : 'Not Available'}</span>
                           </div>
-                          <span className="text-[10px] font-semibold text-[#989CA6]">
+                          <span className="text-[10px] font-semibold text-[#555962] dark:text-[#989CA6]">
                             {isToday ? 'Pending / Food Not Marked' : 'Skipped'}
                           </span>
                         </div>
@@ -1359,32 +1359,32 @@ function HistoryScreenContent({
 
                       {/* 2. DINNER SECTION */}
                       {isDinnerAvail ? (
-                        <div className="p-3 rounded-[16px] bg-[#1B1E24] border border-white/[0.06] border-t-white/[0.12] shadow-2xs space-y-2.5">
+                        <div className="p-3 rounded-[16px] bg-white dark:bg-[#1B1E24] border border-black/[0.06] dark:border-white/[0.06] border-t-black/[0.08] dark:border-t-white/[0.12] shadow-xs space-y-2.5">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-1.5">
-                              <span className="p-1 rounded-lg bg-blue-500/15 text-blue-400 border border-blue-500/20">
+                              <span className="p-1 rounded-lg bg-blue-500/15 text-blue-500 dark:text-blue-400 border border-blue-500/20">
                                 <Moon className="w-3.5 h-3.5" />
                               </span>
-                              <span className="text-xs font-bold text-[#F5F6F8]">
+                              <span className="text-xs font-bold text-[#111216] dark:text-[#F5F6F8]">
                                 Dinner
                               </span>
                             </div>
-                            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/[0.06] text-[#989CA6] border border-white/[0.08] tabular-nums">
+                            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-black/[0.04] dark:bg-white/[0.06] text-[#555962] dark:text-[#989CA6] border border-black/[0.06] dark:border-white/[0.08] tabular-nums">
                               Available ({(dinnerWashers || []).length} {(dinnerWashers || []).length === 1 ? 'Washer' : 'Washers'})
                             </span>
                           </div>
 
                           {/* Washer Row */}
-                          <div className="p-2.5 rounded-[12px] border border-white/[0.08] bg-[#15171C] flex items-center justify-between">
+                          <div className="p-2.5 rounded-[12px] border border-black/[0.06] dark:border-white/[0.08] bg-[#F2F1ED] dark:bg-[#15171C] flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] shadow-[0_2px_4px_rgba(245,192,66,0.3)]">
                                 🧼
                               </div>
                               <div>
-                                <span className="text-[10px] font-bold uppercase tracking-wider text-[#989CA6] block leading-none">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-[#555962] dark:text-[#989CA6] block leading-none">
                                   {isToday ? 'Current Washer:' : 'Washed Vessels:'}
                                 </span>
-                                <span className="text-xs font-bold text-[#F5F6F8] mt-0.5 block">
+                                <span className="text-xs font-bold text-[#111216] dark:text-[#F5F6F8] mt-0.5 block">
                                   {dinnerWashers && dinnerWashers.length > 0
                                     ? dinnerWashers.map(w => `${w?.name || 'Washer'}${w?.markedBy ? ` (${w.markedBy})` : ''}`).join(', ')
                                     : isToday
@@ -1394,7 +1394,7 @@ function HistoryScreenContent({
                               </div>
                             </div>
                             <div className="flex items-center gap-1.5 shrink-0">
-                              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
                                 {isToday
                                   ? (isDinnerFoodConfirmed ? 'Current Washer' : 'Food Not Marked')
                                   : (isDinnerVerified || isDinnerAvail ? 'Washed' : 'Food Not Marked')}
@@ -1404,13 +1404,13 @@ function HistoryScreenContent({
 
                           {/* Present Members / Eaters */}
                           <div>
-                            <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#989CA6] mb-1.5">
+                            <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#555962] dark:text-[#989CA6] mb-1.5">
                               <Users className="w-3 h-3" />
                               <span>Present Members / Ate ({(dinnerPresentMembers || []).length}):</span>
                             </div>
 
                             {(!dinnerPresentMembers || dinnerPresentMembers.length === 0) ? (
-                              <p className="text-xs text-[#989CA6] italic">
+                              <p className="text-xs text-[#555962] dark:text-[#989CA6] italic">
                                 No members marked present.
                               </p>
                             ) : (
@@ -1424,7 +1424,7 @@ function HistoryScreenContent({
                                       className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] transition-all ${
                                         isWasher
                                           ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold shadow-xs'
-                                          : 'bg-[#15171C] text-[#F5F6F8] border border-white/[0.08] font-medium'
+                                          : 'bg-white dark:bg-[#15171C] text-[#111216] dark:text-[#F5F6F8] border border-black/[0.08] dark:border-white/[0.08] font-medium'
                                       }`}
                                     >
                                       <span>{member.name}</span>
@@ -1441,12 +1441,12 @@ function HistoryScreenContent({
                           </div>
                         </div>
                       ) : (
-                        <div className="p-2.5 rounded-[14px] bg-[#1B1E24]/60 border border-white/[0.06] flex items-center justify-between text-xs text-[#989CA6]">
+                        <div className="p-2.5 rounded-[14px] bg-black/[0.03] dark:bg-[#1B1E24]/60 border border-black/[0.06] dark:border-white/[0.06] flex items-center justify-between text-xs text-[#555962] dark:text-[#989CA6]">
                           <div className="flex items-center gap-1.5">
-                            <Moon className="w-3.5 h-3.5 text-[#989CA6]" />
+                            <Moon className="w-3.5 h-3.5 text-[#555962] dark:text-[#989CA6]" />
                             <span>Dinner: {isToday ? 'Pending / Food Not Marked' : 'Not Available'}</span>
                           </div>
-                          <span className="text-[10px] font-semibold text-[#989CA6]">
+                          <span className="text-[10px] font-semibold text-[#555962] dark:text-[#989CA6]">
                             {isToday ? 'Pending / Food Not Marked' : 'Skipped'}
                           </span>
                         </div>
@@ -1465,17 +1465,17 @@ function HistoryScreenContent({
         <div className="space-y-3">
           {/* Bento Metrics Header */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-            <div className="p-3.5 sm:p-4 rounded-[20px] bg-[#15171C] border border-white/[0.08] border-t-white/[0.16] text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] min-w-0">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#989CA6] block truncate">Total Washes</span>
-              <span className="text-[22px] sm:text-[26px] font-bold text-[#F5F6F8] tracking-tight tabular-nums block mt-0.5">{totalWashes}</span>
+            <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#15171C] border border-black/[0.08] dark:border-white/[0.08] border-t-black/[0.04] dark:border-t-white/[0.16] text-center shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] min-w-0">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555962] dark:text-[#989CA6] block truncate">Total Washes</span>
+              <span className="text-[22px] sm:text-[26px] font-bold text-[#111216] dark:text-[#F5F6F8] tracking-tight tabular-nums block mt-0.5">{totalWashes}</span>
             </div>
-            <div className="p-3.5 sm:p-4 rounded-[20px] bg-[#15171C] border border-white/[0.08] border-t-white/[0.16] text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] min-w-0">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#989CA6] block truncate">Lunch</span>
-              <span className="text-[22px] sm:text-[26px] font-bold text-[#F5F6F8] tracking-tight tabular-nums block mt-0.5">{totalLunchWashes}</span>
+            <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#15171C] border border-black/[0.08] dark:border-white/[0.08] border-t-black/[0.04] dark:border-t-white/[0.16] text-center shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] min-w-0">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555962] dark:text-[#989CA6] block truncate">Lunch</span>
+              <span className="text-[22px] sm:text-[26px] font-bold text-[#111216] dark:text-[#F5F6F8] tracking-tight tabular-nums block mt-0.5">{totalLunchWashes}</span>
             </div>
-            <div className="p-3.5 sm:p-4 rounded-[20px] bg-[#15171C] border border-white/[0.08] border-t-white/[0.16] text-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] min-w-0">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#989CA6] block truncate">Dinner</span>
-              <span className="text-[22px] sm:text-[26px] font-bold text-[#F5F6F8] tracking-tight tabular-nums block mt-0.5">{totalDinnerWashes}</span>
+            <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#15171C] border border-black/[0.08] dark:border-white/[0.08] border-t-black/[0.04] dark:border-t-white/[0.16] text-center shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] min-w-0">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555962] dark:text-[#989CA6] block truncate">Dinner</span>
+              <span className="text-[22px] sm:text-[26px] font-bold text-[#111216] dark:text-[#F5F6F8] tracking-tight tabular-nums block mt-0.5">{totalDinnerWashes}</span>
             </div>
           </div>
 
@@ -1493,21 +1493,21 @@ function HistoryScreenContent({
                 const isExpanded = expandedMembers.has(member.id);
 
                 return (
-                  <Card key={member.id} padding="none" className="overflow-hidden rounded-[20px] bg-[#15171C] border border-white/[0.08] border-t-white/[0.16] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)]">
+                  <Card key={member.id} padding="none" className="overflow-hidden rounded-[20px] bg-white dark:bg-[#15171C] border border-black/[0.08] dark:border-white/[0.08] border-t-black/[0.04] dark:border-t-white/[0.16] shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)]">
                     {/* Member Summary Header Row */}
                     <div
                       onClick={() => toggleMemberExpand(member.id)}
-                      className="p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/[0.03] transition-colors select-none"
+                      className="p-3.5 flex items-center justify-between cursor-pointer hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors select-none"
                     >
                       <div className="flex items-center gap-2.5">
                         <div className="w-9 h-9 rounded-[12px] bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold text-xs flex items-center justify-center shadow-[0_2px_4px_rgba(245,192,66,0.3)] tabular-nums">
                           {member.code || 'M'}
                         </div>
                         <div>
-                          <h4 className="text-sm font-bold text-[#F5F6F8] leading-tight">
+                          <h4 className="text-sm font-bold text-[#111216] dark:text-[#F5F6F8] leading-tight">
                             {member.name || 'Member'}
                           </h4>
-                          <span className="text-[11px] text-[#989CA6] tabular-nums">
+                          <span className="text-[11px] text-[#555962] dark:text-[#989CA6] tabular-nums">
                             {lunchCount || 0} Lunch &middot; {dinnerCount || 0} Dinner
                           </span>
                         </div>
@@ -1515,28 +1515,28 @@ function HistoryScreenContent({
 
                       <div className="flex items-center gap-2">
                         <div className="text-right">
-                          <span className="text-sm font-bold text-[#F5F6F8] block leading-none tabular-nums">
+                          <span className="text-sm font-bold text-[#111216] dark:text-[#F5F6F8] block leading-none tabular-nums">
                             {totalCount || 0} {(totalCount || 0) === 1 ? 'day' : 'days'}
                           </span>
-                          <span className="text-[10px] text-[#989CA6]">washed</span>
+                          <span className="text-[10px] text-[#555962] dark:text-[#989CA6]">washed</span>
                         </div>
                         {isExpanded ? (
-                          <ChevronUp className="w-4 h-4 text-[#989CA6]" />
+                          <ChevronUp className="w-4 h-4 text-[#555962] dark:text-[#989CA6]" />
                         ) : (
-                          <ChevronDown className="w-4 h-4 text-[#989CA6]" />
+                          <ChevronDown className="w-4 h-4 text-[#555962] dark:text-[#989CA6]" />
                         )}
                       </div>
                     </div>
 
                     {/* Expandable List of Exact Dates Washed */}
                     {isExpanded && (
-                      <div className="px-3.5 pb-3.5 pt-1.5 border-t border-white/[0.08] bg-[#0D0F13]/60 space-y-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#989CA6] block">
+                      <div className="px-3.5 pb-3.5 pt-1.5 border-t border-black/[0.06] dark:border-white/[0.08] bg-[#F2F1ED]/50 dark:bg-[#0D0F13]/60 space-y-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#555962] dark:text-[#989CA6] block">
                           Dates &amp; Meals Washed:
                         </span>
 
                         {(!logs || logs.length === 0) ? (
-                          <p className="text-xs text-[#989CA6] italic py-1">
+                          <p className="text-xs text-[#555962] dark:text-[#989CA6] italic py-1">
                             No washing records completed yet this month.
                           </p>
                         ) : (
@@ -1557,19 +1557,19 @@ function HistoryScreenContent({
                               return (
                                 <div
                                   key={log.id || `${log.date}-${log.meal}-${Math.random()}`}
-                                  className="flex items-center justify-between p-2.5 rounded-[12px] bg-[#1B1E24] border border-white/[0.06] text-xs"
+                                  className="flex items-center justify-between p-2.5 rounded-[12px] bg-white dark:bg-[#1B1E24] border border-black/[0.06] dark:border-white/[0.06] text-xs"
                                 >
                                   <div className="flex items-center gap-2">
-                                    <Calendar className="w-3.5 h-3.5 text-[#989CA6] flex-shrink-0" />
-                                    <span className="font-semibold text-[#F5F6F8] tabular-nums">
+                                    <Calendar className="w-3.5 h-3.5 text-[#555962] dark:text-[#989CA6] flex-shrink-0" />
+                                    <span className="font-semibold text-[#111216] dark:text-[#F5F6F8] tabular-nums">
                                       {log.date}
                                     </span>
-                                    <span className="text-white/20">&middot;</span>
-                                    <span className="flex items-center gap-1 text-[#989CA6]">
+                                    <span className="text-black/20 dark:text-white/20">&middot;</span>
+                                    <span className="flex items-center gap-1 text-[#555962] dark:text-[#989CA6]">
                                       {isLunch ? (
-                                        <Sun className="w-3.5 h-3.5 text-amber-400" />
+                                        <Sun className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
                                       ) : (
-                                        <Moon className="w-3.5 h-3.5 text-blue-400" />
+                                        <Moon className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" />
                                       )}
                                       <span className="capitalize">
                                         {log.meal} {log.slotIndex === 2 ? '#2' : ''}
@@ -1578,11 +1578,11 @@ function HistoryScreenContent({
                                   </div>
 
                                   <div className="flex items-center gap-2">
-                                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
                                       Washed
                                     </span>
                                     {timeStr ? (
-                                      <span className="text-[10px] text-[#989CA6] tabular-nums">
+                                      <span className="text-[10px] text-[#555962] dark:text-[#989CA6] tabular-nums">
                                         {timeStr}
                                       </span>
                                     ) : null}
@@ -1625,16 +1625,16 @@ class HistoryErrorBoundary extends React.Component {
       const errorMsg = this.state.error?.message || String(this.state.error || 'Unknown error');
       return (
         <div className="p-4 space-y-4 max-w-full">
-          <div className="p-4 rounded-[20px] bg-[#15171C] border border-white/[0.08] border-t-white/[0.16] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] text-[#F5F6F8]">
+          <div className="p-4 rounded-[20px] bg-white dark:bg-[#15171C] border border-black/[0.08] dark:border-white/[0.08] border-t-black/[0.04] dark:border-t-white/[0.16] shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] text-[#111216] dark:text-[#F5F6F8]">
             <div className="flex items-center gap-2 font-bold text-sm">
               <History className="w-4 h-4 text-[#F5C042]" />
               <span>Unable to display wash history</span>
             </div>
-            <p className="text-xs text-[#989CA6] mt-1.5 leading-relaxed">
+            <p className="text-xs text-[#555962] dark:text-[#989CA6] mt-1.5 leading-relaxed">
               We encountered an unexpected issue while loading the historical records. Your data is safe.
             </p>
             {errorMsg && (
-              <div className="mt-2.5 p-2 rounded-[12px] bg-[#0D0F13] border border-white/[0.08] text-[11px] font-mono text-[#989CA6] overflow-x-auto whitespace-pre-wrap">
+              <div className="mt-2.5 p-2 rounded-[12px] bg-[#F2F1ED] dark:bg-[#0D0F13] border border-black/[0.08] dark:border-white/[0.08] text-[11px] font-mono text-[#555962] dark:text-[#989CA6] overflow-x-auto whitespace-pre-wrap">
                 {errorMsg}
               </div>
             )}

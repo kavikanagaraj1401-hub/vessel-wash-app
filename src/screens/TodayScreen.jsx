@@ -22,17 +22,22 @@ import { useTheme } from '../context/ThemeContext';
  * - Right side: Dinner button with Moon + star icon + "Dinner" label; when active, lights up with cool blue 3D inner rim glow.
  */
 function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
+  const { isDark } = useTheme();
   const isLunch = selectedMeal === 'lunch';
 
   return (
     <div
       role="tablist"
       aria-label="Meal session switcher"
-      className="relative w-[236px] sm:w-[250px] p-1 rounded-full grid grid-cols-2 gap-1.5 select-none"
+      className="relative w-[236px] sm:w-[250px] p-1 rounded-full grid grid-cols-2 gap-1.5 select-none transition-all duration-300"
       style={{
-        background: 'linear-gradient(180deg, #090A0D 0%, #101217 50%, #151820 100%)',
-        boxShadow: 'inset 0 3px 8px rgba(0,0,0,0.92), inset 0 1px 2px rgba(0,0,0,0.95), inset 0 -1px 2px rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.6)',
-        border: '1px solid rgba(255,255,255,0.08)',
+        background: isDark
+          ? 'linear-gradient(180deg, #090A0D 0%, #101217 50%, #151820 100%)'
+          : 'linear-gradient(180deg, #E2DFD7 0%, #ECEAE3 50%, #F5F3EC 100%)',
+        boxShadow: isDark
+          ? 'inset 0 3px 8px rgba(0,0,0,0.92), inset 0 1px 2px rgba(0,0,0,0.95), inset 0 -1px 2px rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.6)'
+          : 'inset 0 2px 5px rgba(0,0,0,0.14), inset 0 1px 2px rgba(0,0,0,0.1), inset 0 -1px 1px rgba(255,255,255,0.8), 0 2px 4px rgba(0,0,0,0.05)',
+        border: isDark ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(0,0,0,0.08)',
       }}
     >
       {/* Lunch Tab Button */}
@@ -45,7 +50,9 @@ function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
         className={`relative flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-bold transition-all duration-300 select-none cursor-pointer outline-none active:translate-y-[1px] ${
           isLunch
             ? 'text-[#1F1400]'
-            : 'text-[#989CA6] hover:text-[#F5F6F8] hover:bg-white/[0.04]'
+            : isDark
+            ? 'text-[#989CA6] hover:text-[#F5F6F8] hover:bg-white/[0.04]'
+            : 'text-[#555962] hover:text-[#111216] hover:bg-black/[0.04]'
         }`}
         style={
           isLunch
@@ -60,7 +67,7 @@ function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
       >
         <Sun
           className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-            isLunch ? 'text-[#1F1400] stroke-[2.6] drop-shadow-[0_1px_1px_rgba(255,255,255,0.4)]' : 'text-[#848A96]'
+            isLunch ? 'text-[#1F1400] stroke-[2.6] drop-shadow-[0_1px_1px_rgba(255,255,255,0.4)]' : isDark ? 'text-[#848A96]' : 'text-[#64748B]'
           }`}
         />
         <span className="truncate tracking-wide">Lunch</span>
@@ -69,7 +76,7 @@ function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
             className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
               isLunch
                 ? 'bg-[#1F1400] shadow-[0_0_4px_rgba(0,0,0,0.4)]'
-                : 'bg-[#4ADE80] shadow-[0_0_6px_rgba(74,222,128,0.8)]'
+                : 'bg-[#22AC77] dark:bg-[#4ADE80] shadow-[0_0_6px_rgba(74,222,128,0.8)]'
             }`}
             title="Lunch food available"
           />
@@ -86,7 +93,9 @@ function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
         className={`relative flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-bold transition-all duration-300 select-none cursor-pointer outline-none active:translate-y-[1px] ${
           !isLunch
             ? 'text-white'
-            : 'text-[#989CA6] hover:text-[#F5F6F8] hover:bg-white/[0.04]'
+            : isDark
+            ? 'text-[#989CA6] hover:text-[#F5F6F8] hover:bg-white/[0.04]'
+            : 'text-[#555962] hover:text-[#111216] hover:bg-black/[0.04]'
         }`}
         style={
           !isLunch
@@ -102,12 +111,12 @@ function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
         <div className="relative flex items-center justify-center">
           <Moon
             className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-              !isLunch ? 'text-white stroke-[2.4] fill-white/20' : 'text-[#848A96]'
+              !isLunch ? 'text-white stroke-[2.4] fill-white/20' : isDark ? 'text-[#848A96]' : 'text-[#64748B]'
             }`}
           />
           <Star
             className={`w-2 h-2 absolute -top-1 -right-1 ${
-              !isLunch ? 'text-[#FFE58F] fill-[#FFE58F] drop-shadow-[0_0_3px_rgba(255,229,143,0.8)]' : 'text-[#848A96]'
+              !isLunch ? 'text-[#FFE58F] fill-[#FFE58F] drop-shadow-[0_0_3px_rgba(255,229,143,0.8)]' : isDark ? 'text-[#848A96]' : 'text-[#64748B]'
             }`}
           />
         </div>
@@ -117,7 +126,7 @@ function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
             className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
               !isLunch
                 ? 'bg-white shadow-[0_0_4px_rgba(255,255,255,0.7)]'
-                : 'bg-[#4ADE80] shadow-[0_0_6px_rgba(74,222,128,0.8)]'
+                : 'bg-[#22AC77] dark:bg-[#4ADE80] shadow-[0_0_6px_rgba(74,222,128,0.8)]'
             }`}
             title="Dinner food available"
           />
@@ -378,21 +387,67 @@ export function TodayScreen({
   const isPrimaryAbsent = primaryLog?.status === 'absent';
   const isPrimaryPending = !isPrimaryWashed && !isPrimaryAbsent;
 
+  // Multi-stop ambient gradient background for Card 1 (Meal Session Card)
+  // Inspired by reference image, adapted to our color system & active meal session:
+  // - Lunch (Day) & Light Surface: Soft sunlit warm amber/gold and pale mist gradient blending gently into crisp light surface tones.
+  // - Lunch (Day) & Dark Surface: Warm golden ambient radial glow on obsidian graphite.
+  // - Dinner (Night) & Light Surface: Soft evening mist and gentle indigo glow blending into crisp light surface.
+  // - Dinner (Night) & Dark Surface: Deep obsidian (#0B0C0E) / slate-indigo gradient with subtle ambient glow and metallic gold (#ECBD56) / soft silver accents.
+  const mealCardStyle = useMemo(() => {
+    if (isDark) {
+      if (selectedMeal === 'lunch') {
+        return {
+          background:
+            'radial-gradient(ellipse 90% 60% at 15% -10%, rgba(245, 192, 66, 0.16) 0%, rgba(200, 126, 16, 0.06) 45%, rgba(21, 23, 28, 0) 80%), radial-gradient(ellipse 70% 50% at 90% 110%, rgba(245, 192, 66, 0.08) 0%, rgba(21, 23, 28, 0) 70%), linear-gradient(180deg, #181B22 0%, #121419 100%)',
+          boxShadow:
+            'inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 32px rgba(245, 192, 66, 0.06)',
+          borderColor: 'rgba(255, 255, 255, 0.1)',
+        };
+      } else {
+        return {
+          background:
+            'radial-gradient(ellipse 90% 60% at 15% -10%, rgba(59, 130, 246, 0.20) 0%, rgba(30, 64, 175, 0.07) 45%, rgba(21, 23, 28, 0) 80%), radial-gradient(ellipse 70% 50% at 90% 110%, rgba(236, 189, 86, 0.08) 0%, rgba(21, 23, 28, 0) 70%), linear-gradient(180deg, #131722 0%, #0D1017 100%)',
+          boxShadow:
+            'inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 32px rgba(59, 130, 246, 0.08)',
+          borderColor: 'rgba(255, 255, 255, 0.1)',
+        };
+      }
+    } else {
+      if (selectedMeal === 'lunch') {
+        return {
+          background:
+            'radial-gradient(ellipse 90% 65% at 10% -10%, rgba(254, 243, 199, 0.85) 0%, rgba(253, 230, 138, 0.35) 45%, rgba(255, 255, 255, 0) 80%), radial-gradient(ellipse 70% 50% at 95% 110%, rgba(254, 243, 199, 0.5) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, #FFFDF8 0%, #FFFFFF 100%)',
+          boxShadow:
+            '0 12px 32px rgba(245, 192, 66, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04)',
+          borderColor: 'rgba(245, 192, 66, 0.35)',
+        };
+      } else {
+        return {
+          background:
+            'radial-gradient(ellipse 90% 65% at 10% -10%, rgba(219, 234, 254, 0.85) 0%, rgba(191, 219, 254, 0.35) 45%, rgba(255, 255, 255, 0) 80%), radial-gradient(ellipse 70% 50% at 95% 110%, rgba(254, 243, 199, 0.45) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%)',
+          boxShadow:
+            '0 12px 32px rgba(59, 130, 246, 0.10), 0 2px 6px rgba(0, 0, 0, 0.04)',
+          borderColor: 'rgba(59, 130, 246, 0.25)',
+        };
+      }
+    }
+  }, [isDark, selectedMeal]);
+
   return (
-    <div className="w-full min-h-full bg-[#0B0C0E] text-[#F5F6F8]">
+    <div className="w-full min-h-full bg-[#F2F1ED] dark:bg-[#0B0C0E] text-[#111216] dark:text-[#F5F6F8] font-sans transition-colors duration-200">
       <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-4 sm:space-y-5">
         {/* ========================================================================= */}
-        {/* TOP HEADER BAR (3D DARK MODE FINISH)                                      */}
+        {/* TOP HEADER BAR (RESPONSIVE DUAL-THEME FINISH)                              */}
         {/* ========================================================================= */}
         <header className="flex items-end justify-between gap-4 pb-1">
           <div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#989CA6] block mb-1">
+            <span className="micro-label text-[#555962] dark:text-[#989CA6] block mb-1">
               Daily Rotation
             </span>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F5F6F8]">
+            <h1 className="font-display heading-title text-2xl sm:text-3xl font-bold tracking-tight text-[#111216] dark:text-[#F5F6F8]">
               Today's Vessel Washer
             </h1>
-            <p className="text-xs text-[#989CA6] mt-0.5 tabular-nums">
+            <p className="text-xs text-[#555962] dark:text-[#989CA6] mt-0.5 tabular-nums">
               {formatHeaderDate(selectedDateStr || currentDateStr)}
             </p>
           </div>
@@ -402,16 +457,16 @@ export function TodayScreen({
             <span
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
                 selectedMeal === 'lunch'
-                  ? 'bg-[#F5C042]/15 text-[#F5C042] border-[#F5C042]/30 shadow-[0_0_12px_rgba(245,192,66,0.15)]'
-                  : 'bg-[#3B82F6]/15 text-[#93C5FD] border-[#3B82F6]/30 shadow-[0_0_12px_rgba(59,130,246,0.15)]'
+                  ? 'bg-[#F5C042]/15 text-[#92400E] dark:text-[#F5C042] border-[#F5C042]/30 shadow-[0_0_12px_rgba(245,192,66,0.15)]'
+                  : 'bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#93C5FD] border-[#3B82F6]/30 shadow-[0_0_12px_rgba(59,130,246,0.15)]'
               }`}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  isMealProvided ? 'bg-[#4ADE80] shadow-[0_0_6px_rgba(74,222,128,0.8)]' : 'bg-[#989CA6]'
+                  isMealProvided ? 'bg-[#22AC77] dark:bg-[#4ADE80] shadow-[0_0_6px_rgba(74,222,128,0.8)]' : 'bg-[#848A96] dark:bg-[#989CA6]'
                 }`}
               />
-              <span>
+              <span className="tabular-nums">
                 {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'} &bull; {isMealProvided ? 'Food Active' : 'No Food'}
               </span>
             </span>
@@ -419,21 +474,24 @@ export function TodayScreen({
         </header>
 
         {/* ========================================================================= */}
-        {/* CARD 1: UNIFIED MEAL CONTROLS (SESSION + AVAILABILITY + ATTENDANCE)      */}
+        {/* CARD 1: UNIFIED MEAL CONTROLS WITH AMBIENT GRADIENT BACKGROUND            */}
         {/* ========================================================================= */}
-        <section className="rounded-[26px] border border-white/[0.08] border-t-white/[0.16] bg-[#15171C] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_8px_24px_rgba(0,0,0,0.55),_0_2px_4px_rgba(0,0,0,0.4)] transition-all duration-300 overflow-hidden divide-y divide-white/[0.06]">
+        <section
+          style={mealCardStyle}
+          className="rounded-[26px] border transition-all duration-300 overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.06]"
+        >
           {/* Part 1: Meal Session Toggle (3D Sun/Moon with Lunch & Dinner inside) */}
           <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
-              <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#989CA6]">
+              <span className="micro-label text-[#555962] dark:text-[#989CA6]">
                 1. MEAL SESSION
               </span>
-              <span className="text-xs text-[#989CA6]/60">&bull;</span>
+              <span className="text-xs text-[#848A96] dark:text-[#989CA6]/60">&bull;</span>
               <span
                 className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border transition-colors ${
                   selectedMeal === 'lunch'
-                    ? 'bg-[#F5C042]/15 text-[#F5C042] border-[#F5C042]/30'
-                    : 'bg-[#3B82F6]/15 text-[#93C5FD] border-[#3B82F6]/30'
+                    ? 'bg-[#F5C042]/15 text-[#92400E] dark:text-[#F5C042] border-[#F5C042]/30'
+                    : 'bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#93C5FD] border-[#3B82F6]/30'
                 }`}
               >
                 {selectedMeal === 'lunch' ? 'Day Scenario (Lunch)' : 'Night Scenario (Dinner)'}
@@ -452,20 +510,20 @@ export function TodayScreen({
           <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#989CA6]">
+                <span className="micro-label text-[#555962] dark:text-[#989CA6]">
                   2. FOOD AVAILABILITY
                 </span>
                 <span
                   className={`text-[11px] font-bold px-2 py-0.5 rounded-full border transition-colors ${
                     isMealProvided
-                      ? 'bg-[#22AC77]/20 text-[#4ADE80] border-[#22AC77]/40 shadow-[0_0_8px_rgba(34,172,119,0.2)]'
-                      : 'bg-black/30 text-[#989CA6] border-white/[0.05]'
+                      ? 'bg-[#22AC77]/20 text-[#166534] dark:text-[#4ADE80] border-[#22AC77]/40 shadow-[0_0_8px_rgba(34,172,119,0.2)]'
+                      : 'bg-black/5 dark:bg-black/30 text-[#555962] dark:text-[#989CA6] border-black/[0.06] dark:border-white/[0.05]'
                   }`}
                 >
                   {isMealProvided ? 'Food Available ✓' : 'Not Available'}
                 </span>
               </div>
-              <h3 className="text-sm sm:text-base font-semibold text-[#F5F6F8] mt-1">
+              <h3 className="text-sm sm:text-base font-semibold text-[#111216] dark:text-[#F5F6F8] mt-1">
                 Is {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'} cooked and served?
               </h3>
             </div>
@@ -473,14 +531,14 @@ export function TodayScreen({
             <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
               {/* Lunch Washer Count Toggle (Single vs Dual) */}
               {selectedMeal === 'lunch' && isMealProvided && (
-                <div className="p-1 rounded-full bg-[#0D0F13] border border-black/70 shadow-[inset_0_2px_4px_rgba(0,0,0,0.8),_inset_0_-1px_1px_rgba(255,255,255,0.05)] inline-flex items-center">
+                <div className="p-1 rounded-full bg-[#EAE8E2] dark:bg-[#0D0F13] border border-black/10 dark:border-black/70 shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_2px_4px_rgba(0,0,0,0.8),_inset_0_-1px_1px_rgba(255,255,255,0.05)] inline-flex items-center">
                   <button
                     type="button"
                     onClick={() => onToggleLunchWashers && onToggleLunchWashers(1)}
                     className={`py-1 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer active:translate-y-[1px] ${
                       washersCount === 1
-                        ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(0,0,0,0.6),_inset_0_1px_1px_rgba(255,255,255,0.6)]'
-                        : 'text-[#989CA6] hover:text-[#F5F6F8]'
+                        ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(0,0,0,0.25)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.6),_inset_0_1px_1px_rgba(255,255,255,0.6)]'
+                        : 'text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8]'
                     }`}
                   >
                     1 Washer
@@ -490,8 +548,8 @@ export function TodayScreen({
                     onClick={() => onToggleLunchWashers && onToggleLunchWashers(2)}
                     className={`py-1 px-3 rounded-full text-xs font-semibold transition-all cursor-pointer active:translate-y-[1px] ${
                       washersCount === 2
-                        ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(0,0,0,0.6),_inset_0_1px_1px_rgba(255,255,255,0.6)]'
-                        : 'text-[#989CA6] hover:text-[#F5F6F8]'
+                        ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(0,0,0,0.25)] dark:shadow-[0_2px_6px_rgba(0,0,0,0.6),_inset_0_1px_1px_rgba(255,255,255,0.6)]'
+                        : 'text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8]'
                     }`}
                   >
                     2 Washers
@@ -519,12 +577,12 @@ export function TodayScreen({
 
           {/* Part 3: Who Ate? (Attendance Chips) */}
           <div className="p-4 sm:p-5 space-y-3.5">
-            <div className="flex items-center justify-between gap-3 pb-2 border-b border-white/[0.06]">
+            <div className="flex items-center justify-between gap-3 pb-2 border-b border-black/[0.06] dark:border-white/[0.06]">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#989CA6] block">
+                <span className="micro-label text-[#555962] dark:text-[#989CA6] block">
                   3. WHO ATE?
                 </span>
-                <h3 className="text-sm sm:text-base font-semibold text-[#F5F6F8] mt-0.5">
+                <h3 className="text-sm sm:text-base font-semibold text-[#111216] dark:text-[#F5F6F8] mt-0.5">
                   Attendance for {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'}
                 </h3>
               </div>
@@ -535,16 +593,16 @@ export function TodayScreen({
                     type="button"
                     onClick={handleSelectAllEaters}
                     className={`text-xs font-semibold hover:underline cursor-pointer ${
-                      selectedMeal === 'lunch' ? 'text-[#F5C042]' : 'text-[#93C5FD]'
+                      selectedMeal === 'lunch' ? 'text-[#B45309] dark:text-[#F5C042]' : 'text-[#2563EB] dark:text-[#93C5FD]'
                     }`}
                   >
                     Select All
                   </button>
-                  <span className="text-[#989CA6]/60">&bull;</span>
+                  <span className="text-[#848A96] dark:text-[#989CA6]/60">&bull;</span>
                   <button
                     type="button"
                     onClick={handleClearAllEaters}
-                    className="text-xs font-medium text-[#989CA6] hover:text-[#F5F6F8] cursor-pointer"
+                    className="text-xs font-medium text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8] cursor-pointer"
                   >
                     Clear
                   </button>
@@ -554,19 +612,19 @@ export function TodayScreen({
 
             <div>
               {!isMealProvided ? (
-                <div className="py-6 px-4 rounded-[18px] bg-[#0D0F13] border border-white/[0.05] shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] text-center space-y-1">
-                  <p className="text-xs font-semibold text-[#F5F6F8]">
+                <div className="py-6 px-4 rounded-[18px] bg-[#EAE8E2]/60 dark:bg-[#0D0F13] border border-black/[0.06] dark:border-white/[0.05] shadow-[inset_0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] text-center space-y-1">
+                  <p className="text-xs font-semibold text-[#111216] dark:text-[#F5F6F8]">
                     {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'} is currently marked not available
                   </p>
-                  <p className="text-[11px] text-[#989CA6]">
+                  <p className="text-[11px] text-[#555962] dark:text-[#989CA6]">
                     Toggle "Mark Food Available" above to record attending members and assign today's washer.
                   </p>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-xs text-[#989CA6]">
+                  <div className="flex items-center justify-between text-xs text-[#555962] dark:text-[#989CA6]">
                     <span>Tap members to toggle participation:</span>
-                    <span className="font-semibold text-[#F5F6F8] tabular-nums">
+                    <span className="font-semibold text-[#111216] dark:text-[#F5F6F8] tabular-nums">
                       {currentEaters.length} of {activeMembers.length} selected
                     </span>
                   </div>
@@ -586,7 +644,7 @@ export function TodayScreen({
                               ? selectedMeal === 'lunch'
                                 ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border border-[#FAD889]/60 border-t-[#FFF3D1] shadow-[0_3px_8px_rgba(245,192,66,0.35),_inset_0_1px_1px_rgba(255,255,255,0.6)]'
                                 : 'bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] text-white font-bold border border-[#60A5FA]/60 border-t-[#BFDBFE] shadow-[0_3px_8px_rgba(59,130,246,0.35),_inset_0_1px_1px_rgba(255,255,255,0.5)]'
-                              : 'bg-[#1B1E24] hover:bg-[#222630] text-[#989CA6] hover:text-[#F5F6F8] border border-white/[0.06] border-t-white/[0.12] shadow-[0_2px_4px_rgba(0,0,0,0.4),_inset_0_1px_0_rgba(255,255,255,0.05)]'
+                              : 'bg-[#EAE8E2] dark:bg-[#1B1E24] hover:bg-[#DFDCD5] dark:hover:bg-[#222630] text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8] border border-black/[0.06] dark:border-white/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.4),_inset_0_1px_0_rgba(255,255,255,0.05)]'
                           }`}
                         >
                           <span
@@ -595,7 +653,7 @@ export function TodayScreen({
                                 ? selectedMeal === 'lunch'
                                   ? 'bg-[#111216]/20 text-[#111216]'
                                   : 'bg-white/25 text-white'
-                                : 'bg-black/40 text-current border border-white/[0.05]'
+                                : 'bg-black/10 dark:bg-black/40 text-current border border-black/[0.05] dark:border-white/[0.05]'
                             }`}
                           >
                             {member.code}
@@ -616,18 +674,26 @@ export function TodayScreen({
         {/* 4. TODAY'S WASHER & NEXT WASHER (HERO 3D CARD)                           */}
         {/* ========================================================================= */}
         <section
-          className={`relative overflow-hidden rounded-[26px] p-6 sm:p-8 border border-white/[0.1] border-t-white/[0.2] bg-gradient-to-b from-[#181B22] to-[#121419] transition-all duration-300 ${
-            selectedMeal === 'lunch'
-              ? 'shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.12),_0_16px_36px_rgba(0,0,0,0.7),_0_0_40px_rgba(245,192,66,0.09)]'
-              : 'shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.12),_0_16px_36px_rgba(0,0,0,0.7),_0_0_40px_rgba(59,130,246,0.13)]'
+          className={`relative overflow-hidden rounded-[26px] p-6 sm:p-8 border transition-all duration-300 ${
+            isDark
+              ? `border-white/[0.1] border-t-white/[0.2] bg-gradient-to-b from-[#181B22] to-[#121419] ${
+                  selectedMeal === 'lunch'
+                    ? 'shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.12),_0_16px_36px_rgba(0,0,0,0.7),_0_0_40px_rgba(245,192,66,0.09)]'
+                    : 'shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.12),_0_16px_36px_rgba(0,0,0,0.7),_0_0_40px_rgba(59,130,246,0.13)]'
+                }`
+              : `border-black/[0.08] bg-white ${
+                  selectedMeal === 'lunch'
+                    ? 'shadow-[0_12px_36px_rgba(245,192,66,0.12),_0_2px_8px_rgba(0,0,0,0.03)]'
+                    : 'shadow-[0_12px_36px_rgba(59,130,246,0.10),_0_2px_8px_rgba(0,0,0,0.03)]'
+                }`
           }`}
         >
           {/* Top Header Bar inside Hero */}
-          <div className="flex items-center justify-between pb-4 border-b border-white/[0.06] relative z-10">
+          <div className="flex items-center justify-between pb-4 border-b border-black/[0.06] dark:border-white/[0.06] relative z-10">
             <div className="flex items-center gap-2">
               <span
-                className={`text-[11px] font-bold uppercase tracking-[0.08em] ${
-                  selectedMeal === 'lunch' ? 'text-[#F5C042]' : 'text-[#93C5FD]'
+                className={`micro-label ${
+                  selectedMeal === 'lunch' ? 'text-[#B45309] dark:text-[#F5C042]' : 'text-[#2563EB] dark:text-[#93C5FD]'
                 }`}
               >
                 TODAY'S VESSEL WASHER & NEXT WASHER &bull; {selectedMeal.toUpperCase()}
@@ -636,16 +702,16 @@ export function TodayScreen({
 
             <div>
               {!isMealProvided ? (
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#0D0F13] text-[#989CA6] border border-white/[0.06] shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)]">
+                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#EAE8E2] dark:bg-[#0D0F13] text-[#555962] dark:text-[#989CA6] border border-black/[0.06] dark:border-white/[0.06] shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)]">
                   Duty Paused
                 </span>
               ) : isPrimaryWashed ? (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#22AC77]/20 text-[#4ADE80] border border-[#22AC77]/40 shadow-[0_0_12px_rgba(34,172,119,0.25)]">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#22AC77]/20 text-[#166534] dark:text-[#4ADE80] border border-[#22AC77]/40 shadow-[0_0_12px_rgba(34,172,119,0.25)]">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   Vessels Washed
                 </span>
               ) : isPrimaryAbsent ? (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#D9483B]/20 text-[#FF5A4E] border border-[#D9483B]/40 shadow-[0_0_12px_rgba(217,72,59,0.25)]">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#D9483B]/20 text-[#B91C1C] dark:text-[#FF5A4E] border border-[#D9483B]/40 shadow-[0_0_12px_rgba(217,72,59,0.25)]">
                   <XCircle className="w-3.5 h-3.5" />
                   Duty Skipped
                 </span>
@@ -668,21 +734,21 @@ export function TodayScreen({
           <div className="py-6 sm:py-7 flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
             <div className="space-y-2.5 min-w-0 flex-1">
               {/* Yesterday Context Line */}
-              <p className="text-xs text-[#989CA6] font-medium tracking-tight">
-                Yesterday &bull; <span className="text-[#F5F6F8] font-semibold">{yesterdayWasherName}</span>
+              <p className="text-xs text-[#555962] dark:text-[#989CA6] font-medium tracking-tight">
+                Yesterday &bull; <span className="text-[#111216] dark:text-[#F5F6F8] font-semibold">{yesterdayWasherName}</span>
               </p>
 
               {/* Main Focal Washer Name */}
               <div className="flex items-center gap-3 flex-wrap">
-                <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#F5F6F8] leading-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]">
+                <h2 className="font-display heading-hero text-3xl sm:text-5xl font-extrabold tracking-tight text-[#111216] dark:text-[#F5F6F8] leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.1)] dark:drop-shadow-[0_2px_6px_rgba(0,0,0,0.7)]">
                   {primaryWasherName}
                 </h2>
                 {primaryMember?.code && (
                   <span
-                    className={`px-3 py-1 rounded-full text-xs font-extrabold border tabular-nums shadow-[0_2px_4px_rgba(0,0,0,0.5)] ${
+                    className={`px-3 py-1 rounded-full text-xs font-extrabold border tabular-nums shadow-[0_2px_4px_rgba(0,0,0,0.1)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.5)] ${
                       selectedMeal === 'lunch'
-                        ? 'bg-[#F5C042]/20 text-[#F5C042] border-[#F5C042]/50 shadow-[0_0_12px_rgba(245,192,66,0.2)]'
-                        : 'bg-[#3B82F6]/20 text-[#93C5FD] border-[#3B82F6]/50 shadow-[0_0_12px_rgba(59,130,246,0.2)]'
+                        ? 'bg-[#F5C042]/20 text-[#B45309] dark:text-[#F5C042] border-[#F5C042]/50 shadow-[0_0_12px_rgba(245,192,66,0.2)]'
+                        : 'bg-[#3B82F6]/20 text-[#2563EB] dark:text-[#93C5FD] border-[#3B82F6]/50 shadow-[0_0_12px_rgba(59,130,246,0.2)]'
                     }`}
                   >
                     {primaryMember.code}
@@ -693,10 +759,10 @@ export function TodayScreen({
               {/* Secondary Partner Washer (for dual lunch) */}
               {washersCount === 2 && secondaryWasherName && (
                 <div className="flex items-center gap-2 pt-0.5">
-                  <span className="text-sm font-medium text-[#989CA6]">&amp; Partner:</span>
-                  <span className="text-base font-semibold text-[#F5F6F8]">{secondaryWasherName}</span>
+                  <span className="text-sm font-medium text-[#555962] dark:text-[#989CA6]">&amp; Partner:</span>
+                  <span className="text-base font-semibold text-[#111216] dark:text-[#F5F6F8]">{secondaryWasherName}</span>
                   {secondaryMember?.code && (
-                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#1B1E24] text-[#F5F6F8] border border-white/[0.08]">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#EAE8E2] dark:bg-[#1B1E24] text-[#111216] dark:text-[#F5F6F8] border border-black/[0.08] dark:border-white/[0.08] tabular-nums">
                       {secondaryMember.code}
                     </span>
                   )}
@@ -704,11 +770,11 @@ export function TodayScreen({
               )}
 
               {/* Tomorrow / Next Washer in Rotation Context Line */}
-              <p className="text-xs text-[#989CA6] font-medium tracking-tight pt-0.5">
+              <p className="text-xs text-[#555962] dark:text-[#989CA6] font-medium tracking-tight pt-0.5">
                 Tomorrow (Next Washer) &bull;{' '}
                 <span
-                  className={`font-semibold ${
-                    selectedMeal === 'lunch' ? 'text-[#F5C042]' : 'text-[#93C5FD]'
+                  className={`font-semibold tabular-nums ${
+                    selectedMeal === 'lunch' ? 'text-[#B45309] dark:text-[#F5C042]' : 'text-[#2563EB] dark:text-[#93C5FD]'
                   }`}
                 >
                   {nextMember ? `${nextMember.name} (${nextMember.code})` : 'Next in Queue'}
@@ -716,13 +782,13 @@ export function TodayScreen({
               </p>
             </div>
 
-            {/* Right: Embedded Vessel Washing Animation in a recessed 3D cavity */}
+            {/* Right: Embedded Vessel Washing Animation in a recessed cavity */}
             {isMealProvided && (
               <div
                 className={`shrink-0 flex items-center justify-center p-3.5 rounded-2xl border transition-colors ${
                   selectedMeal === 'lunch'
-                    ? 'bg-[#0D0F13] border-[#F5C042]/30 shadow-[inset_0_3px_8px_rgba(0,0,0,0.8),_0_0_20px_rgba(245,192,66,0.12)]'
-                    : 'bg-[#0D0F13] border-[#3B82F6]/30 shadow-[inset_0_3px_8px_rgba(0,0,0,0.8),_0_0_20px_rgba(59,130,246,0.15)]'
+                    ? 'bg-[#F2F1ED] dark:bg-[#0D0F13] border-[#F5C042]/30 shadow-[inset_0_2px_4px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_3px_8px_rgba(0,0,0,0.8),_0_0_20px_rgba(245,192,66,0.12)]'
+                    : 'bg-[#F2F1ED] dark:bg-[#0D0F13] border-[#3B82F6]/30 shadow-[inset_0_2px_4px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_3px_8px_rgba(0,0,0,0.8),_0_0_20px_rgba(59,130,246,0.15)]'
                 }`}
               >
                 <ThemeVesselWashingAnimation size="md" mode={selectedMeal === 'lunch' ? 'day' : 'night'} />
@@ -732,8 +798,8 @@ export function TodayScreen({
 
           {/* Hero Footer: High-Contrast Wash Duty Actions */}
           {isMealProvided && primarySlot && (
-            <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between gap-3 flex-wrap relative z-10">
-              <span className="text-xs text-[#989CA6]">
+            <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.06] flex items-center justify-between gap-3 flex-wrap relative z-10">
+              <span className="text-xs text-[#555962] dark:text-[#989CA6]">
                 {isPrimaryWashed
                   ? 'Duty completed and saved in history'
                   : isPrimaryAbsent
@@ -759,7 +825,7 @@ export function TodayScreen({
                     <button
                       type="button"
                       onClick={() => onMarkAttendance && onMarkAttendance(primarySlot, 'absent')}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#1B1E24] hover:bg-[#232731] text-[#F5F6F8] active:translate-y-[1px] border border-white/[0.08] border-t-white/[0.15] shadow-[0_2px_4px_rgba(0,0,0,0.5)] cursor-pointer transition-all"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#EAE8E2] dark:bg-[#1B1E24] hover:bg-[#DFDCD5] dark:hover:bg-[#232731] text-[#111216] dark:text-[#F5F6F8] active:translate-y-[1px] border border-black/[0.08] dark:border-white/[0.08] dark:border-t-white/[0.15] shadow-[0_2px_4px_rgba(0,0,0,0.06)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.5)] cursor-pointer transition-all"
                     >
                       <XCircle className="w-3.5 h-3.5" />
                       <span>Skipped</span>
@@ -769,7 +835,7 @@ export function TodayScreen({
                   <button
                     type="button"
                     onClick={() => onResetAttendanceForSlot && onResetAttendanceForSlot(primarySlot.id)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-[#989CA6] hover:text-[#F5F6F8] bg-[#1B1E24] hover:bg-[#232731] border border-white/[0.08] active:translate-y-[1px] cursor-pointer transition-all"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8] bg-[#EAE8E2] dark:bg-[#1B1E24] hover:bg-[#DFDCD5] dark:hover:bg-[#232731] border border-black/[0.08] dark:border-white/[0.08] active:translate-y-[1px] cursor-pointer transition-all"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Reset</span>

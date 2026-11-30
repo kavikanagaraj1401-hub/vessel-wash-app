@@ -547,39 +547,39 @@ export function MembersScreen({
 
         {/* Bento Stat Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-          <div className="bg-[#15171C] rounded-[20px] p-3.5 sm:p-4 border border-white/[0.08] border-t-white/[0.16] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)]">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#989CA6] block">
+          <div className="bg-white dark:bg-[#15171C] rounded-[20px] p-3.5 sm:p-4 border border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.16] shadow-[0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)]">
+            <span className="micro-label text-[#555962] dark:text-[#989CA6] block">
               Active in Rotation
             </span>
-            <div className="text-[24px] sm:text-[26px] font-bold tracking-tight text-[#F5F6F8] mt-1 tabular-nums">
+            <div className="font-display text-[24px] sm:text-[26px] font-bold tracking-tight text-[#111216] dark:text-[#F5F6F8] mt-1 tabular-nums">
               {activeCount}
             </div>
-            <span className="text-[11px] text-[#64748B] mt-0.5 block">
+            <span className="text-[11px] text-[#555962] dark:text-[#64748B] mt-0.5 block">
               Members in wash roster
             </span>
           </div>
 
-          <div className="bg-[#15171C] rounded-[20px] p-3.5 sm:p-4 border border-white/[0.08] border-t-white/[0.16] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)]">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#989CA6] block">
+          <div className="bg-white dark:bg-[#15171C] rounded-[20px] p-3.5 sm:p-4 border border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.16] shadow-[0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)]">
+            <span className="micro-label text-[#555962] dark:text-[#989CA6] block">
               Inactive
             </span>
-            <div className="text-[24px] sm:text-[26px] font-bold tracking-tight text-[#F5F6F8] mt-1 tabular-nums">
+            <div className="font-display text-[24px] sm:text-[26px] font-bold tracking-tight text-[#111216] dark:text-[#F5F6F8] mt-1 tabular-nums">
               {inactiveCount}
             </div>
-            <span className="text-[11px] text-[#64748B] mt-0.5 block">
+            <span className="text-[11px] text-[#555962] dark:text-[#64748B] mt-0.5 block">
               Paused / on leave
             </span>
           </div>
 
-          <div className="bg-[#15171C] rounded-[20px] p-3.5 sm:p-4 border border-white/[0.08] border-t-white/[0.16] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)]">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#989CA6] block">
+          <div className="bg-white dark:bg-[#15171C] rounded-[20px] p-3.5 sm:p-4 border border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.16] shadow-[0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)]">
+            <span className="micro-label text-[#555962] dark:text-[#989CA6] block">
               Admins
             </span>
-            <div className="text-[24px] sm:text-[26px] font-bold tracking-tight text-[#F5F6F8] mt-1 tabular-nums flex items-baseline gap-1.5">
+            <div className="font-display text-[24px] sm:text-[26px] font-bold tracking-tight text-[#111216] dark:text-[#F5F6F8] mt-1 tabular-nums flex items-baseline gap-1.5">
               <span>{adminUserIds.length}</span>
-              <span className="text-xs font-normal text-[#64748B]">/ 2 max</span>
+              <span className="text-xs font-normal text-[#555962] dark:text-[#64748B]">/ 2 max</span>
             </div>
-            <span className="text-[11px] text-[#64748B] mt-0.5 block truncate">
+            <span className="text-[11px] text-[#555962] dark:text-[#64748B] mt-0.5 block truncate">
               Kavipriyan (Primary Admin)
             </span>
           </div>
@@ -588,7 +588,7 @@ export function MembersScreen({
 
       {/* Non-Admin Notice Banner */}
       {!isAdmin && (
-        <div className="p-3.5 rounded-[16px] bg-gold/10 border border-gold/30 text-[#F5F6F8] text-xs flex items-center gap-2.5">
+        <div className="p-3.5 rounded-[16px] bg-gold/10 border border-gold/30 text-[#111216] dark:text-[#F5F6F8] text-xs flex items-center gap-2.5">
           <Lock className="w-4 h-4 text-gold shrink-0" />
           <span className="leading-snug">
             <strong>View-Only Mode:</strong> Member additions, credential assignments, role delegation, and removal are restricted to <strong>Kavipriyan (Primary Admin)</strong>.
@@ -600,19 +600,19 @@ export function MembersScreen({
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
         {/* Search Bar */}
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#989CA6] absolute left-3.5 top-3 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#555962] dark:text-[#989CA6] absolute left-3.5 top-3 pointer-events-none" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name, code (e.g. M1), or email..."
-            className="w-full h-10 pl-10 pr-9 text-xs bg-[#0D0F13] rounded-full border border-white/[0.08] text-[#F5F6F8] placeholder-[#989CA6] focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all"
+            className="w-full h-10 pl-10 pr-9 text-xs bg-[#EAE8E2] dark:bg-[#0D0F13] rounded-full border border-black/[0.08] dark:border-white/[0.08] text-[#111216] dark:text-[#F5F6F8] placeholder-[#555962] dark:placeholder-[#989CA6] focus:outline-none focus:bg-white dark:focus:bg-[#15171C] focus:border-gold focus:ring-1 focus:ring-gold/30 transition-all"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-2.5 text-[#989CA6] hover:text-[#F5F6F8] p-0.5 rounded-full hover:bg-white/10 transition-colors cursor-pointer"
+              className="absolute right-3 top-2.5 text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8] p-0.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -620,7 +620,7 @@ export function MembersScreen({
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1 bg-[#0D0F13] p-1 rounded-full border border-white/[0.08] overflow-x-auto scrollbar-none shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]">
+        <div className="flex items-center gap-1 bg-[#EAE8E2] dark:bg-[#0D0F13] p-1 rounded-full border border-black/[0.08] dark:border-white/[0.08] overflow-x-auto scrollbar-none shadow-[inset_0_1px_3px_rgba(0,0,0,0.1)] dark:shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]">
           {[
             { id: 'all', label: `All (${members.length})` },
             { id: 'active', label: `Active (${activeCount})` },
@@ -634,7 +634,7 @@ export function MembersScreen({
               className={`px-3 py-1.5 text-xs font-bold rounded-full transition-all whitespace-nowrap cursor-pointer tabular-nums ${
                 activeFilter === tab.id
                   ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(245,192,66,0.35)]'
-                  : 'text-[#989CA6] hover:text-[#F5F6F8]'
+                  : 'text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8]'
               }`}
             >
               {tab.label}
@@ -646,9 +646,9 @@ export function MembersScreen({
       {/* 3. Member Cards List */}
       {filteredMembers.length === 0 ? (
         <div className="text-center py-12 px-4 rounded-[20px] border border-dashed border-black/[0.07] dark:border-white/[0.08] bg-white/50 dark:bg-[#141518]/50">
-          <Users className="w-8 h-8 text-[#6E6E73] dark:text-[#8E8E93] mx-auto mb-2" />
-          <p className="text-sm font-semibold text-[#111214] dark:text-[#F5F5F7]">No members match your criteria</p>
-          <p className="text-xs text-[#6E6E73] dark:text-[#8E8E93] mt-1 max-w-sm mx-auto">
+          <Users className="w-8 h-8 text-[#555962] dark:text-[#8E8E93] mx-auto mb-2" />
+          <p className="font-display text-sm font-semibold text-[#111216] dark:text-[#F5F5F7]">No members match your criteria</p>
+          <p className="text-xs text-[#555962] dark:text-[#8E8E93] mt-1 max-w-sm mx-auto">
             {searchQuery
               ? `No results found for "${searchQuery}". Try a different name or clear the filter.`
               : 'There are no members listed under this filter.'}
@@ -660,7 +660,7 @@ export function MembersScreen({
                 setSearchQuery('');
                 setActiveFilter('all');
               }}
-              className="mt-3 text-xs font-bold text-[#111214] dark:text-[#F5F5F7] hover:underline cursor-pointer"
+              className="mt-3 text-xs font-bold text-[#111216] dark:text-[#F5F5F7] hover:underline cursor-pointer"
             >
               Clear Search &amp; Filter
             </button>
@@ -684,8 +684,8 @@ export function MembersScreen({
                 key={member.id}
                 className={`group rounded-[20px] border transition-all ${
                   isActive
-                    ? 'bg-[#15171C] border-white/[0.08] border-t-white/[0.16] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] hover:border-white/20'
-                    : 'bg-[#15171C]/50 border-white/[0.04] opacity-75'
+                    ? 'bg-white dark:bg-[#15171C] border-black/[0.07] dark:border-white/[0.08] dark:border-t-white/[0.16] shadow-[0_4px_16px_rgba(0,0,0,0.04)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] hover:border-black/15 dark:hover:border-white/20'
+                    : 'bg-white/50 dark:bg-[#15171C]/50 border-black/[0.04] dark:border-white/[0.04] opacity-75'
                 }`}
               >
                 <div className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -697,8 +697,8 @@ export function MembersScreen({
                         isPrimary || isThisAdmin
                           ? 'bg-gradient-to-br from-[#ECBD56] to-[#111216] text-[#F5F6F8] shadow-xs'
                           : isActive
-                          ? 'bg-[#1B1E24] text-[#F5F6F8] border border-white/[0.08]'
-                          : 'bg-[#1B1E24]/60 text-[#64748B] border border-white/[0.05]'
+                          ? 'bg-[#EAE8E2] dark:bg-[#1B1E24] text-[#111216] dark:text-[#F5F6F8] border border-black/[0.07] dark:border-white/[0.08]'
+                          : 'bg-[#EAE8E2]/60 dark:bg-[#1B1E24]/60 text-[#848A96] dark:text-[#64748B] border border-black/[0.05] dark:border-white/[0.05]'
                       }`}
                       title={`Member ID: ${memberCode}`}
                     >
@@ -707,7 +707,7 @@ export function MembersScreen({
 
                     {/* 2. Member Name, 3. Role Badge, 4. Active Status Indicator */}
                     <div className="flex items-center gap-2 flex-wrap min-w-0">
-                      <h3 className="text-sm font-bold text-[#F5F6F8] truncate max-w-[140px] sm:max-w-[200px]">
+                      <h3 className="font-display text-sm font-bold text-[#111216] dark:text-[#F5F6F8] truncate max-w-[140px] sm:max-w-[200px]">
                         {member.name}
                       </h3>
 

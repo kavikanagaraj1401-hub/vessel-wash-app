@@ -15,12 +15,13 @@
     padding: 0;
     overflow: hidden;
     overscroll-behavior: none;
-    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    background-color: #0B0C0E;
-    color: #F5F6F8;
+    background-color: var(--bg-paper);
+    color: var(--text-primary);
+    transition: background-color 0.25s ease, color 0.25s ease;
   }
   
   html.dark, html.dark body {
@@ -36,7 +37,8 @@
     overscroll-behavior: none;
     display: flex;
     justify-content: center;
-    background-color: #0B0C0E;
+    background-color: var(--bg-paper);
+    transition: background-color 0.25s ease;
   }
 
   html.dark #root {
@@ -45,42 +47,43 @@
 }
 
 @layer utilities {
-  /* Exact 3D Dark Mode Design Tokens */
+  /* Exact Light Mode Design Tokens (:root) */
   :root {
-    --bg-paper: #0B0C0E;
-    --surface-card: #15171C;
-    --surface-secondary: #1B1E24;
-    --pill-track: #0D0F13;
+    --bg-paper: #F2F1ED;
+    --surface-card: #FFFFFF;
+    --surface-secondary: #EAE8E2;
+    --pill-track: #E4E2DC;
     --pill-active: #ECBD56;
-    --text-primary: #F5F6F8;
-    --text-secondary: #989CA6;
-    --text-tertiary: #64748B;
+    --text-primary: #111216;
+    --text-secondary: #555962;
+    --text-tertiary: #848A96;
     --accent-gold: #ECBD56;
-    --accent-gold-hover: #F0C96F;
-    --accent-gold-active: #DEAA3E;
+    --accent-gold-hover: #DEAA3E;
+    --accent-gold-active: #C9972E;
     --accent-gold-text: #111216;
-    --semantic-ok: #4ADE80;
-    --semantic-warn: #FF9F45;
-    --semantic-error: #FF5A4E;
-    --semantic-info: #BFB4FF;
-    --border-hairline: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.16);
+    --semantic-ok: #22AC77;
+    --semantic-warn: #E0851A;
+    --semantic-error: #D9483B;
+    --semantic-info: #2563EB;
+    --border-hairline: rgba(17, 18, 22, 0.08);
+    --border-strong: rgba(17, 18, 22, 0.16);
 
     /* Legacy mapping for smooth compatibility */
-    --mono-canvas: #0B0C0E;
-    --mono-card: #15171C;
-    --mono-card-elevated: #1B1E24;
-    --mono-pill-track: #0D0F13;
+    --mono-canvas: #F2F1ED;
+    --mono-card: #FFFFFF;
+    --mono-card-elevated: #EAE8E2;
+    --mono-pill-track: #E4E2DC;
     --mono-pill-active: #ECBD56;
-    --mono-border: rgba(255, 255, 255, 0.08);
-    --mono-border-strong: rgba(255, 255, 255, 0.16);
-    --mono-text-primary: #F5F6F8;
-    --mono-text-secondary: #989CA6;
-    --mono-text-tertiary: #64748B;
+    --mono-border: rgba(17, 18, 22, 0.08);
+    --mono-border-strong: rgba(17, 18, 22, 0.16);
+    --mono-text-primary: #111216;
+    --mono-text-secondary: #555962;
+    --mono-text-tertiary: #848A96;
     --mono-active-dock: #ECBD56;
     --mono-active-dock-text: #111216;
   }
 
+  /* Exact 3D Dark Mode Design Tokens (html.dark) */
   html.dark {
     --bg-paper: #0B0C0E;
     --surface-card: #15171C;
@@ -136,6 +139,33 @@
   .mono-pill-track {
     background-color: var(--pill-track);
     border: 1px solid var(--border-hairline);
+  }
+
+  /* SF Pro Display + Inter Combined Typescale */
+  .font-display {
+    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'SF Pro', 'Inter', sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  .heading-hero {
+    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'SF Pro', 'Inter', sans-serif;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .heading-title {
+    font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'SF Pro', 'Inter', sans-serif;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+
+  .micro-label {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
   }
 
   .tabular-nums {

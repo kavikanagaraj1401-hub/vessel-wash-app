@@ -24,7 +24,7 @@ export function BottomNav({ activeTab, onTabChange }) {
     <div className="shrink-0 w-full px-4 pb-safe pt-1 pointer-events-none z-30 flex justify-center">
       <nav
         aria-label="Bottom Navigation"
-        className="pointer-events-auto w-full max-w-[400px] mb-2 sm:mb-3 p-1.5 rounded-full bg-[#15171C]/95 backdrop-blur-xl border border-white/[0.08] border-t-white/[0.16] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_16px_36px_rgba(0,0,0,0.65)] select-none transition-all duration-200"
+        className="pointer-events-auto w-full max-w-[400px] mb-2 sm:mb-3 p-1.5 rounded-full bg-white/95 dark:bg-[#15171C]/95 backdrop-blur-xl border border-black/[0.08] dark:border-white/[0.08] dark:border-t-white/[0.16] shadow-[0_12px_32px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_16px_36px_rgba(0,0,0,0.65)] select-none transition-all duration-200"
       >
         <div className="grid grid-cols-4 gap-1">
           {tabs.map((tab) => {
@@ -41,7 +41,7 @@ export function BottomNav({ activeTab, onTabChange }) {
                 className={`relative flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-full text-xs transition-all duration-200 select-none active-scale cursor-pointer ${
                   isActive
                     ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_3px_8px_rgba(245,192,66,0.35),_inset_0_1px_1px_rgba(255,255,255,0.6)]'
-                    : 'text-[#989CA6] hover:text-[#F5F6F8] hover:bg-white/[0.06]'
+                    : 'text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]'
                 }`}
               >
                 <Icon

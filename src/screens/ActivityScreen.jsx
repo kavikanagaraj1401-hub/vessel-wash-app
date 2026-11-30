@@ -113,31 +113,31 @@ export function ActivityScreen({
   };
 
   return (
-    <div className="space-y-4 pb-24 px-4 pt-3 w-full max-w-full overflow-x-hidden font-sans text-[#F5F6F8]">
+    <div className="space-y-4 pb-24 px-4 pt-3 w-full max-w-full overflow-x-hidden font-sans text-[#111216] dark:text-[#F5F6F8]">
       {/* 1. Top Editorial Header */}
       <div className="flex items-center justify-between pb-1">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#989CA6] flex items-center gap-1.5">
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#555962] dark:text-[#989CA6] flex items-center gap-1.5">
             <Activity className="w-3.5 h-3.5 text-[#F5C042]" />
             Audit Trail
           </span>
-          <h2 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.03em] text-[#F5F6F8] mt-0.5">
+          <h2 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.03em] text-[#111216] dark:text-[#F5F6F8] mt-0.5">
             User Activity History
           </h2>
-          <p className="text-[13px] text-[#989CA6] mt-0.5">
+          <p className="text-[13px] text-[#555962] dark:text-[#989CA6] mt-0.5">
             Chronological audit of duty marks, meal toggles, and member changes
           </p>
         </div>
 
         <div className="flex flex-col items-end gap-1">
-          <span className="text-xs font-semibold tabular-nums text-[#F5F6F8] px-3 py-1 rounded-full bg-[#15171C] border border-white/[0.08] border-t-white/[0.16] shadow-2xs">
+          <span className="text-xs font-semibold tabular-nums text-[#111216] dark:text-[#F5F6F8] px-3 py-1 rounded-full bg-white dark:bg-[#15171C] border border-black/[0.08] dark:border-white/[0.08] border-t-black/[0.04] dark:border-t-white/[0.16] shadow-2xs">
             {filteredLogs.length} Events
           </span>
           {isAdmin && onClearLogs && (
             <button
               type="button"
               onClick={onClearLogs}
-              className="text-[11px] font-medium text-[#989CA6] hover:text-[#F5F6F8] flex items-center gap-1 cursor-pointer transition-colors"
+              className="text-[11px] font-medium text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8] flex items-center gap-1 cursor-pointer transition-colors"
               title="Clear activity history (Admin only)"
             >
               <Trash2 className="w-3 h-3" />
@@ -148,16 +148,16 @@ export function ActivityScreen({
       </div>
 
       {/* 2. Admin Info Notice */}
-      <div className="p-4 rounded-[20px] bg-[#15171C] border border-white/[0.08] border-t-white/[0.16] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] flex items-center justify-between gap-3">
+      <div className="p-4 rounded-[20px] bg-white dark:bg-[#15171C] border border-black/[0.08] dark:border-white/[0.08] border-t-black/[0.04] dark:border-t-white/[0.16] shadow-xs dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-9 h-9 rounded-full bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] flex items-center justify-center font-bold text-xs flex-shrink-0 shadow-[0_2px_4px_rgba(245,192,66,0.3)]">
             👑
           </div>
           <div className="min-w-0">
-            <span className="text-xs font-bold text-[#F5F6F8] block truncate">
+            <span className="text-xs font-bold text-[#111216] dark:text-[#F5F6F8] block truncate">
               Admin: Kavipriyan (Primary Admin)
             </span>
-            <span className="text-[11px] text-[#989CA6] block truncate">
+            <span className="text-[11px] text-[#555962] dark:text-[#989CA6] block truncate">
               Designated Primary Admin with full roster edit and management authority.
             </span>
           </div>
@@ -176,14 +176,14 @@ export function ActivityScreen({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search activity by actor, action, date..."
-            className="w-full h-10 px-4 pl-9 text-xs font-medium bg-[#0D0F13] rounded-full border border-white/[0.08] text-[#F5F6F8] placeholder-[#989CA6] outline-none focus:border-[#F5C042] transition-colors"
+            className="w-full h-10 px-4 pl-9 text-xs font-medium bg-[#F2F1ED] dark:bg-[#0D0F13] rounded-full border border-black/[0.08] dark:border-white/[0.08] text-[#111216] dark:text-[#F5F6F8] placeholder-[#555962] dark:placeholder-[#989CA6] outline-none focus:border-[#F5C042] transition-colors"
           />
-          <Search className="w-4 h-4 text-[#989CA6] absolute left-3 top-3 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#555962] dark:text-[#989CA6] absolute left-3 top-3 pointer-events-none" />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="text-[11px] font-medium text-[#989CA6] hover:text-[#F5F6F8] absolute right-3.5 top-2.5 cursor-pointer"
+              className="text-[11px] font-medium text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8] absolute right-3.5 top-2.5 cursor-pointer"
             >
               Clear
             </button>
@@ -201,7 +201,7 @@ export function ActivityScreen({
                 className={`px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap transition-all select-none active-scale cursor-pointer ${
                   isActive
                     ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(245,192,66,0.35)]'
-                    : 'bg-[#15171C] text-[#989CA6] hover:text-[#F5F6F8] border border-white/[0.08] font-medium'
+                    : 'bg-white dark:bg-[#15171C] text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8] border border-black/[0.08] dark:border-white/[0.08] font-medium'
                 }`}
               >
                 {cat.label}
@@ -231,7 +231,7 @@ export function ActivityScreen({
                       className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0 shadow-2xs ${
                         isActorAdmin
                           ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border-t border-[#FFF1BA]/80 shadow-[0_2px_4px_rgba(245,192,66,0.3)]'
-                          : 'bg-[#1B1E24] text-[#F5F6F8] border border-white/[0.08]'
+                          : 'bg-[#F2F1ED] dark:bg-[#1B1E24] text-[#111216] dark:text-[#F5F6F8] border border-black/[0.08] dark:border-white/[0.08]'
                       }`}
                     >
                       {log.actorCode || 'M'}
@@ -239,7 +239,7 @@ export function ActivityScreen({
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-[#F5F6F8] truncate">
+                        <span className="text-xs font-bold text-[#111216] dark:text-[#F5F6F8] truncate">
                           {log.actorName || 'User'}
                         </span>
                         {isActorAdmin && (
@@ -248,7 +248,7 @@ export function ActivityScreen({
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-[#989CA6] flex items-center gap-1 tabular-nums">
+                      <span className="text-[10px] text-[#555962] dark:text-[#989CA6] flex items-center gap-1 tabular-nums">
                         <Clock className="w-2.5 h-2.5" />
                         {formatTimestamp(log.timestamp)}
                       </span>
@@ -260,14 +260,14 @@ export function ActivityScreen({
                   </Badge>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#1B1E24] border border-white/[0.06] text-xs text-[#F5F6F8] flex items-start gap-2.5">
+                <div className="p-3 rounded-xl bg-[#F2F1ED] dark:bg-[#1B1E24] border border-black/[0.06] dark:border-white/[0.06] text-xs text-[#111216] dark:text-[#F5F6F8] flex items-start gap-2.5">
                   <div className="pt-0.5 flex-shrink-0 text-[#F5C042]">{getActionIcon(log)}</div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-[#F5F6F8] leading-snug">
+                    <p className="font-medium text-[#111216] dark:text-[#F5F6F8] leading-snug">
                       {log.details}
                     </p>
                     {log.targetDate && (
-                      <span className="text-[10px] font-medium tabular-nums text-[#989CA6] inline-flex items-center gap-1 mt-1">
+                      <span className="text-[10px] font-medium tabular-nums text-[#555962] dark:text-[#989CA6] inline-flex items-center gap-1 mt-1">
                         <Calendar className="w-3 h-3" />
                         Target Date: {log.targetDate}
                       </span>
