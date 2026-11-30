@@ -32,12 +32,12 @@ function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
       className="relative w-full sm:w-[260px] p-1 rounded-full grid grid-cols-2 gap-1.5 select-none transition-all duration-300"
       style={{
         background: isDark
-          ? 'linear-gradient(180deg, #090A0D 0%, #101217 50%, #151820 100%)'
-          : 'linear-gradient(180deg, #E2DFD7 0%, #ECEAE3 50%, #F5F3EC 100%)',
+          ? 'linear-gradient(180deg, #080E1A 0%, #0D1627 50%, #111C2E 100%)'
+          : 'linear-gradient(180deg, #E2E8F0 0%, #EBF1F8 50%, #F1F5F9 100%)',
         boxShadow: isDark
-          ? 'inset 0 3px 8px rgba(0,0,0,0.92), inset 0 1px 2px rgba(0,0,0,0.95), inset 0 -1px 2px rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.6)'
-          : 'inset 0 2px 5px rgba(0,0,0,0.14), inset 0 1px 2px rgba(0,0,0,0.1), inset 0 -1px 1px rgba(255,255,255,0.8), 0 2px 4px rgba(0,0,0,0.05)',
-        border: isDark ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(0,0,0,0.08)',
+          ? 'inset 0 3px 8px rgba(0,0,0,0.85), inset 0 1px 2px rgba(0,0,0,0.95), inset 0 -1px 2px rgba(148,184,232,0.1), 0 2px 6px rgba(0,0,0,0.5)'
+          : 'inset 0 2px 5px rgba(11,30,56,0.1), inset 0 1px 2px rgba(11,30,56,0.08), inset 0 -1px 1px rgba(255,255,255,0.9), 0 2px 4px rgba(11,30,56,0.04)',
+        border: isDark ? '1px solid rgba(148,184,232,0.16)' : '1px solid #CBD5E1',
       }}
     >
       {/* Lunch Tab Button */}
@@ -476,12 +476,86 @@ export function TodayScreen({
         {/* ========================================================================= */}
         {/* CARD 1: UNIFIED MEAL CONTROLS WITH AMBIENT GRADIENT BACKGROUND            */}
         {/* ========================================================================= */}
+        {/* CARD 1: UNIFIED MEAL CONTROLS WITH ANIMATED BLURRED GRADIENT BACKGROUND */}
         <section
           style={mealCardStyle}
-          className="rounded-[26px] border transition-all duration-300 overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.06]"
+          className="relative rounded-[26px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] transition-all duration-500 overflow-hidden divide-y divide-[#E2E8F0]/80 dark:divide-[rgba(148,184,232,0.1)] shadow-[0_12px_32px_rgba(11,30,56,0.06)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_12px_32px_rgba(0,0,0,0.55)]"
         >
+          {/* Keyframe styles for gentle drift and pulse motion */}
+          <style>{`
+            @keyframes mealGradientDrift1 {
+              0% { transform: translate(0px, 0px) scale(1); }
+              33% { transform: translate(30px, -20px) scale(1.1); }
+              66% { transform: translate(-20px, 25px) scale(0.95); }
+              100% { transform: translate(0px, 0px) scale(1); }
+            }
+            @keyframes mealGradientDrift2 {
+              0% { transform: translate(0px, 0px) scale(1); }
+              33% { transform: translate(-25px, 20px) scale(1.08); }
+              66% { transform: translate(25px, -15px) scale(0.96); }
+              100% { transform: translate(0px, 0px) scale(1); }
+            }
+            @keyframes mealGradientPulse {
+              0%, 100% { opacity: 0.55; transform: scale(0.98); }
+              50% { opacity: 0.85; transform: scale(1.04); }
+            }
+            @media (prefers-reduced-motion: reduce) {
+              .meal-ambient-orb {
+                animation: none !important;
+              }
+            }
+          `}</style>
+
+          {/* Animated Soft Blurred Ambient Gradient Background Layer (strictly on Meal Session card alone) */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[26px]" aria-hidden="true">
+            {/* Top-Left Ambient Orb */}
+            <div
+              className="meal-ambient-orb absolute -top-12 -left-12 w-64 sm:w-80 h-64 sm:h-80 rounded-full blur-3xl transition-colors duration-700"
+              style={{
+                background: selectedMeal === 'lunch'
+                  ? isDark
+                    ? 'radial-gradient(circle, rgba(245, 192, 66, 0.22) 0%, rgba(200, 126, 16, 0.12) 50%, transparent 70%)'
+                    : 'radial-gradient(circle, rgba(254, 215, 170, 0.75) 0%, rgba(253, 230, 138, 0.45) 50%, transparent 70%)'
+                  : isDark
+                    ? 'radial-gradient(circle, rgba(59, 130, 246, 0.24) 0%, rgba(29, 78, 216, 0.12) 50%, transparent 70%)'
+                    : 'radial-gradient(circle, rgba(191, 219, 254, 0.75) 0%, rgba(147, 197, 253, 0.45) 50%, transparent 70%)',
+                animation: 'mealGradientDrift1 14s ease-in-out infinite alternate',
+              }}
+            />
+
+            {/* Bottom-Right Ambient Orb */}
+            <div
+              className="meal-ambient-orb absolute -bottom-12 -right-12 w-64 sm:w-80 h-64 sm:h-80 rounded-full blur-3xl transition-colors duration-700"
+              style={{
+                background: selectedMeal === 'lunch'
+                  ? isDark
+                    ? 'radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(180, 83, 9, 0.08) 50%, transparent 70%)'
+                    : 'radial-gradient(circle, rgba(253, 230, 138, 0.6) 0%, rgba(254, 243, 199, 0.35) 50%, transparent 70%)'
+                  : isDark
+                    ? 'radial-gradient(circle, rgba(96, 165, 250, 0.20) 0%, rgba(30, 64, 175, 0.10) 50%, transparent 70%)'
+                    : 'radial-gradient(circle, rgba(224, 231, 255, 0.6) 0%, rgba(219, 234, 254, 0.35) 50%, transparent 70%)',
+                animation: 'mealGradientDrift2 18s ease-in-out infinite alternate',
+              }}
+            />
+
+            {/* Center Gentle Breathing Glow */}
+            <div
+              className="meal-ambient-orb absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 sm:w-96 h-48 sm:h-64 rounded-full blur-[64px] transition-colors duration-700"
+              style={{
+                background: selectedMeal === 'lunch'
+                  ? isDark
+                    ? 'radial-gradient(ellipse, rgba(245, 192, 66, 0.10) 0%, transparent 65%)'
+                    : 'radial-gradient(ellipse, rgba(254, 240, 138, 0.35) 0%, transparent 65%)'
+                  : isDark
+                    ? 'radial-gradient(ellipse, rgba(59, 130, 246, 0.12) 0%, transparent 65%)'
+                    : 'radial-gradient(ellipse, rgba(191, 219, 254, 0.35) 0%, transparent 65%)',
+                animation: 'mealGradientPulse 9s ease-in-out infinite',
+              }}
+            />
+          </div>
+
           {/* Part 1: Meal Session Toggle (3D Sun/Moon with Lunch & Dinner inside) */}
-          <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
+          <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4 relative z-10">
             <div className="flex items-center gap-2.5">
               <span className="micro-label text-[#475569] dark:text-[#94A3B8]">
                 1. MEAL SESSION
@@ -509,7 +583,7 @@ export function TodayScreen({
           </div>
 
           {/* Part 2: Food Availability */}
-          <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
             <div>
               <div className="flex items-center gap-2">
                 <span className="micro-label text-[#475569] dark:text-[#94A3B8]">
@@ -582,8 +656,8 @@ export function TodayScreen({
           </div>
 
           {/* Part 3: Who Ate? (Attendance Chips) */}
-          <div className="p-4 sm:p-5 space-y-3.5">
-            <div className="flex items-center justify-between gap-3 pb-2 border-b border-black/[0.06] dark:border-white/[0.06]">
+          <div className="p-4 sm:p-5 space-y-3.5 relative z-10">
+            <div className="flex items-center justify-between gap-3 pb-2 border-b border-[#E2E8F0]/80 dark:border-[rgba(148,184,232,0.1)]">
               <div>
                 <span className="micro-label text-[#475569] dark:text-[#94A3B8] block">
                   3. WHO ATE?
@@ -616,9 +690,10 @@ export function TodayScreen({
               )}
             </div>
 
-            <div>
+            {/* Inner Content Box inside "3. WHO ATE?" matching current theme palette */}
+            <div className="p-3.5 sm:p-4 rounded-[20px] bg-[#EBF1F8]/80 dark:bg-[#0B1322]/80 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] shadow-[inset_0_1px_3px_rgba(11,30,56,0.04)] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.5)]">
               {!isMealProvided ? (
-                <div className="py-6 px-4 rounded-[18px] bg-[#EAE8E2]/60 dark:bg-[#0D0F13] border border-black/[0.06] dark:border-white/[0.05] shadow-[inset_0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.6)] text-center space-y-1">
+                <div className="py-4 px-3 text-center space-y-1">
                   <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
                     {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'} is currently marked Food Not Available
                   </p>
@@ -650,7 +725,7 @@ export function TodayScreen({
                               ? selectedMeal === 'lunch'
                                 ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border border-[#FAD889]/60 border-t-[#FFF3D1] shadow-[0_3px_8px_rgba(245,192,66,0.35),_inset_0_1px_1px_rgba(255,255,255,0.6)]'
                                 : 'bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] text-white font-bold border border-[#60A5FA]/60 border-t-[#BFDBFE] shadow-[0_3px_8px_rgba(59,130,246,0.35),_inset_0_1px_1px_rgba(255,255,255,0.5)]'
-                              : 'bg-[#EAE8E2] dark:bg-[#1B1E24] hover:bg-[#DFDCD5] dark:hover:bg-[#222630] text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8] border border-black/[0.06] dark:border-white/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.4),_inset_0_1px_0_rgba(255,255,255,0.05)]'
+                              : 'bg-white dark:bg-[#16243B] hover:bg-[#F1F5F9] dark:hover:bg-[#1B2B44] text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.3)]'
                           }`}
                         >
                           <span
@@ -659,7 +734,7 @@ export function TodayScreen({
                                 ? selectedMeal === 'lunch'
                                   ? 'bg-[#111216]/20 text-[#111216]'
                                   : 'bg-white/25 text-white'
-                                : 'bg-black/10 dark:bg-black/40 text-current border border-black/[0.05] dark:border-white/[0.05]'
+                                : 'bg-[#EBF1F8] dark:bg-[#080E1A] text-current border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.12)]'
                             }`}
                           >
                             {member.code}
@@ -694,45 +769,21 @@ export function TodayScreen({
                 }`
           }`}
         >
-          {/* Top Header Bar inside Hero */}
-          <div className="flex items-center justify-between pb-4 border-b border-black/[0.06] dark:border-white/[0.06] relative z-10">
-            <div className="flex items-center gap-2">
+          {/* Top Header Bar inside Hero - Prominent Title without Status Badge/Pill */}
+          <div className="flex items-center justify-between pb-3.5 border-b border-[#E2E8F0] dark:border-[rgba(148,184,232,0.12)] relative z-10">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h3 className="font-display text-sm sm:text-base font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
+                TODAY'S VESSEL WASHER &amp; NEXT WASHER
+              </h3>
               <span
-                className={`micro-label ${
-                  selectedMeal === 'lunch' ? 'text-[#B45309] dark:text-[#F5C042]' : 'text-[#2563EB] dark:text-[#93C5FD]'
+                className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${
+                  selectedMeal === 'lunch'
+                    ? 'bg-[#F5C042]/15 text-[#92400E] dark:text-[#F5C042] border-[#F5C042]/30'
+                    : 'bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#93C5FD] border-[#3B82F6]/30'
                 }`}
               >
-                TODAY'S VESSEL WASHER & NEXT WASHER &bull; {selectedMeal.toUpperCase()}
+                {selectedMeal}
               </span>
-            </div>
-
-            <div>
-              {!isMealProvided ? (
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#EAE8E2] dark:bg-[#0D0F13] text-[#555962] dark:text-[#989CA6] border border-black/[0.06] dark:border-white/[0.06] shadow-[inset_0_1px_2px_rgba(0,0,0,0.05)] dark:shadow-[inset_0_1px_2px_rgba(0,0,0,0.6)]">
-                  Duty Paused
-                </span>
-              ) : isPrimaryWashed ? (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#22AC77]/20 text-[#166534] dark:text-[#4ADE80] border border-[#22AC77]/40 shadow-[0_0_12px_rgba(34,172,119,0.25)]">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  Vessels Washed
-                </span>
-              ) : isPrimaryAbsent ? (
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#D9483B]/20 text-[#B91C1C] dark:text-[#FF5A4E] border border-[#D9483B]/40 shadow-[0_0_12px_rgba(217,72,59,0.25)]">
-                  <XCircle className="w-3.5 h-3.5" />
-                  Duty Skipped
-                </span>
-              ) : (
-                <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border active:translate-y-[1px] ${
-                    selectedMeal === 'lunch'
-                      ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border-[#FFF1BA]/80 shadow-[0_2px_8px_rgba(245,192,66,0.35)]'
-                      : 'bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] text-white border-[#BFDBFE]/80 shadow-[0_2px_8px_rgba(59,130,246,0.35)]'
-                  }`}
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-current animate-pulse" />
-                  Pending Duty
-                </span>
-              )}
             </div>
           </div>
 
@@ -791,13 +842,19 @@ export function TodayScreen({
             {/* Right: Embedded Vessel Washing Animation in a recessed cavity */}
             {isMealProvided && (
               <div
-                className={`shrink-0 flex items-center justify-center p-3.5 rounded-2xl border transition-colors ${
-                  selectedMeal === 'lunch'
+                className={`shrink-0 flex items-center justify-center p-3.5 rounded-2xl border transition-all duration-300 ${
+                  isPrimaryWashed
+                    ? 'bg-emerald-500/10 dark:bg-emerald-500/10 border-emerald-500/30 shadow-[0_0_20px_rgba(34,172,119,0.15)]'
+                    : selectedMeal === 'lunch'
                     ? 'bg-[#F5F7FA] dark:bg-[#080E1A] border-[#F5C042]/30 shadow-[inset_0_2px_4px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_3px_8px_rgba(0,0,0,0.8),_0_0_20px_rgba(245,192,66,0.12)]'
                     : 'bg-[#F5F7FA] dark:bg-[#080E1A] border-[#3B82F6]/30 shadow-[inset_0_2px_4px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_3px_8px_rgba(0,0,0,0.8),_0_0_20px_rgba(59,130,246,0.15)]'
                 }`}
               >
-                <ThemeVesselWashingAnimation size="md" mode={selectedMeal === 'lunch' ? 'day' : 'night'} />
+                <ThemeVesselWashingAnimation
+                  size="md"
+                  mode={selectedMeal === 'lunch' ? 'day' : 'night'}
+                  isWashed={isPrimaryWashed}
+                />
               </div>
             )}
           </div>

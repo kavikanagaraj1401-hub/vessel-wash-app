@@ -19,6 +19,7 @@ export function ThemeVesselWashingAnimation({
   showBadge = false,
   badgeText = 'Washing Duty Active',
   mode, // optional override: 'day' | 'night'
+  isWashed = false, // boolean: Before Wash (soapy/scrubbing) vs After Wash (clean/sparkling)
 }) {
   const { isDaytime, isDark, timeTheme } = useTheme();
   const uid = useId().replace(/:/g, ''); // unique prefix for SVG defs
@@ -57,34 +58,35 @@ export function ThemeVesselWashingAnimation({
   // Theme-Adaptive palette:
   // - Lunch (Day Scenario): Warm amber/golden water & bubble glow
   // - Dinner (Night Scenario): Cool blue/indigo water & bubble glow
+  // - Washed State: Brilliant emerald green & gold/cyan sparkles on spotless metallic finish
   const themeColors = isDay
     ? {
-        waterGradStart: '#F5C042',
-        waterGradEnd: '#D48812',
-        waterWave: 'rgba(255, 248, 220, 0.55)',
+        waterGradStart: isWashed ? '#34D399' : '#F5C042',
+        waterGradEnd: isWashed ? '#059669' : '#D48812',
+        waterWave: isWashed ? 'rgba(167, 243, 208, 0.6)' : 'rgba(255, 248, 220, 0.55)',
         bubbleStroke: '#FFE58F',
         bubbleFill: 'rgba(254, 240, 138, 0.45)',
         spongeTop: '#F5C042',
         spongeBase: '#D48812',
         spongeStroke: '#B26F08',
-        sparkleFill: '#F5C042',
-        sparkleGlow: 'rgba(245, 192, 66, 0.75)',
-        potGlow: 'rgba(245, 192, 66, 0.28)',
+        sparkleFill: isWashed ? '#10B981' : '#F5C042',
+        sparkleGlow: isWashed ? 'rgba(52, 211, 153, 0.95)' : 'rgba(245, 192, 66, 0.75)',
+        potGlow: isWashed ? 'rgba(34, 197, 94, 0.35)' : 'rgba(245, 192, 66, 0.28)',
         rimStroke: isDark ? '#94A3B8' : '#475569',
         badgeBg: isDark ? 'bg-gold/15 text-gold border-gold/30' : 'bg-gold/20 text-[#111216] border-gold/40',
       }
     : {
-        waterGradStart: '#3B82F6',
-        waterGradEnd: '#1D4ED8',
-        waterWave: 'rgba(219, 234, 254, 0.55)',
+        waterGradStart: isWashed ? '#38BDF8' : '#3B82F6',
+        waterGradEnd: isWashed ? '#0284C7' : '#1D4ED8',
+        waterWave: isWashed ? 'rgba(186, 230, 253, 0.6)' : 'rgba(219, 234, 254, 0.55)',
         bubbleStroke: '#93C5FD',
         bubbleFill: 'rgba(147, 197, 253, 0.4)',
         spongeTop: '#60A5FA',
         spongeBase: '#2563EB',
         spongeStroke: '#1E40AF',
-        sparkleFill: '#93C5FD',
-        sparkleGlow: 'rgba(59, 130, 246, 0.75)',
-        potGlow: 'rgba(59, 130, 246, 0.32)',
+        sparkleFill: isWashed ? '#38BDF8' : '#93C5FD',
+        sparkleGlow: isWashed ? 'rgba(56, 189, 248, 0.95)' : 'rgba(59, 130, 246, 0.75)',
+        potGlow: isWashed ? 'rgba(56, 189, 248, 0.35)' : 'rgba(59, 130, 246, 0.32)',
         rimStroke: isDark ? '#94A3B8' : '#475569',
         badgeBg: 'bg-[#3B82F6]/15 text-[#93C5FD] border-[#3B82F6]/30',
       };
@@ -93,7 +95,7 @@ export function ThemeVesselWashingAnimation({
     <div
       className={`inline-flex items-center gap-2 select-none relative ${className}`}
       role="img"
-      aria-label="Vessel washing animation for active duty washer"
+      aria-label={isWashed ? 'Vessel clean and sparkling - wash duty completed' : 'Vessel washing animation for active duty washer'}
     >
       <style>{`
         @keyframes vesselScrubWobble {
@@ -137,6 +139,19 @@ export function ThemeVesselWashingAnimation({
         @keyframes vesselSparkleTwinkle2 {
           0%, 100% { transform: scale(0.3) rotate(0deg); opacity: 0.2; }
           50% { transform: scale(1.2) rotate(-45deg); opacity: 0.95; }
+        }
+        @keyframes vesselSparkleTwinkle3 {
+          0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0; }
+          50% { transform: scale(1.25) rotate(90deg); opacity: 1; }
+        }
+        @keyframes vesselSparkleTwinkle4 {
+          0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0; }
+          50% { transform: scale(1.15) rotate(-90deg); opacity: 0.9; }
+        }
+        @keyframes vesselCleanGleam {
+          0% { transform: translateX(-15px) skewX(-20deg); opacity: 0; }
+          50% { opacity: 0.65; }
+          100% { transform: translateX(35px) skewX(-20deg); opacity: 0; }
         }
         @keyframes vesselAuraPulse {
           0%, 100% { opacity: 0.4; transform: scale(0.98); }
@@ -250,8 +265,20 @@ export function ThemeVesselWashingAnimation({
             <path
               d="M29 32 L 34 64 C 35 66, 38 67, 41 67 L 45 67 C 42 67, 39 65, 38 62 L 33 32 Z"
               fill="#FFFFFF"
-              fillOpacity={isDark ? '0.22' : '0.4'}
+              fillOpacity={isDark ? (isWashed ? '0.45' : '0.22') : (isWashed ? '0.6' : '0.4')}
             />
+
+            {/* After-wash Clean Gleam Sweep across surface */}
+            {isWashed && (
+              <path
+                d="M38 34 L 43 65 C 44 67, 47 67, 50 67 L 53 67 C 51 67, 48 65, 47 62 L 42 34 Z"
+                fill="#FFFFFF"
+                style={{
+                  animation: prefersReducedMotion ? 'none' : 'vesselCleanGleam 2.5s ease-in-out infinite',
+                  transformOrigin: '50px 50px',
+                }}
+              />
+            )}
 
             {/* Pot Interior Rim Depth */}
             <ellipse cx="50" cy="28" rx="33" ry="7.5" fill={isDark ? '#0F172A' : '#1E293B'} fillOpacity="0.55" />
@@ -263,9 +290,9 @@ export function ThemeVesselWashingAnimation({
               rx="30"
               ry="6"
               fill={`url(#${uid}-water)`}
-              fillOpacity="0.65"
+              fillOpacity={isWashed ? '0.85' : '0.65'}
               style={{
-                animation: prefersReducedMotion ? 'none' : 'vesselWaterRipple 1.8s ease-in-out infinite',
+                animation: prefersReducedMotion ? 'none' : isWashed ? 'none' : 'vesselWaterRipple 1.8s ease-in-out infinite',
                 transformOrigin: '50px 28.5px',
               }}
             />
@@ -282,113 +309,117 @@ export function ThemeVesselWashingAnimation({
             />
           </g>
 
-          {/* 3. Ascending Soap Suds & Bubbles */}
-          <g>
-            {/* Bubble 1 (Left-Center) */}
-            <g
-              style={{
-                animation: prefersReducedMotion ? 'none' : 'vesselBubbleRise1 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite',
-                transformOrigin: '36px 26px',
-              }}
-            >
-              <circle
-                cx="36"
-                cy="26"
-                r="3.5"
-                fill={`url(#${uid}-bubble)`}
-                stroke={themeColors.bubbleStroke}
-                strokeWidth="0.75"
-              />
-              <circle cx="34.8" cy="24.8" r="0.8" fill="#FFFFFF" opacity="0.9" />
-            </g>
+          {/* 3. Ascending Soap Suds & Bubbles (ONLY BEFORE WASH) */}
+          {!isWashed && (
+            <g>
+              {/* Bubble 1 (Left-Center) */}
+              <g
+                style={{
+                  animation: prefersReducedMotion ? 'none' : 'vesselBubbleRise1 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite',
+                  transformOrigin: '36px 26px',
+                }}
+              >
+                <circle
+                  cx="36"
+                  cy="26"
+                  r="3.5"
+                  fill={`url(#${uid}-bubble)`}
+                  stroke={themeColors.bubbleStroke}
+                  strokeWidth="0.75"
+                />
+                <circle cx="34.8" cy="24.8" r="0.8" fill="#FFFFFF" opacity="0.9" />
+              </g>
 
-            {/* Bubble 2 (Right-Center, Higher Delay) */}
+              {/* Bubble 2 (Right-Center, Higher Delay) */}
+              <g
+                style={{
+                  animation: prefersReducedMotion ? 'none' : 'vesselBubbleRise2 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite 0.7s',
+                  transformOrigin: '64px 24px',
+                }}
+              >
+                <circle
+                  cx="64"
+                  cy="24"
+                  r="4.2"
+                  fill={`url(#${uid}-bubble)`}
+                  stroke={themeColors.bubbleStroke}
+                  strokeWidth="0.8"
+                />
+                <circle cx="62.5" cy="22.5" r="1.1" fill="#FFFFFF" opacity="0.95" />
+              </g>
+
+              {/* Bubble 3 (Center Small) */}
+              <g
+                style={{
+                  animation: prefersReducedMotion ? 'none' : 'vesselBubbleRise3 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite 1.3s',
+                  transformOrigin: '48px 23px',
+                }}
+              >
+                <circle
+                  cx="48"
+                  cy="23"
+                  r="2.8"
+                  fill={`url(#${uid}-bubble)`}
+                  stroke={themeColors.bubbleStroke}
+                  strokeWidth="0.65"
+                />
+                <circle cx="47.2" cy="22.2" r="0.7" fill="#FFFFFF" opacity="0.85" />
+              </g>
+
+              {/* Bubble 4 (Far Left Micro) */}
+              <g
+                style={{
+                  animation: prefersReducedMotion ? 'none' : 'vesselBubbleRise1 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite 0.4s',
+                  transformOrigin: '27px 27px',
+                }}
+              >
+                <circle
+                  cx="27"
+                  cy="27"
+                  r="2.2"
+                  fill={`url(#${uid}-bubble)`}
+                  stroke={themeColors.bubbleStroke}
+                  strokeWidth="0.6"
+                />
+              </g>
+            </g>
+          )}
+
+          {/* 4. Scrub Sponge & Foam Suds (Circular arc scrub - ONLY BEFORE WASH) */}
+          {!isWashed && (
             <g
               style={{
-                animation: prefersReducedMotion ? 'none' : 'vesselBubbleRise2 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite 0.7s',
-                transformOrigin: '64px 24px',
+                animation: prefersReducedMotion ? 'none' : 'vesselSpongeScrub 1.6s ease-in-out infinite',
+                transformOrigin: '50px 24px',
               }}
             >
-              <circle
-                cx="64"
-                cy="24"
-                r="4.2"
-                fill={`url(#${uid}-bubble)`}
-                stroke={themeColors.bubbleStroke}
+              {/* Sponge Pad Body */}
+              <rect
+                x="44"
+                y="18"
+                width="18"
+                height="10"
+                rx="3"
+                fill={`url(#${uid}-sponge)`}
+                stroke={themeColors.spongeStroke}
                 strokeWidth="0.8"
               />
-              <circle cx="62.5" cy="22.5" r="1.1" fill="#FFFFFF" opacity="0.95" />
-            </g>
-
-            {/* Bubble 3 (Center Small) */}
-            <g
-              style={{
-                animation: prefersReducedMotion ? 'none' : 'vesselBubbleRise3 1.9s cubic-bezier(0.4, 0, 0.2, 1) infinite 1.3s',
-                transformOrigin: '48px 23px',
-              }}
-            >
-              <circle
-                cx="48"
-                cy="23"
-                r="2.8"
-                fill={`url(#${uid}-bubble)`}
-                stroke={themeColors.bubbleStroke}
-                strokeWidth="0.65"
+              {/* Sponge Bottom Scrub Layer */}
+              <rect
+                x="44"
+                y="25"
+                width="18"
+                height="3"
+                rx="1.2"
+                fill={themeColors.spongeBase}
               />
-              <circle cx="47.2" cy="22.2" r="0.7" fill="#FFFFFF" opacity="0.85" />
+              {/* Suds Froth Around Sponge */}
+              <circle cx="43" cy="26" r="2.2" fill="#FFFFFF" fillOpacity="0.95" />
+              <circle cx="49" cy="28.5" r="2.6" fill="#FFFFFF" fillOpacity="0.9" />
+              <circle cx="57" cy="28" r="2.4" fill="#FFFFFF" fillOpacity="0.9" />
+              <circle cx="63" cy="26" r="2" fill="#FFFFFF" fillOpacity="0.9" />
             </g>
-
-            {/* Bubble 4 (Far Left Micro) */}
-            <g
-              style={{
-                animation: prefersReducedMotion ? 'none' : 'vesselBubbleRise1 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite 0.4s',
-                transformOrigin: '27px 27px',
-              }}
-            >
-              <circle
-                cx="27"
-                cy="27"
-                r="2.2"
-                fill={`url(#${uid}-bubble)`}
-                stroke={themeColors.bubbleStroke}
-                strokeWidth="0.6"
-              />
-            </g>
-          </g>
-
-          {/* 4. Scrub Sponge & Foam Suds (Circular arc scrub) */}
-          <g
-            style={{
-              animation: prefersReducedMotion ? 'none' : 'vesselSpongeScrub 1.6s ease-in-out infinite',
-              transformOrigin: '50px 24px',
-            }}
-          >
-            {/* Sponge Pad Body */}
-            <rect
-              x="44"
-              y="18"
-              width="18"
-              height="10"
-              rx="3"
-              fill={`url(#${uid}-sponge)`}
-              stroke={themeColors.spongeStroke}
-              strokeWidth="0.8"
-            />
-            {/* Sponge Bottom Scrub Layer */}
-            <rect
-              x="44"
-              y="25"
-              width="18"
-              height="3"
-              rx="1.2"
-              fill={themeColors.spongeBase}
-            />
-            {/* Suds Froth Around Sponge */}
-            <circle cx="43" cy="26" r="2.2" fill="#FFFFFF" fillOpacity="0.95" />
-            <circle cx="49" cy="28.5" r="2.6" fill="#FFFFFF" fillOpacity="0.9" />
-            <circle cx="57" cy="28" r="2.4" fill="#FFFFFF" fillOpacity="0.9" />
-            <circle cx="63" cy="26" r="2" fill="#FFFFFF" fillOpacity="0.9" />
-          </g>
+          )}
 
           {/* 5. Sparkling Clean Twinkle Glints */}
           {/* Sparkle 1 (Upper Right Rim) */}
@@ -418,6 +449,39 @@ export function ThemeVesselWashingAnimation({
             />
             <circle cx="30" cy="48" r="0.8" fill="#FFFFFF" />
           </g>
+
+          {/* Extra Sparkling Glints when Washed */}
+          {isWashed && (
+            <>
+              {/* Sparkle 3 (Upper Left Rim) */}
+              <g
+                style={{
+                  animation: prefersReducedMotion ? 'none' : 'vesselSparkleTwinkle3 1.7s ease-in-out infinite 0.5s',
+                  transformOrigin: '24px 22px',
+                }}
+              >
+                <path
+                  d="M24 16 L 25.2 20.2 L 30 22 L 25.2 23.8 L 24 28 L 22.8 23.8 L 18 22 L 22.8 20.2 Z"
+                  fill={themeColors.sparkleFill}
+                />
+                <circle cx="24" cy="22" r="0.9" fill="#FFFFFF" />
+              </g>
+
+              {/* Sparkle 4 (Right Belly) */}
+              <g
+                style={{
+                  animation: prefersReducedMotion ? 'none' : 'vesselSparkleTwinkle4 2.1s ease-in-out infinite 0.8s',
+                  transformOrigin: '68px 50px',
+                }}
+              >
+                <path
+                  d="M68 45 L 69.2 48.8 L 73 50 L 69.2 51.2 L 68 55 L 66.8 51.2 L 63 50 L 66.8 48.8 Z"
+                  fill={themeColors.sparkleGlow}
+                />
+                <circle cx="68" cy="50" r="0.8" fill="#FFFFFF" />
+              </g>
+            </>
+          )}
         </svg>
       </div>
 
