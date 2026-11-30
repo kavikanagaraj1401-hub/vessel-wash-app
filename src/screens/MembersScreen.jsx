@@ -27,6 +27,7 @@ import {
   X,
   Shield,
   User,
+  MoreVertical,
 } from 'lucide-react';
 import {
   generateTemporaryPassword,
@@ -81,8 +82,26 @@ export function MembersScreen({
   const [resetPasswordVal, setResetPasswordVal] = useState('');
   const [showResetPassword, setShowResetPassword] = useState(false);
   const [resetLoading, setResetLoading] = useState(false);
-  const [resetError, setResetError] = useState('');
   const [copiedReset, setCopiedReset] = useState(false);
+
+  // Member card "More (...)" menu popover state
+  const [openMenuMemberId, setOpenMenuMemberId] = useState(null);
+
+  useEffect(() => {
+    const handleDocClick = (e) => {
+      if (!e.target.closest('.member-more-menu-container')) {
+        setOpenMenuMemberId(null);
+      }
+    };
+    if (openMenuMemberId) {
+      document.addEventListener('mousedown', handleDocClick);
+      document.addEventListener('touchstart', handleDocClick);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleDocClick);
+      document.removeEventListener('touchstart', handleDocClick);
+    };
+  }, [openMenuMemberId]);
 
   // Live Member Login Status cache (loaded from database member_login_status view)
   const [loginStatusMap, setLoginStatusMap] = useState(new Map());
@@ -754,140 +773,176 @@ export function MembersScreen({
                     </div>
                   </div>
 
-                  {/* Right: Clean, Structured Action Toolbar with Consistent Touch Targets */}
+                  {/* Right: Clean, Structured Action Toolbar with 2 Main Actions + "More" Menu */}
                   <div className="flex items-center gap-1.5 shrink-0 justify-end flex-wrap sm:flex-nowrap pt-1 sm:pt-0 border-t sm:border-t-0 border-black/[0.05] dark:border-white/[0.05]">
-                    {/* Credential Action Button ("Generate" for new users, "Update" for existing users) */}
                     {isAdmin && (
-                      !credStatus.hasLogin ? (
-                        <button
-                          type="button"
-                          onClick={() => handleOpenCreateCredentials(memberWithCreds)}
-                          className="h-8 px-3 text-xs font-semibold text-white bg-[#111214] hover:bg-black dark:bg-white dark:text-[#0B0C0E] dark:hover:bg-[#E5E5EA] rounded-full transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs active-scale shrink-0 whitespace-nowrap"
-                          title="Generate credentials for new user"
-                        >
-                          <KeyRound className="w-3.5 h-3.5" />
-                          <span>Generate</span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleOpenResetPassword(memberWithCreds)}
-                          className="h-8 px-3 text-xs font-semibold text-white bg-[#111214] hover:bg-black dark:bg-white dark:text-[#0B0C0E] dark:hover:bg-[#E5E5EA] rounded-full transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs active-scale shrink-0 whitespace-nowrap"
-                          title="Update credentials for existing user"
-                        >
-                          <KeyRound className="w-3.5 h-3.5" />
-                          <span>Update</span>
-                        </button>
-                      )
-                    )}
-
-                    {/* Action Controls Toolbar: Make Admin, Edit, Inactive/Active toggle, Delete */}
-                    {isAdmin && (
-                      <div className="flex items-center gap-1">
-                        {/* Make Admin / Co-Admin */}
-                        {isPrimary ? (
-                          <div
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-transparent text-[#6E6E73] dark:text-[#8E8E93] cursor-not-allowed opacity-40 shrink-0"
-                            title="Primary Admin (Permanent)"
-                          >
-                            <Crown className="w-4 h-4 text-[#111214] dark:text-[#F5F5F7] fill-current" />
-                          </div>
-                        ) : isSuryakumar(member) ? (
-                          <div
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-transparent text-[#6E6E73] dark:text-[#8E8E93] cursor-not-allowed opacity-30 shrink-0"
-                            title="Suryakumar is designated as a standard Member (Admin promotion restricted)"
-                          >
-                            <Shield className="w-4 h-4 text-[#6E6E73] dark:text-[#8E8E93]" />
-                          </div>
-                        ) : !isPrimaryAdmin ? (
+                      <>
+                        {/* 1. Primary Action: Credentials ("Generate" / "Update") */}
+                        {!credStatus.hasLogin ? (
                           <button
                             type="button"
-                            disabled
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-[#F5F5F7] dark:bg-[#1C1D21] text-[#6E6E73] dark:text-[#8E8E93] cursor-not-allowed opacity-40 shrink-0"
-                            title="Only the Primary Administrator (Kavipriyan) can grant or revoke admin privileges"
+                            onClick={() => handleOpenCreateCredentials(memberWithCreds)}
+                            className="h-8 px-3 text-xs font-semibold text-white bg-[#111214] hover:bg-black dark:bg-white dark:text-[#0B0C0E] dark:hover:bg-[#E5E5EA] rounded-full transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs active-scale shrink-0 whitespace-nowrap"
+                            title="Generate credentials for new user"
                           >
-                            {isThisAdmin ? <ShieldAlert className="w-4 h-4" /> : <Shield className="w-4 h-4" />}
-                          </button>
-                        ) : isThisAdmin ? (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setAdminModal({
-                                isOpen: true,
-                                member,
-                                action: 'revoke',
-                              })
-                            }
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-[#F5F5F7] dark:bg-[#1C1D21] text-[#111214] dark:text-[#F5F5F7] hover:bg-black/10 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
-                            title="Remove Co-Admin privileges"
-                          >
-                            <ShieldAlert className="w-4 h-4" />
-                          </button>
-                        ) : adminUserIds.length >= 2 ? (
-                          <button
-                            type="button"
-                            disabled
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-[#F5F5F7] dark:bg-[#1C1D21] text-[#6E6E73] dark:text-[#8E8E93] cursor-not-allowed opacity-40 shrink-0"
-                            title="Max 2 Admins reached. Remove Co-Admin to designate another."
-                          >
-                            <ShieldCheck className="w-4 h-4" />
+                            <KeyRound className="w-3.5 h-3.5" />
+                            <span>Generate</span>
                           </button>
                         ) : (
                           <button
                             type="button"
-                            onClick={() =>
-                              setAdminModal({
-                                isOpen: true,
-                                member,
-                                action: 'grant',
-                              })
-                            }
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-[#F5F5F7] dark:bg-[#1C1D21] text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
-                            title="Make Co-Admin"
+                            onClick={() => handleOpenResetPassword(memberWithCreds)}
+                            className="h-8 px-3 text-xs font-semibold text-white bg-[#111214] hover:bg-black dark:bg-white dark:text-[#0B0C0E] dark:hover:bg-[#E5E5EA] rounded-full transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs active-scale shrink-0 whitespace-nowrap"
+                            title="Update credentials for existing user"
                           >
-                            <Shield className="w-4 h-4" />
+                            <KeyRound className="w-3.5 h-3.5" />
+                            <span>Update</span>
                           </button>
                         )}
 
-                        {/* Edit Member */}
+                        {/* 2. Primary Action: Edit Member */}
                         <button
                           type="button"
                           onClick={() => handleOpenEdit(member)}
-                          className="w-8 h-8 flex items-center justify-center rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-[#F5F5F7] dark:bg-[#1C1D21] text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
+                          className="h-8 px-3 rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-[#F5F5F7] dark:bg-[#1C1D21] text-[#111214] dark:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0 text-xs font-semibold flex items-center gap-1.5 active-scale"
                           title="Edit member"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
+                          <span>Edit</span>
                         </button>
 
-                        {/* Inactive / Active Toggle */}
-                        <button
-                          type="button"
-                          onClick={() => setDeactivateModal({ isOpen: true, member })}
-                          className="w-8 h-8 flex items-center justify-center rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-[#F5F5F7] dark:bg-[#1C1D21] text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
-                          title={isActive ? 'Mark Inactive' : 'Mark Active'}
-                        >
-                          {isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
-                        </button>
-
-                        {/* Delete Member */}
-                        {!isPrimary ? (
+                        {/* 3. More Menu Dropdown (...) Container */}
+                        <div className="relative member-more-menu-container">
                           <button
                             type="button"
-                            onClick={() => handleOpenRemove(member)}
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-[#F5F5F7] dark:bg-[#1C1D21] text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
-                            title="Delete member"
+                            onClick={() => setOpenMenuMemberId(openMenuMemberId === member.id ? null : member.id)}
+                            className="w-8 h-8 flex items-center justify-center rounded-full border border-black/[0.07] dark:border-white/[0.08] bg-[#F5F5F7] dark:bg-[#1C1D21] text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0 active-scale"
+                            title="More actions"
+                            aria-label="More actions"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <MoreVertical className="w-4 h-4" />
                           </button>
-                        ) : (
-                          <div
-                            className="w-8 h-8 flex items-center justify-center rounded-full border border-transparent text-[#6E6E73] dark:text-[#8E8E93] cursor-not-allowed opacity-30 shrink-0"
-                            title="Primary Admin cannot be deleted"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </div>
-                        )}
-                      </div>
+
+                          {/* Dropdown Menu */}
+                          {openMenuMemberId === member.id && (
+                            <div className="absolute right-0 top-full mt-1.5 w-52 rounded-2xl bg-white dark:bg-[#141518] border border-black/[0.08] dark:border-white/[0.1] shadow-xl p-1.5 z-40 animate-fadeIn space-y-0.5">
+                              {/* Admin Management Option */}
+                              {isPrimary ? (
+                                <div
+                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#8E8E93] dark:text-[#636366] cursor-not-allowed opacity-60 rounded-xl"
+                                  title="Primary Admin (Permanent)"
+                                >
+                                  <Crown className="w-4 h-4 text-[#111214] dark:text-[#F5F5F7] fill-current" />
+                                  <span>Primary Admin</span>
+                                </div>
+                              ) : isSuryakumar(member) ? (
+                                <div
+                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#8E8E93] dark:text-[#636366] cursor-not-allowed opacity-60 rounded-xl"
+                                  title="Suryakumar is designated as a standard Member (Admin promotion restricted)"
+                                >
+                                  <Shield className="w-4 h-4 text-[#8E8E93] dark:text-[#636366]" />
+                                  <span>Standard Member</span>
+                                </div>
+                              ) : !isPrimaryAdmin ? (
+                                <div
+                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#8E8E93] dark:text-[#636366] cursor-not-allowed opacity-60 rounded-xl"
+                                  title="Only Primary Admin (Kavipriyan) can manage admin roles"
+                                >
+                                  <Shield className="w-4 h-4 text-[#8E8E93] dark:text-[#636366]" />
+                                  <span>Admin Restricted</span>
+                                </div>
+                              ) : isThisAdmin ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenMenuMemberId(null);
+                                    setAdminModal({
+                                      isOpen: true,
+                                      member,
+                                      action: 'revoke',
+                                    });
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#111214] dark:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/10 rounded-xl transition-colors cursor-pointer text-left"
+                                >
+                                  <ShieldAlert className="w-4 h-4" />
+                                  <span>Remove Co-Admin</span>
+                                </button>
+                              ) : adminUserIds.length >= 2 ? (
+                                <div
+                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#8E8E93] dark:text-[#636366] cursor-not-allowed opacity-60 rounded-xl"
+                                  title="Max 2 Admins reached"
+                                >
+                                  <ShieldCheck className="w-4 h-4" />
+                                  <span>Max Admins (2/2)</span>
+                                </div>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenMenuMemberId(null);
+                                    setAdminModal({
+                                      isOpen: true,
+                                      member,
+                                      action: 'grant',
+                                    });
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#111214] dark:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/10 rounded-xl transition-colors cursor-pointer text-left"
+                                >
+                                  <Shield className="w-4 h-4" />
+                                  <span>Make Co-Admin</span>
+                                </button>
+                              )}
+
+                              {/* Toggle Active / Inactive Option */}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setOpenMenuMemberId(null);
+                                  setDeactivateModal({ isOpen: true, member });
+                                }}
+                                className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#111214] dark:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/10 rounded-xl transition-colors cursor-pointer text-left"
+                              >
+                                {isActive ? (
+                                  <>
+                                    <UserX className="w-4 h-4 text-[#6E6E73] dark:text-[#8E8E93]" />
+                                    <span>Mark Inactive</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <UserCheck className="w-4 h-4 text-[#6E6E73] dark:text-[#8E8E93]" />
+                                    <span>Mark Active</span>
+                                  </>
+                                )}
+                              </button>
+
+                              <div className="border-t border-black/[0.06] dark:border-white/[0.06] my-1" />
+
+                              {/* Delete Option */}
+                              {!isPrimary ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenMenuMemberId(null);
+                                    handleOpenRemove(member);
+                                  }}
+                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-xl transition-colors cursor-pointer text-left"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                  <span>Delete Member</span>
+                                </button>
+                              ) : (
+                                <div
+                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-[#8E8E93] dark:text-[#636366] cursor-not-allowed opacity-40 rounded-xl"
+                                  title="Primary Admin cannot be deleted"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                  <span>Admin Protected</span>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </>
                     )}
                   </div>
                 </div>

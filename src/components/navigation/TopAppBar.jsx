@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Calendar,
   Menu,
@@ -15,6 +15,8 @@ import {
   CheckCircle2,
   Sun,
   Moon,
+  Palette,
+  Check,
 } from 'lucide-react';
 import { Modal } from '../common/Modal';
 import { supabaseService } from '../../services/supabaseService';
@@ -36,13 +38,40 @@ export function TopAppBar({
   onSettingsClick,
   isLiveConnected = false,
 }) {
-  const { isDark, toggleTheme, brandClasses } = useTheme();
+  const {
+    isDark,
+    toggleTheme,
+    primaryColor,
+    setPrimaryColor,
+    primaryColorThemes,
+    brandClasses,
+  } = useTheme();
   const [istTime, setIstTime] = useState('');
   const [membersModalOpen, setMembersModalOpen] = useState(false);
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [pinPromptOpen, setPinPromptOpen] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState('');
+
+  // Primary Color Theme Popover State
+  const [colorMenuOpen, setColorMenuOpen] = useState(false);
+  const colorMenuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (colorMenuRef.current && !colorMenuRef.current.contains(e.target)) {
+        setColorMenuOpen(false);
+      }
+    };
+    if (colorMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('touchstart', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('touchstart', handleClickOutside);
+    };
+  }, [colorMenuOpen]);
 
   // Change Password state for logged-in user
   const [changePassOpen, setChangePassOpen] = useState(false);
@@ -130,6 +159,64 @@ export function TopAppBar({
 
           {/* Right: Compact Circular Icon Buttons */}
           <div className="flex items-center gap-2 flex-shrink-0">
+            {/* Primary Color Theme Button */}
+            <div className="relative" ref={colorMenuRef}>
+              <button
+                type="button"
+                onClick={() => setColorMenuOpen((prev) => !prev)}
+                aria-label="Change primary color theme"
+                title="Primary Color Theme"
+                className="w-9 h-9 rounded-full bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-[#111214] dark:text-[#F5F5F7] flex items-center justify-center border border-black/[0.07] dark:border-white/[0.08] active-scale transition-all cursor-pointer relative"
+              >
+                <Palette className="w-4 h-4" strokeWidth={2} />
+                {/* Active color dot indicator */}
+                <span
+                  className="absolute bottom-1 right-1 w-2 h-2 rounded-full ring-1 ring-white dark:ring-[#141518]"
+                  style={{
+                    backgroundColor:
+                      primaryColorThemes?.find((t) => t.id === primaryColor)?.hex ||
+                      (isDark ? '#FFFFFF' : '#111214'),
+                  }}
+                />
+              </button>
+
+              {/* Primary Color Dropdown Popover */}
+              {colorMenuOpen && (
+                <div className="absolute right-0 mt-2 w-48 rounded-2xl bg-white dark:bg-[#141518] border border-black/[0.08] dark:border-white/[0.1] shadow-xl p-1.5 z-50 animate-fadeIn space-y-0.5">
+                  <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8E8E93] dark:text-[#636366]">
+                    Primary Color Theme
+                  </div>
+                  {primaryColorThemes?.map((ct) => {
+                    const isSelected = primaryColor === ct.id;
+                    return (
+                      <button
+                        key={ct.id}
+                        type="button"
+                        onClick={() => {
+                          setPrimaryColor(ct.id);
+                          setColorMenuOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs transition-colors cursor-pointer select-none ${
+                          isSelected
+                            ? 'bg-black/5 dark:bg-white/10 font-bold text-[#111214] dark:text-[#F5F5F7]'
+                            : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] hover:bg-black/[0.03] dark:hover:bg-white/[0.05]'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/10 dark:border-white/20 shadow-2xs"
+                            style={{ backgroundColor: ct.hex }}
+                          />
+                          <span className="truncate">{ct.label}</span>
+                        </div>
+                        {isSelected && <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2.5} />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             {/* Theme Toggle Button */}
             <button
               type="button"

@@ -708,6 +708,7 @@ export function BillScreen({
   onSaveBill,
   onDeleteBill,
   todayDateStr = '',
+  newBillTrigger = 0,
 }) {
   // 1. Creator Scoping & Verification (Only creator can see and delete)
   const isCreator = (bill) => {
@@ -856,6 +857,12 @@ export function BillScreen({
     setFormError('');
     setIsModalOpen(true);
   };
+
+  useEffect(() => {
+    if (newBillTrigger) {
+      handleOpenNewBill();
+    }
+  }, [newBillTrigger]);
 
   // Dynamic Line Item Actions
   const handleAddLineItem = () => {
@@ -1372,11 +1379,11 @@ export function BillScreen({
               </button>
             )}
 
-            {/* Desktop Docked "New Bill" Button */}
+            {/* Top Docked "New Bill" Button (Visible on all screens) */}
             <button
               type="button"
               onClick={handleOpenNewBill}
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] hover:opacity-90 font-semibold text-xs shadow-xs active-scale transition-all cursor-pointer select-none"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] hover:opacity-90 font-semibold text-xs shadow-xs active-scale transition-all cursor-pointer select-none"
               title="Create Expense Bill"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -1646,8 +1653,8 @@ export function BillScreen({
                     <span>View Receipt</span>
                   </button>
 
-                  {/* Download Receipt */}
-                  {userIsCreator && (
+                  {/* Download Receipt - Clearly visible & fully accessible */}
+                  {(userIsCreator || isAdmin) && (
                     <button
                       type="button"
                       onClick={() => downloadReceiptAsPng(bill)}
@@ -1665,19 +1672,6 @@ export function BillScreen({
           })}
         </div>
       )}
-
-      {/* 5. Mobile Floating Action Button (FAB) "New Bill" */}
-      <div className="sm:hidden fixed bottom-20 right-4 z-20">
-        <button
-          type="button"
-          onClick={handleOpenNewBill}
-          className="flex items-center gap-2 px-4 py-3 rounded-full bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] active:scale-95 text-xs font-semibold shadow-lg border border-black/10 dark:border-white/10 active-scale transition-all cursor-pointer select-none"
-          title="Create Expense Bill"
-        >
-          <Plus className="w-4 h-4 stroke-[2.5]" />
-          <span>New Bill</span>
-        </button>
-      </div>
 
       {/* 6. "EXPENSE BILL" FORM MODAL */}
       <Modal

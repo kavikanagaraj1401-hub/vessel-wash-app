@@ -20,7 +20,7 @@ export function ThemeVesselWashingAnimation({
   badgeText = 'Washing Duty Active',
   mode, // optional override: 'day' | 'night'
 }) {
-  const { isDaytime, isDark, timeTheme } = useTheme();
+  const { isDaytime, isDark, timeTheme, primaryColor } = useTheme();
   const uid = useId().replace(/:/g, ''); // unique prefix for SVG defs
 
   // Listen for user OS reduced motion preference
@@ -54,22 +54,77 @@ export function ThemeVesselWashingAnimation({
     lg: { width: 96, height: 74, svgClass: 'w-[96px] h-[74px]' },
   }[size] || { width: 54, height: 42, svgClass: 'w-[54px] h-[42px]' };
 
-  // Refined Subtle Monochrome Palette
-  const themeColors = {
-    waterGradStart: isDark ? '#64748B' : '#94A3B8',
-    waterGradEnd: isDark ? '#334155' : '#64748B',
-    waterWave: isDark ? 'rgba(255, 255, 255, 0.35)' : 'rgba(0, 0, 0, 0.2)',
-    bubbleStroke: isDark ? '#E2E8F0' : '#475569',
-    bubbleFill: isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.75)',
-    spongeTop: isDark ? '#94A3B8' : '#64748B',
-    spongeBase: isDark ? '#475569' : '#334155',
-    spongeStroke: isDark ? '#64748B' : '#1E293B',
-    sparkleFill: isDark ? '#FFFFFF' : '#111214',
-    sparkleGlow: isDark ? 'rgba(255, 255, 255, 0.6)' : 'rgba(0, 0, 0, 0.3)',
-    potGlow: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)',
-    rimStroke: isDark ? '#94A3B8' : '#475569',
-    badgeBg: isDark ? 'bg-white/10 text-[#F5F5F7] border-white/15' : 'bg-black/5 text-[#111214] border-black/10',
-  };
+  // Primary Color-Adaptive Palette (Supports Monochrome, Amber, Blue, Emerald)
+  const themeColors = useMemo(() => {
+    if (primaryColor === 'amber') {
+      return {
+        waterGradStart: isDark ? '#F59E0B' : '#FB923C',
+        waterGradEnd: isDark ? '#EA580C' : '#F97316',
+        waterWave: isDark ? 'rgba(253, 186, 116, 0.45)' : 'rgba(234, 88, 12, 0.3)',
+        bubbleStroke: isDark ? '#FED7AA' : '#EA580C',
+        bubbleFill: isDark ? 'rgba(254, 215, 170, 0.35)' : 'rgba(255, 247, 237, 0.85)',
+        spongeTop: isDark ? '#FBBF24' : '#F59E0B',
+        spongeBase: isDark ? '#D97706' : '#D97706',
+        spongeStroke: isDark ? '#B45309' : '#92400E',
+        sparkleFill: isDark ? '#FEF08A' : '#EA580C',
+        sparkleGlow: isDark ? 'rgba(254, 240, 138, 0.7)' : 'rgba(234, 88, 12, 0.4)',
+        potGlow: isDark ? 'rgba(249, 115, 22, 0.15)' : 'rgba(249, 115, 22, 0.08)',
+        rimStroke: isDark ? '#FDBA74' : '#FB923C',
+        badgeBg: isDark ? 'bg-orange-500/15 text-orange-200 border-orange-500/20' : 'bg-orange-50 text-orange-700 border-orange-200',
+      };
+    }
+    if (primaryColor === 'blue') {
+      return {
+        waterGradStart: isDark ? '#38BDF8' : '#60A5FA',
+        waterGradEnd: isDark ? '#2563EB' : '#1D4ED8',
+        waterWave: isDark ? 'rgba(147, 197, 253, 0.45)' : 'rgba(37, 99, 235, 0.3)',
+        bubbleStroke: isDark ? '#BAE6FD' : '#2563EB',
+        bubbleFill: isDark ? 'rgba(186, 230, 253, 0.35)' : 'rgba(239, 246, 255, 0.85)',
+        spongeTop: isDark ? '#38BDF8' : '#60A5FA',
+        spongeBase: isDark ? '#0284C7' : '#2563EB',
+        spongeStroke: isDark ? '#0369A1' : '#1E40AF',
+        sparkleFill: isDark ? '#E0F2FE' : '#2563EB',
+        sparkleGlow: isDark ? 'rgba(224, 242, 254, 0.7)' : 'rgba(37, 99, 235, 0.4)',
+        potGlow: isDark ? 'rgba(37, 99, 235, 0.15)' : 'rgba(37, 99, 235, 0.08)',
+        rimStroke: isDark ? '#93C5FD' : '#60A5FA',
+        badgeBg: isDark ? 'bg-blue-500/15 text-blue-200 border-blue-500/20' : 'bg-blue-50 text-blue-700 border-blue-200',
+      };
+    }
+    if (primaryColor === 'emerald') {
+      return {
+        waterGradStart: isDark ? '#34D399' : '#4ADE80',
+        waterGradEnd: isDark ? '#059669' : '#16A34A',
+        waterWave: isDark ? 'rgba(167, 243, 208, 0.45)' : 'rgba(5, 150, 105, 0.3)',
+        bubbleStroke: isDark ? '#A7F3D0' : '#059669',
+        bubbleFill: isDark ? 'rgba(167, 243, 208, 0.35)' : 'rgba(236, 253, 245, 0.85)',
+        spongeTop: isDark ? '#34D399' : '#10B981',
+        spongeBase: isDark ? '#059669' : '#047857',
+        spongeStroke: isDark ? '#047857' : '#065F46',
+        sparkleFill: isDark ? '#D1FAE5' : '#059669',
+        sparkleGlow: isDark ? 'rgba(209, 250, 229, 0.7)' : 'rgba(5, 150, 105, 0.4)',
+        potGlow: isDark ? 'rgba(16, 185, 129, 0.15)' : 'rgba(16, 185, 129, 0.08)',
+        rimStroke: isDark ? '#6EE7B7' : '#34D399',
+        badgeBg: isDark ? 'bg-emerald-500/15 text-emerald-200 border-emerald-500/20' : 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      };
+    }
+
+    // Default: 'monochrome'
+    return {
+      waterGradStart: isDark ? '#64748B' : '#94A3B8',
+      waterGradEnd: isDark ? '#334155' : '#64748B',
+      waterWave: isDark ? 'rgba(255, 255, 255, 0.35)' : 'rgba(0, 0, 0, 0.2)',
+      bubbleStroke: isDark ? '#E2E8F0' : '#475569',
+      bubbleFill: isDark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.75)',
+      spongeTop: isDark ? '#94A3B8' : '#64748B',
+      spongeBase: isDark ? '#475569' : '#334155',
+      spongeStroke: isDark ? '#64748B' : '#1E293B',
+      sparkleFill: isDark ? '#FFFFFF' : '#111214',
+      sparkleGlow: isDark ? 'rgba(255, 255, 255, 0.6)' : 'rgba(0, 0, 0, 0.3)',
+      potGlow: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.05)',
+      rimStroke: isDark ? '#94A3B8' : '#475569',
+      badgeBg: isDark ? 'bg-white/10 text-[#F5F5F7] border-white/15' : 'bg-black/5 text-[#111214] border-black/10',
+    };
+  }, [primaryColor, isDark]);
 
   return (
     <div
