@@ -9,6 +9,7 @@ import { ActivityScreen } from './screens/ActivityScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
 import { MembersScreen } from './screens/MembersScreen';
 import { BillScreen } from './screens/BillScreen';
+import { AuthScreen } from './components/auth/AuthScreen';
 import { extractNameFromEmail, extractUsername, isKavipriyanEmail, isKavipriyan, isSuryakumar, isSuryakumarEmail, getNextMemberSequence } from './logic/authUtils';
 
 import { storage, INITIAL_MEMBERS, INITIAL_ATTENDANCE_LOGS } from './logic/storage';
@@ -735,20 +736,24 @@ export default function App() {
           supabaseService.saveReimbursementBills(mergedBills).catch(() => {});
         }
 
-        // Auto-seed if database is empty on first connection
-        if (!remote.members || remote.members.length === 0) {
-          console.info('🌱 Seeding initial members & roster into Supabase...');
-          await supabaseService.upsertMembersFromRoster(storage.getMembers(), storage.getInitialQueue());
-          await supabaseService.saveApplicationRules({
-            daysConfig: storage.getDaysConfig(),
-            initialQueue: storage.getInitialQueue(),
-            adminUserIds: ['m5'],
-            rosterRules: { initialSeed: true },
-          });
-          const refreshed = await supabaseService.fetchInitialData();
-          if (refreshed.success && refreshed.members) {
-            setMembers(refreshed.members);
-            setInitialQueue(refreshed.members.map(m => m.id));
+        // Auto-seed if database is empty on first connection and user is authenticated
+        if (activeSession && (!remote.members || remote.members.length === 0)) {
+          try {
+            console.info('🌱 Seeding initial members & roster into Supabase...');
+            await supabaseService.upsertMembersFromRoster(storage.getMembers(), storage.getInitialQueue());
+            await supabaseService.saveApplicationRules({
+              daysConfig: storage.getDaysConfig(),
+              initialQueue: storage.getInitialQueue(),
+              adminUserIds: ['m5'],
+              rosterRules: { initialSeed: true },
+            });
+            const refreshed = await supabaseService.fetchInitialData();
+            if (refreshed.success && refreshed.members) {
+              setMembers(refreshed.members);
+              setInitialQueue(refreshed.members.map(m => m.id));
+            }
+          } catch (seedErr) {
+            console.warn('Auto-seed non-fatal warning:', seedErr);
           }
         }
       }
@@ -803,7 +808,9 @@ export default function App() {
           if (!hasInitializedRef.current || lastSyncedTokenRef.current !== token) {
             hasInitializedRef.current = true;
             lastSyncedTokenRef.current = token;
-            syncRealtimeAndData(currentSession);
+            syncRealtimeAndData(currentSession).catch(err => {
+              console.warn('[Sync] Non-fatal sync error before login:', err);
+            });
           }
         }
       } catch (err) {
@@ -813,7 +820,9 @@ export default function App() {
           if (!hasInitializedRef.current) {
             hasInitializedRef.current = true;
             lastSyncedTokenRef.current = null;
-            syncRealtimeAndData(null);
+            syncRealtimeAndData(null).catch(syncErr => {
+              console.warn('[Sync] Non-fatal fallback sync error:', syncErr);
+            });
           }
         }
       }
@@ -835,11 +844,15 @@ export default function App() {
       if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
         hasInitializedRef.current = true;
         lastSyncedTokenRef.current = nextToken;
-        syncRealtimeAndData(newSession);
+        syncRealtimeAndData(newSession).catch(err => {
+          console.warn('[Sync] Non-fatal auth change sync error:', err);
+        });
       } else if (event === 'SIGNED_OUT') {
         hasInitializedRef.current = true;
         lastSyncedTokenRef.current = null;
-        syncRealtimeAndData(null);
+        syncRealtimeAndData(null).catch(err => {
+          console.warn('[Sync] Non-fatal logout sync error:', err);
+        });
       }
     });
 

@@ -86,9 +86,9 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F5F5F7] dark:bg-[#0B0C0E] flex flex-col justify-center items-center p-4 selection:bg-black/10 dark:selection:bg-white/10">
+    <div className="min-h-screen w-full bg-[#F2F1ED] dark:bg-[#0B0C0E] flex flex-col justify-center items-center p-4 selection:bg-[#ECBD56]/30 selection:text-current font-sans text-[#111216] dark:text-[#F5F6F8]">
       {/* Container matching mobile / tablet app frame */}
-      <div className="w-full max-w-[420px] bg-white dark:bg-[#141518] rounded-[24px] border border-black/[0.07] dark:border-white/[0.08] shadow-2xl p-6 sm:p-7 space-y-6">
+      <div className="w-full max-w-[420px] bg-white dark:bg-[#15171C] rounded-[24px] border border-black/[0.08] dark:border-white/[0.08] border-t-black/[0.04] dark:border-t-white/[0.16] shadow-xl dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] p-6 sm:p-7 space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <img
@@ -97,26 +97,26 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
             className="w-16 h-16 rounded-2xl shadow-md mx-auto object-cover border border-black/[0.08] dark:border-white/[0.08]"
           />
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-[#111214] dark:text-[#F5F5F7]">
+            <h1 className="text-2xl font-bold font-display tracking-tight text-[#111216] dark:text-[#F5F6F8]">
               Vessel Wash Roster
             </h1>
-            <p className="text-xs text-[#6E6E73] dark:text-[#8E8E93] mt-0.5">
+            <p className="text-xs text-[#555962] dark:text-[#989CA6] mt-0.5">
               Automated rotation schedule &amp; daily attendance
             </p>
           </div>
         </div>
 
         {/* Informative Admin-Managed Notice Banner */}
-        <div className="p-3 rounded-2xl bg-[#F5F5F7] dark:bg-[#1C1D21] border border-black/[0.07] dark:border-white/[0.08] text-xs text-[#6E6E73] dark:text-[#8E8E93] flex items-start gap-2.5">
-          <HelpCircle className="w-4 h-4 text-[#111214] dark:text-white flex-shrink-0 mt-0.5" />
+        <div className="p-3.5 rounded-2xl bg-[#F2F1ED] dark:bg-[#1B1E24] border border-black/[0.06] dark:border-white/[0.08] text-xs text-[#555962] dark:text-[#989CA6] flex items-start gap-2.5">
+          <HelpCircle className="w-4 h-4 text-[#F5C042] flex-shrink-0 mt-0.5" />
           <p className="text-[11px] leading-snug">
-            <strong>Admin-Managed Access:</strong> Member accounts are created by your Administrator. Log in using your assigned username or email.
+            <strong className="text-[#111216] dark:text-[#F5F6F8]">Admin-Managed Access:</strong> Member accounts are created by your Administrator. Log in using your assigned username or email.
           </p>
         </div>
 
         {/* Error Alert */}
         {errorMsg && (
-          <div className="p-3 rounded-2xl bg-neutral-100 dark:bg-neutral-900 border border-black/20 dark:border-white/20 text-[#111214] dark:text-[#F5F5F7] text-xs flex items-start gap-2.5 animate-fadeIn">
+          <div className="p-3 rounded-2xl bg-red-500/10 dark:bg-red-500/15 border border-red-500/25 text-red-600 dark:text-red-400 text-xs flex items-start gap-2.5 animate-fadeIn">
             <AlertCircle className="w-4 h-4 text-current flex-shrink-0 mt-0.5" />
             <div className="flex-1 leading-snug">
               <span>{errorMsg}</span>
@@ -137,7 +137,7 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Username or Email Field */}
           <div className="space-y-1.5">
-            <label htmlFor="login-identifier" className="text-xs font-bold text-[#111214] dark:text-[#F5F5F7] block">
+            <label htmlFor="login-identifier" className="text-xs font-bold text-[#111216] dark:text-[#F5F6F8] block">
               Username or Email
             </label>
             <div className="relative">
@@ -149,13 +149,13 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
                 value={identifier}
                 onChange={handleIdentifierChange}
                 placeholder="e.g. arun or member@example.com"
-                className="w-full h-11 pl-10 pr-4 text-xs font-medium bg-[#F5F5F7] dark:bg-[#1C1D21] rounded-xl border border-black/[0.07] dark:border-white/[0.08] text-[#111214] dark:text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black/20 dark:focus:ring-white/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-11 pl-10 pr-4 text-xs font-medium bg-[#F2F1ED] dark:bg-[#0D0F13] rounded-xl border border-black/[0.08] dark:border-white/[0.08] text-[#111216] dark:text-[#F5F6F8] placeholder-[#555962] dark:placeholder-[#989CA6] focus:outline-none focus:border-[#F5C042] focus:ring-1 focus:ring-[#F5C042]/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 autoComplete="username"
                 autoCapitalize="none"
               />
-              <User className="w-4 h-4 text-[#8E8E93] absolute left-3.5 top-3.5 pointer-events-none" />
+              <User className="w-4 h-4 text-[#555962] dark:text-[#989CA6] absolute left-3.5 top-3.5 pointer-events-none" />
             </div>
-            <span className="text-[10px] text-[#6E6E73] dark:text-[#8E8E93] block">
+            <span className="text-[10px] text-[#555962] dark:text-[#989CA6] block">
               Enter either your member username or registered email.
             </span>
           </div>
@@ -163,14 +163,14 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
           {/* Password Field */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label htmlFor="login-password" className="text-xs font-bold text-[#111214] dark:text-[#F5F5F7] block">
+              <label htmlFor="login-password" className="text-xs font-bold text-[#111216] dark:text-[#F5F6F8] block">
                 Password
               </label>
               <button
                 type="button"
                 disabled={loading}
                 onClick={() => setForgotModalOpen(true)}
-                className="text-[11px] font-medium text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-white underline cursor-pointer disabled:opacity-50"
+                className="text-[11px] font-medium text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8] underline cursor-pointer disabled:opacity-50"
               >
                 Forgot Password?
               </button>
@@ -185,15 +185,15 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
                 value={password}
                 onChange={handlePasswordChange}
                 placeholder="Enter password"
-                className="w-full h-11 pl-10 pr-10 text-xs font-medium bg-[#F5F5F7] dark:bg-[#1C1D21] rounded-xl border border-black/[0.07] dark:border-white/[0.08] text-[#111214] dark:text-[#F5F5F7] placeholder-[#8E8E93] focus:outline-none focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black/20 dark:focus:ring-white/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-11 pl-10 pr-10 text-xs font-medium bg-[#F2F1ED] dark:bg-[#0D0F13] rounded-xl border border-black/[0.08] dark:border-white/[0.08] text-[#111216] dark:text-[#F5F6F8] placeholder-[#555962] dark:placeholder-[#989CA6] focus:outline-none focus:border-[#F5C042] focus:ring-1 focus:ring-[#F5C042]/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 autoComplete="current-password"
               />
-              <Lock className="w-4 h-4 text-[#8E8E93] absolute left-3.5 top-3.5 pointer-events-none" />
+              <Lock className="w-4 h-4 text-[#555962] dark:text-[#989CA6] absolute left-3.5 top-3.5 pointer-events-none" />
               <button
                 type="button"
                 disabled={loading}
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-3 text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] transition-colors disabled:opacity-50"
+                className="absolute right-3.5 top-3 text-[#555962] dark:text-[#989CA6] hover:text-[#111216] dark:hover:text-[#F5F6F8] transition-colors disabled:opacity-50"
                 tabIndex={-1}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -205,7 +205,7 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-11 rounded-full bg-[#111214] dark:bg-white text-white dark:text-[#0B0C0E] hover:bg-black dark:hover:bg-neutral-200 text-xs font-bold shadow-md hover:shadow-lg active-scale transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full h-11 rounded-full bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(245,192,66,0.35)] hover:brightness-105 active-scale text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>
@@ -221,44 +221,43 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
             )}
           </button>
         </form>
-
       </div>
 
       {/* Footer Info */}
-      <div className="text-center mt-4 text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
+      <div className="text-center mt-4 text-[11px] text-[#555962] dark:text-[#989CA6]">
         Secured with Supabase Authentication &amp; PostgreSQL RLS
       </div>
 
       {/* Forgot Password Modal (Admin Controlled) */}
       {forgotModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn">
-          <div className="w-full max-w-sm bg-white dark:bg-[#141518] rounded-2xl p-5 border border-black/[0.07] dark:border-white/[0.08] shadow-2xl space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-black/[0.07] dark:border-white/[0.08]">
-              <div className="flex items-center gap-2 text-[#111214] dark:text-[#F5F5F7] font-bold text-sm">
-                <ShieldAlert className="w-4 h-4 text-[#111214] dark:text-white" />
+          <div className="w-full max-w-sm bg-white dark:bg-[#15171C] rounded-[24px] p-5 border border-black/[0.08] dark:border-white/[0.08] border-t-black/[0.04] dark:border-t-white/[0.16] shadow-2xl space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-black/[0.06] dark:border-white/[0.08]">
+              <div className="flex items-center gap-2 text-[#111216] dark:text-[#F5F6F8] font-bold text-sm">
+                <ShieldAlert className="w-4 h-4 text-[#F5C042]" />
                 <span>Password Reset Notice</span>
               </div>
               <button
                 type="button"
                 onClick={() => setForgotModalOpen(false)}
-                className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-[#6E6E73] dark:text-[#8E8E93]"
+                className="p-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-[#555962] dark:text-[#989CA6]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-2 text-xs text-[#6E6E73] dark:text-[#8E8E93] leading-relaxed">
+            <div className="space-y-2 text-xs text-[#555962] dark:text-[#989CA6] leading-relaxed">
               <p>
-                <strong>Password resets are managed directly by Administrators.</strong>
+                <strong className="text-[#111216] dark:text-[#F5F6F8]">Password resets are managed directly by Administrators.</strong>
               </p>
               <p>
                 To maintain roster integrity and prevent unauthorized changes, self-service password resets are disabled. Please request a temporary password or reset from:
               </p>
-              <div className="p-3 rounded-xl bg-[#F5F5F7] dark:bg-[#1C1D21] border border-black/[0.07] dark:border-white/[0.08] text-[#111214] dark:text-[#F5F5F7] font-semibold text-xs space-y-1">
+              <div className="p-3 rounded-xl bg-[#F2F1ED] dark:bg-[#1B1E24] border border-black/[0.06] dark:border-white/[0.08] text-[#111216] dark:text-[#F5F6F8] font-semibold text-xs space-y-1">
                 <div>👑 <strong>Kavipriyan</strong> (Primary Administrator)</div>
-                <div className="text-[11px] font-normal text-[#6E6E73] dark:text-[#8E8E93]">or any designated Co-Administrator in your group.</div>
+                <div className="text-[11px] font-normal text-[#555962] dark:text-[#989CA6]">or any designated Co-Administrator in your group.</div>
               </div>
-              <p className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">
+              <p className="text-[11px] text-[#555962] dark:text-[#989CA6]">
                 Admins can generate a new temporary password for you immediately from the Member Management panel.
               </p>
             </div>
@@ -266,7 +265,7 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
             <button
               type="button"
               onClick={() => setForgotModalOpen(false)}
-              className="w-full py-2.5 rounded-full bg-[#111214] dark:bg-white text-white dark:text-[#0B0C0E] text-xs font-bold hover:bg-black dark:hover:bg-neutral-200 transition-colors cursor-pointer"
+              className="w-full py-2.5 rounded-full bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border-t border-[#FFF1BA]/80 text-xs font-bold shadow-[0_2px_6px_rgba(245,192,66,0.35)] hover:brightness-105 transition-colors cursor-pointer"
             >
               Understood
             </button>
