@@ -46,17 +46,17 @@ export function Badge({
     },
     // Admin Badge
     admin: {
-      bg: 'bg-[#111214] dark:bg-white',
-      text: 'text-white dark:text-[#0B0C0E]',
-      border: 'border-black/10 dark:border-white/10',
+      bg: 'bg-gradient-to-b from-[#F5C042] to-[#C87E10]',
+      text: 'text-[#111216] font-bold',
+      border: 'border-t border-[#FFF1BA]/80 shadow-[0_2px_4px_rgba(245,192,66,0.3)]',
       icon: Crown,
       label: 'Admin',
     },
     // Highlight / Accent Badge
     gold: {
-      bg: 'bg-[#111214] dark:bg-white',
-      text: 'text-white dark:text-[#0B0C0E]',
-      border: 'border-black/10 dark:border-white/10',
+      bg: 'bg-gradient-to-b from-[#F5C042] to-[#C87E10]',
+      text: 'text-[#111216] font-bold',
+      border: 'border-t border-[#FFF1BA]/80 shadow-[0_2px_4px_rgba(245,192,66,0.3)]',
       icon: Sparkles,
       label: 'Featured',
     },

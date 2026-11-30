@@ -15,13 +15,11 @@ export function ThemeProvider({ children }) {
     try {
       const saved = localStorage.getItem('vw_theme');
       if (saved === 'dark' || saved === 'light') return saved;
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        return 'dark';
-      }
+      return 'dark';
     } catch {
       // ignore
     }
-    return 'light';
+    return 'dark';
   });
 
   const isDark = theme === 'dark';
@@ -96,9 +94,9 @@ export function ThemeProvider({ children }) {
           accentBorderSubtle: 'border-gold/30',
           subtleBg: 'bg-gold/10',
           paper: 'bg-[#0B0C0E]',
-          surface: 'bg-[#171F2C]',
-          textPrimary: 'text-[#F7F6F3]',
-          textSecondary: 'text-[#9BA3AF]',
+          surface: 'bg-[#15171C]',
+          textPrimary: 'text-[#F5F6F8]',
+          textSecondary: 'text-[#989CA6]',
           accentHex: '#ECBD56',
         }
       : {

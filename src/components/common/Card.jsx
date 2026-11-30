@@ -22,17 +22,17 @@ export function Card({
   };
 
   const highlightBorder = highlight
-    ? 'border-[#111214] dark:border-white ring-2 ring-black/10 dark:ring-white/10 shadow-md'
-    : 'border-black/[0.07] dark:border-white/[0.08] shadow-2xs hover:shadow-xs';
+    ? 'border-[#F5C042]/50 ring-2 ring-[#F5C042]/20 shadow-[0_4px_20px_rgba(245,192,66,0.15)]'
+    : 'border-white/[0.08] border-t-white/[0.16] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_4px_16px_rgba(0,0,0,0.4)] hover:border-white/20';
 
   const clickableStyles = onClick
-    ? 'cursor-pointer active-scale hover:border-black/30 dark:hover:border-white/30 transition-all'
+    ? 'cursor-pointer active-scale hover:border-white/30 transition-all'
     : '';
 
   return (
     <div
       onClick={onClick}
-      className={`bg-white dark:bg-[#141518] text-[#111214] dark:text-[#F5F5F7] rounded-[20px] border ${highlightBorder} ${paddingStyles[padding]} ${clickableStyles} ${className}`}
+      className={`bg-[#15171C] text-[#F5F6F8] rounded-[20px] border ${highlightBorder} ${paddingStyles[padding]} ${clickableStyles} ${className}`}
       {...props}
     >
       {children}

@@ -15,165 +15,114 @@ import { ThemeVesselWashingAnimation } from '../components/today/ThemeVesselWash
 import { useTheme } from '../context/ThemeContext';
 
 /**
- * 3D Sun / Moon Switcher for Lunch & Dinner
+ * 3D Sun / Moon Tab Buttons for Lunch & Dinner
  *
- * Built as a tactile 3D pill track with "Lunch" and "Dinner" labels directly inside:
- * - Left side represents Lunch (Sun icon + "Lunch" label) with warm amber inner rim glow when active.
- * - Right side represents Dinner ("Dinner" label + Moon icon) with cool blue inner rim glow when active.
- * - Circular 3D glowing thumb knob slides smoothly between left (Lunch) and right (Dinner).
+ * Two separate, side-by-side 3D tab buttons inside a recessed dark segmented container:
+ * - Left side: Lunch button with Sun icon + "Lunch" label; when active, lights up with warm amber 3D inner rim glow.
+ * - Right side: Dinner button with Moon + star icon + "Dinner" label; when active, lights up with cool blue 3D inner rim glow.
  */
-function SunMoon3DSwitcher({ selectedMeal, onSelectMeal, sessionMealProvided }) {
+function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
   const isLunch = selectedMeal === 'lunch';
-  const trackRef = useRef(null);
-  const [isPointerDown, setIsPointerDown] = useState(false);
-
-  const handlePointerSelect = (e) => {
-    if (!trackRef.current) return;
-    const rect = trackRef.current.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    const targetMeal = clickX < rect.width / 2 ? 'lunch' : 'dinner';
-    if (targetMeal !== selectedMeal) {
-      onSelectMeal(targetMeal);
-    }
-  };
-
-  const handlePointerDown = (e) => {
-    setIsPointerDown(true);
-    e.currentTarget.setPointerCapture(e.pointerId);
-    handlePointerSelect(e);
-  };
-
-  const handlePointerMove = (e) => {
-    if (!isPointerDown) return;
-    handlePointerSelect(e);
-  };
-
-  const handlePointerUp = (e) => {
-    setIsPointerDown(false);
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {}
-  };
-
-  const handleKeyDown = (e) => {
-    if (e.key === ' ' || e.key === 'Enter') {
-      e.preventDefault();
-      onSelectMeal(isLunch ? 'dinner' : 'lunch');
-    } else if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      onSelectMeal('lunch');
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      onSelectMeal('dinner');
-    }
-  };
 
   return (
     <div
-      ref={trackRef}
-      role="switch"
-      aria-checked={!isLunch}
-      aria-label={`Meal session switcher. Currently selected: ${isLunch ? 'Lunch' : 'Dinner'}`}
-      tabIndex={0}
-      onKeyDown={handleKeyDown}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={() => setIsPointerDown(false)}
-      className="relative w-[236px] sm:w-[248px] h-[50px] rounded-full p-1 cursor-pointer select-none transition-all duration-300 outline-none focus-visible:ring-2 focus-visible:ring-[#F5C042]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0C0E]"
+      role="tablist"
+      aria-label="Meal session switcher"
+      className="relative w-[236px] sm:w-[250px] p-1 rounded-full grid grid-cols-2 gap-1.5 select-none"
       style={{
-        background: 'linear-gradient(180deg, #090A0D 0%, #11141A 50%, #171A22 100%)',
-        boxShadow: isLunch
-          ? 'inset 0 3px 8px rgba(0,0,0,0.92), inset 0 1px 2px rgba(0,0,0,0.95), inset 14px 0 28px rgba(245,192,66,0.22), inset 0 -1px 2px rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.6)'
-          : 'inset 0 3px 8px rgba(0,0,0,0.92), inset 0 1px 2px rgba(0,0,0,0.95), inset -14px 0 28px rgba(59,130,246,0.25), inset 0 -1px 2px rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.6)',
+        background: 'linear-gradient(180deg, #090A0D 0%, #101217 50%, #151820 100%)',
+        boxShadow: 'inset 0 3px 8px rgba(0,0,0,0.92), inset 0 1px 2px rgba(0,0,0,0.95), inset 0 -1px 2px rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.6)',
         border: '1px solid rgba(255,255,255,0.08)',
       }}
     >
-      {/* Left Side: Warm amber/orange inner rim light and glow when active */}
-      <div
-        className={`absolute left-0 top-0 bottom-0 w-1/2 rounded-l-full pointer-events-none transition-opacity duration-300 ${
-          isLunch ? 'opacity-100' : 'opacity-15'
+      {/* Lunch Tab Button */}
+      <button
+        type="button"
+        role="tab"
+        aria-selected={isLunch}
+        aria-label="Lunch session"
+        onClick={() => onSelectMeal('lunch')}
+        className={`relative flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-bold transition-all duration-300 select-none cursor-pointer outline-none active:translate-y-[1px] ${
+          isLunch
+            ? 'text-[#1F1400]'
+            : 'text-[#989CA6] hover:text-[#F5F6F8] hover:bg-white/[0.04]'
         }`}
-        style={{
-          background: 'radial-gradient(circle at 30% 50%, rgba(245, 192, 66, 0.38) 0%, rgba(224, 133, 26, 0.14) 60%, transparent 100%)',
-        }}
-      />
-
-      {/* Right Side: Cool blue inner rim light and deep night-blue glow when active */}
-      <div
-        className={`absolute right-0 top-0 bottom-0 w-1/2 rounded-r-full pointer-events-none transition-opacity duration-300 ${
-          !isLunch ? 'opacity-100' : 'opacity-15'
-        }`}
-        style={{
-          background: 'radial-gradient(circle at 70% 50%, rgba(59, 130, 246, 0.38) 0%, rgba(30, 64, 175, 0.16) 60%, transparent 100%)',
-        }}
-      />
-
-      {/* Track Contents: Sun + "Lunch" on left, "Dinner" + Moon★ on right */}
-      <div className="absolute inset-0 flex items-center justify-between px-3 pointer-events-none z-10">
-        {/* Left Slot: Sun icon + "Lunch" label */}
-        <div className="flex items-center gap-1.5 pl-1">
-          <div className={`w-4 h-4 flex items-center justify-center transition-colors duration-200 ${
-            isLunch ? 'text-[#F5C042]' : 'text-[#64748B]'
-          }`}>
-            <Sun className="w-4 h-4 stroke-[2.2]" />
-          </div>
-          <span className={`text-xs font-bold tracking-wide transition-all duration-200 ${
-            isLunch ? 'text-[#F5C042] drop-shadow-[0_0_8px_rgba(245,192,66,0.35)]' : 'text-[#848A96]'
-          }`}>
-            Lunch
-          </span>
-          {sessionMealProvided?.lunch && (
-            <span className="w-1.5 h-1.5 rounded-full bg-[#4ADE80] shadow-[0_0_6px_rgba(74,222,128,0.8)]" title="Lunch food available" />
-          )}
-        </div>
-
-        {/* Right Slot: "Dinner" label + Moon★ icon */}
-        <div className="flex items-center gap-1.5 pr-1">
-          {sessionMealProvided?.dinner && (
-            <span className="w-1.5 h-1.5 rounded-full bg-[#4ADE80] shadow-[0_0_6px_rgba(74,222,128,0.8)]" title="Dinner food available" />
-          )}
-          <span className={`text-xs font-bold tracking-wide transition-all duration-200 ${
-            !isLunch ? 'text-[#93C5FD] drop-shadow-[0_0_8px_rgba(59,130,246,0.35)]' : 'text-[#848A96]'
-          }`}>
-            Dinner
-          </span>
-          <div className={`relative flex items-center transition-colors duration-200 ${
-            !isLunch ? 'text-[#93C5FD]' : 'text-[#64748B]'
-          }`}>
-            <Moon className="w-4 h-4 stroke-[2.2]" />
-            <Star className={`w-2 h-2 fill-current absolute -top-1 -right-1 ${
-              !isLunch ? 'text-[#FFE58F]' : 'text-[#64748B]'
-            }`} />
-          </div>
-        </div>
-      </div>
-
-      {/* Raised Circular 3D Thumb Knob (Slides smoothly between left & right over the icons) */}
-      <div
-        className="absolute top-[3px] w-[42px] h-[42px] rounded-full flex items-center justify-center cursor-pointer select-none transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] z-20"
-        style={{
-          left: isLunch ? '3px' : 'calc(100% - 45px)',
-          background: isLunch
-            ? 'radial-gradient(circle at 35% 30%, #FFE99A 0%, #F5C042 45%, #C87E10 100%)'
-            : 'radial-gradient(circle at 35% 30%, #90B8FF 0%, #3B82F6 45%, #183C9E 100%)',
-          boxShadow: isLunch
-            ? '0 6px 14px rgba(0,0,0,0.7), 0 2px 4px rgba(0,0,0,0.9), inset 0 2px 2px rgba(255,255,255,0.85), inset 0 -2.5px 3px rgba(150,80,5,0.65), 0 0 20px rgba(245,192,66,0.6)'
-            : '0 6px 14px rgba(0,0,0,0.7), 0 2px 4px rgba(0,0,0,0.9), inset 0 2px 2px rgba(255,255,255,0.8), inset 0 -2.5px 3px rgba(10,25,80,0.65), 0 0 20px rgba(59,130,246,0.65)',
-          border: isLunch
-            ? '1px solid rgba(255,240,180,0.6)'
-            : '1px solid rgba(190,220,255,0.6)',
-        }}
+        style={
+          isLunch
+            ? {
+                background: 'radial-gradient(circle at 35% 30%, #FFE99A 0%, #F5C042 45%, #C87E10 100%)',
+                boxShadow:
+                  '0 4px 12px rgba(0,0,0,0.7), 0 1px 3px rgba(0,0,0,0.9), inset 0 2px 2px rgba(255,255,255,0.85), inset 0 -2px 3px rgba(150,80,5,0.65), 0 0 16px rgba(245,192,66,0.5)',
+                border: '1px solid rgba(255,240,180,0.6)',
+              }
+            : {}
+        }
       >
-        {isLunch ? (
-          <Sun className="w-5 h-5 text-[#2A1800] stroke-[2.6] drop-shadow-[0_1px_1px_rgba(255,255,255,0.5)] transition-transform duration-200" />
-        ) : (
-          <div className="relative flex items-center justify-center">
-            <Moon className="w-4 h-4 text-white stroke-[2.4] fill-white/20 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] transition-transform duration-200" />
-            <Star className="w-2 h-2 text-[#FFE58F] fill-[#FFE58F] absolute -top-1.5 -right-1 drop-shadow-[0_0_3px_rgba(255,229,143,0.8)]" />
-          </div>
+        <Sun
+          className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+            isLunch ? 'text-[#1F1400] stroke-[2.6] drop-shadow-[0_1px_1px_rgba(255,255,255,0.4)]' : 'text-[#848A96]'
+          }`}
+        />
+        <span className="truncate tracking-wide">Lunch</span>
+        {sessionMealProvided?.lunch && (
+          <span
+            className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+              isLunch
+                ? 'bg-[#1F1400] shadow-[0_0_4px_rgba(0,0,0,0.4)]'
+                : 'bg-[#4ADE80] shadow-[0_0_6px_rgba(74,222,128,0.8)]'
+            }`}
+            title="Lunch food available"
+          />
         )}
-      </div>
+      </button>
+
+      {/* Dinner Tab Button */}
+      <button
+        type="button"
+        role="tab"
+        aria-selected={!isLunch}
+        aria-label="Dinner session"
+        onClick={() => onSelectMeal('dinner')}
+        className={`relative flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-bold transition-all duration-300 select-none cursor-pointer outline-none active:translate-y-[1px] ${
+          !isLunch
+            ? 'text-white'
+            : 'text-[#989CA6] hover:text-[#F5F6F8] hover:bg-white/[0.04]'
+        }`}
+        style={
+          !isLunch
+            ? {
+                background: 'radial-gradient(circle at 35% 30%, #90B8FF 0%, #3B82F6 45%, #183C9E 100%)',
+                boxShadow:
+                  '0 4px 12px rgba(0,0,0,0.7), 0 1px 3px rgba(0,0,0,0.9), inset 0 2px 2px rgba(255,255,255,0.8), inset 0 -2px 3px rgba(10,25,80,0.65), 0 0 16px rgba(59,130,246,0.5)',
+                border: '1px solid rgba(190,220,255,0.6)',
+              }
+            : {}
+        }
+      >
+        <div className="relative flex items-center justify-center">
+          <Moon
+            className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+              !isLunch ? 'text-white stroke-[2.4] fill-white/20' : 'text-[#848A96]'
+            }`}
+          />
+          <Star
+            className={`w-2 h-2 absolute -top-1 -right-1 ${
+              !isLunch ? 'text-[#FFE58F] fill-[#FFE58F] drop-shadow-[0_0_3px_rgba(255,229,143,0.8)]' : 'text-[#848A96]'
+            }`}
+          />
+        </div>
+        <span className="truncate tracking-wide">Dinner</span>
+        {sessionMealProvided?.dinner && (
+          <span
+            className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+              !isLunch
+                ? 'bg-white shadow-[0_0_4px_rgba(255,255,255,0.7)]'
+                : 'bg-[#4ADE80] shadow-[0_0_6px_rgba(74,222,128,0.8)]'
+            }`}
+            title="Dinner food available"
+          />
+        )}
+      </button>
     </div>
   );
 }
@@ -491,8 +440,8 @@ export function TodayScreen({
               </span>
             </div>
 
-            {/* 3D Sun / Moon Switcher with Lunch & Dinner inside */}
-            <SunMoon3DSwitcher
+            {/* 3D Sun / Moon Tab Buttons for Lunch & Dinner */}
+            <SunMoon3DTabs
               selectedMeal={selectedMeal}
               onSelectMeal={handleSelectMeal}
               sessionMealProvided={sessionMealProvided}

@@ -1776,9 +1776,9 @@ export default function App() {
   }
 
   return (
-    <div className="w-full h-full min-h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-col items-center bg-[#F2F1ED] dark:bg-[#0B0C0E] text-[#111216] dark:text-[#F7F6F3] selection:bg-[#ECBD56]/30 selection:text-current">
+    <div className="w-full h-full min-h-[100dvh] max-h-[100dvh] overflow-hidden flex flex-col items-center bg-[#0B0C0E] text-[#F5F6F8] selection:bg-[#ECBD56]/30 selection:text-current">
       {/* Locked Full-Viewport Shell Container (Mobile: full-width / max 430px, Tablet: md:max-w-3xl, Desktop: lg:max-w-6xl) */}
-      <div className="w-full max-w-full sm:max-w-[430px] md:max-w-3xl lg:max-w-6xl h-full max-h-[100dvh] flex flex-col bg-[#F2F1ED] dark:bg-[#0B0C0E] shadow-2xl relative border-x-0 sm:border-x border-black/[0.07] dark:border-white/[0.08] overflow-hidden">
+      <div className="w-full max-w-full sm:max-w-[430px] md:max-w-3xl lg:max-w-6xl h-full max-h-[100dvh] flex flex-col bg-[#0B0C0E] shadow-2xl relative border-x-0 sm:border-x border-white/[0.08] overflow-hidden">
         {/* Top Header: strictly static (shrink-0) */}
         <TopAppBar
           title="Vessel Washing"

@@ -28,20 +28,20 @@ export function Button({
   };
 
   const variantStyles = {
-    // Primary High-Contrast Monochrome
-    primary: 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] hover:opacity-90 focus-visible:ring-black dark:focus-visible:ring-white shadow-xs font-semibold border border-transparent',
-    // Rich Ink / Dark
-    dark: 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] hover:opacity-90 active:scale-95 focus-visible:ring-black shadow-xs font-semibold border border-transparent',
-    // Secondary White/Graphite Surface
-    secondary: 'bg-white dark:bg-[#141518] text-[#111214] dark:text-[#F5F5F7] border border-black/[0.08] dark:border-white/[0.1] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] active:bg-black/[0.08] dark:active:bg-white/[0.08] focus-visible:ring-black/20 shadow-2xs',
+    // Primary 3D Gold Accent
+    primary: 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border-t border-[#FFF1BA]/80 shadow-[0_3px_8px_rgba(245,192,66,0.35),_inset_0_1px_1px_rgba(255,255,255,0.6)] font-bold hover:brightness-105 active:scale-95 transition-all',
+    // Tactile Dark Surface Button
+    dark: 'bg-[#1B1E24] hover:bg-[#222630] text-[#F5F6F8] border border-white/[0.08] border-t-white/[0.15] shadow-[0_2px_4px_rgba(0,0,0,0.4)] font-semibold active:scale-95',
+    // Secondary 3D Card Surface
+    secondary: 'bg-[#15171C] text-[#F5F6F8] border border-white/[0.08] border-t-white/[0.16] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_2px_4px_rgba(0,0,0,0.4)] hover:bg-[#1B1E24] active:scale-95',
     // Ghost / Tertiary
-    tertiary: 'bg-transparent text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] active:bg-black/[0.08] dark:active:bg-white/[0.08]',
-    // Semantic Error (clean muted tone)
-    destructive: 'bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 hover:bg-red-500/15 shadow-2xs',
-    // Semantic OK (clean muted tone)
-    success: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/15 shadow-2xs',
+    tertiary: 'bg-transparent text-[#989CA6] hover:text-[#F5F6F8] hover:bg-white/[0.06] active:bg-white/[0.08]',
+    // Semantic Error
+    destructive: 'bg-red-500/15 text-red-400 border border-red-500/30 hover:bg-red-500/20 shadow-2xs',
+    // Semantic OK
+    success: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 shadow-2xs',
     // Admin Button
-    admin: 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] border border-black/10 dark:border-white/10 hover:opacity-90 shadow-xs font-semibold',
+    admin: 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border-t border-[#FFF1BA]/80 shadow-[0_3px_8px_rgba(245,192,66,0.35)] font-bold hover:brightness-105',
   };
 
   const currentSizeStyle = variant === 'icon' ? sizeStyles.icon : sizeStyles[size];

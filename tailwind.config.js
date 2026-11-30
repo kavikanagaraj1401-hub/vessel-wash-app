@@ -23,12 +23,12 @@ export default {
         },
         surface: {
           light: '#FFFFFF',
-          dark: '#171F2C',
+          dark: '#15171C',
           DEFAULT: '#FFFFFF',
         },
         surfaceSecondary: {
           light: '#EAE8E2',
-          dark: '#1F2A3C',
+          dark: '#1B1E24',
           DEFAULT: '#EAE8E2',
         },
         ink: {
