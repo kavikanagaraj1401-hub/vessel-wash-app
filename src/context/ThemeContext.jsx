@@ -51,7 +51,7 @@ export function ThemeProvider({ children }) {
     }
   }, [theme]);
 
-  // Keep time-based brand theme automatically updated (Orange for Day, Blue for Night)
+  // Keep time-based brand theme automatically updated
   useEffect(() => {
     const syncBrandTime = () => {
       const daytime = getIsDaytime();
@@ -86,22 +86,36 @@ export function ThemeProvider({ children }) {
   const brandClasses = useMemo(() => {
     return isDark
       ? {
-          primaryGradient: 'bg-white text-[#0B0C0E]',
-          activeText: 'text-[#F5F5F7]',
-          badge: 'bg-[#1C1D21] text-[#F5F5F7] border-white/10',
-          ring: 'focus-visible:ring-white/20',
-          accentBorder: 'border-white',
-          accentBorderSubtle: 'border-white/20',
-          subtleBg: 'bg-white/10',
+          primaryGradient: 'bg-gold text-[#111216] font-semibold',
+          adminGradient: 'bg-gradient-to-br from-[#ECBD56] to-[#111216] text-[#F7F6F3]',
+          activeText: 'text-gold',
+          activeBg: 'bg-gold text-[#111216]',
+          badge: 'bg-gold/15 text-gold border border-gold/30',
+          ring: 'focus-visible:ring-gold/40',
+          accentBorder: 'border-gold',
+          accentBorderSubtle: 'border-gold/30',
+          subtleBg: 'bg-gold/10',
+          paper: 'bg-[#0B0C0E]',
+          surface: 'bg-[#171F2C]',
+          textPrimary: 'text-[#F7F6F3]',
+          textSecondary: 'text-[#9BA3AF]',
+          accentHex: '#ECBD56',
         }
       : {
-          primaryGradient: 'bg-[#111214] text-white',
-          activeText: 'text-[#111214]',
-          badge: 'bg-[#EFEFF1] text-[#111214] border-black/10',
-          ring: 'focus-visible:ring-black/20',
-          accentBorder: 'border-[#111214]',
-          accentBorderSubtle: 'border-black/20',
-          subtleBg: 'bg-black/5',
+          primaryGradient: 'bg-gold text-[#111216] font-semibold',
+          adminGradient: 'bg-gradient-to-br from-[#ECBD56] to-[#111216] text-[#F7F6F3]',
+          activeText: 'text-[#111216]',
+          activeBg: 'bg-gold text-[#111216]',
+          badge: 'bg-gold/20 text-[#111216] border border-gold/40 font-semibold',
+          ring: 'focus-visible:ring-gold/40',
+          accentBorder: 'border-gold',
+          accentBorderSubtle: 'border-gold/30',
+          subtleBg: 'bg-gold/10',
+          paper: 'bg-[#F2F1ED]',
+          surface: 'bg-[#FFFFFF]',
+          textPrimary: 'text-[#111216]',
+          textSecondary: 'text-[#555962]',
+          accentHex: '#ECBD56',
         };
   }, [isDark]);
 
@@ -121,6 +135,9 @@ export function ThemeProvider({ children }) {
 }
 
 export function useTheme() {
-  return useContext(ThemeContext);
+  const context = useContext(ThemeContext);
+  if (!context) {
+    throw new Error('useTheme must be used within a ThemeProvider');
+  }
+  return context;
 }
-

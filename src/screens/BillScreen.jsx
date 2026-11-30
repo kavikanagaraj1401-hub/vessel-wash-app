@@ -1376,7 +1376,7 @@ export function BillScreen({
             <button
               type="button"
               onClick={handleOpenNewBill}
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] hover:opacity-90 font-semibold text-xs shadow-xs active-scale transition-all cursor-pointer select-none"
+              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#ECBD56] text-[#111216] hover:bg-[#DEAA3E] font-bold text-xs shadow-xs active-scale transition-all cursor-pointer select-none"
               title="Create Expense Bill"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -1389,34 +1389,34 @@ export function BillScreen({
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           {/* Search Bar */}
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#8E8E93] dark:text-[#636366] absolute left-3.5 top-3 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#848A96] dark:text-[#64748B] absolute left-3.5 top-3 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search receipts by ID, particular, or expense type..."
-              className="w-full h-10 pl-9 pr-9 text-xs bg-black/[0.03] dark:bg-white/[0.05] rounded-full border border-black/[0.08] dark:border-white/[0.1] text-[#111214] dark:text-[#F5F5F7] placeholder-[#8E8E93] dark:placeholder-[#636366] focus:outline-none focus:bg-white dark:focus:bg-[#141518] focus:border-black dark:focus:border-white focus:ring-1 focus:ring-black/10 dark:focus:ring-white/10 shadow-2xs transition-all"
+              className="w-full h-10 pl-9 pr-9 text-xs bg-black/[0.03] dark:bg-white/[0.05] rounded-full border border-black/[0.08] dark:border-white/[0.1] text-[#111216] dark:text-[#F7F6F3] placeholder-[#848A96] dark:placeholder-[#64748B] focus:outline-none focus:bg-white dark:focus:bg-[#171F2C] focus:border-gold focus:ring-1 focus:ring-gold/30 shadow-2xs transition-all"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-2.5 text-[#8E8E93] dark:text-[#636366] hover:text-[#111214] dark:hover:text-[#F5F5F7] p-0.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                className="absolute right-2.5 top-2.5 text-[#848A96] dark:text-[#64748B] hover:text-[#111216] dark:hover:text-[#F7F6F3] p-0.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
           </div>
 
-          {/* Month Filter Pills: Clean Grayscale Tabs */}
-          <div className="flex items-center gap-1 bg-[#EFEFF1] dark:bg-[#1C1D21] p-1 rounded-full border border-black/[0.05] dark:border-white/[0.05] overflow-x-auto scrollbar-none">
+          {/* Month Filter Pills: Clean Gold Accent Tabs */}
+          <div className="flex items-center gap-1 bg-[#EAE8E2] dark:bg-[#1F2A3C] p-1 rounded-full border border-black/[0.05] dark:border-white/[0.05] overflow-x-auto scrollbar-none">
             <button
               type="button"
               onClick={() => setSelectedMonth('all')}
               className={`px-3 py-1.5 rounded-full text-xs transition-all whitespace-nowrap cursor-pointer ${
                 selectedMonth === 'all'
-                  ? 'bg-white dark:bg-[#2C2E33] text-[#111214] dark:text-[#F5F5F7] font-semibold shadow-xs'
-                  : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7]'
+                  ? 'bg-[#ECBD56] text-[#111216] font-bold shadow-xs'
+                  : 'text-[#555962] dark:text-[#9BA3AF] hover:text-[#111216] dark:hover:text-[#F7F6F3]'
               }`}
             >
               All History
@@ -1652,7 +1652,7 @@ export function BillScreen({
                       type="button"
                       onClick={() => downloadReceiptAsPng(bill)}
                       disabled={exportingPng}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] hover:opacity-90 text-xs font-semibold shadow-2xs active-scale transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#ECBD56] text-[#111216] hover:bg-[#DEAA3E] text-xs font-bold shadow-2xs active-scale transition-all cursor-pointer"
                       title="Download Expense Receipt PNG"
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -1671,7 +1671,7 @@ export function BillScreen({
         <button
           type="button"
           onClick={handleOpenNewBill}
-          className="flex items-center gap-2 px-4 py-3 rounded-full bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] active:scale-95 text-xs font-semibold shadow-lg border border-black/10 dark:border-white/10 active-scale transition-all cursor-pointer select-none"
+          className="flex items-center gap-2 px-4 py-3 rounded-full bg-[#ECBD56] text-[#111216] hover:bg-[#DEAA3E] active:scale-95 text-xs font-bold shadow-lg border border-black/10 active-scale transition-all cursor-pointer select-none"
           title="Create Expense Bill"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />

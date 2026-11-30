@@ -19,14 +19,14 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    background-color: #F5F5F7;
-    color: #111214;
+    background-color: #F2F1ED;
+    color: #111216;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
   
   html.dark, html.dark body {
     background-color: #0B0C0E;
-    color: #F5F5F7;
+    color: #F7F6F3;
   }
   
   /* Mobile container viewport handling */
@@ -37,7 +37,7 @@
     overscroll-behavior: none;
     display: flex;
     justify-content: center;
-    background-color: #F5F5F7;
+    background-color: #F2F1ED;
   }
 
   html.dark #root {
@@ -46,58 +46,101 @@
 }
 
 @layer utilities {
-  /* Pure Grayscale Monochrome Palette */
+  /* Exact Design Tokens & Color System (Light & Dark) */
   :root {
-    --mono-canvas: #F5F5F7;
+    --bg-paper: #F2F1ED;
+    --surface-card: #FFFFFF;
+    --surface-secondary: #EAE8E2;
+    --pill-track: #EAE8E2;
+    --pill-active: #ECBD56;
+    --text-primary: #111216;
+    --text-secondary: #555962;
+    --text-tertiary: #848A96;
+    --accent-gold: #ECBD56;
+    --accent-gold-hover: #DEAA3E;
+    --accent-gold-active: #C9972E;
+    --accent-gold-text: #111216;
+    --semantic-ok: #22AC77;
+    --semantic-warn: #E0851A;
+    --semantic-error: #D9483B;
+    --semantic-info: #2563EB;
+    --border-hairline: rgba(17, 18, 22, 0.08);
+    --border-strong: rgba(17, 18, 22, 0.16);
+
+    /* Legacy mapping for smooth compatibility */
+    --mono-canvas: #F2F1ED;
     --mono-card: #FFFFFF;
     --mono-card-elevated: #FFFFFF;
-    --mono-pill-track: #EFEFF1;
-    --mono-pill-active: #FFFFFF;
-    --mono-border: rgba(0, 0, 0, 0.07);
-    --mono-border-strong: rgba(0, 0, 0, 0.14);
-    --mono-text-primary: #111214;
-    --mono-text-secondary: #6E6E73;
-    --mono-text-tertiary: #8E8E93;
-    --mono-active-dock: #111214;
-    --mono-active-dock-text: #FFFFFF;
+    --mono-pill-track: #EAE8E2;
+    --mono-pill-active: #ECBD56;
+    --mono-border: rgba(17, 18, 22, 0.08);
+    --mono-border-strong: rgba(17, 18, 22, 0.16);
+    --mono-text-primary: #111216;
+    --mono-text-secondary: #555962;
+    --mono-text-tertiary: #848A96;
+    --mono-active-dock: #ECBD56;
+    --mono-active-dock-text: #111216;
   }
 
   html.dark {
+    --bg-paper: #0B0C0E;
+    --surface-card: #171F2C;
+    --surface-secondary: #1F2A3C;
+    --pill-track: #1F2A3C;
+    --pill-active: #ECBD56;
+    --text-primary: #F7F6F3;
+    --text-secondary: #9BA3AF;
+    --text-tertiary: #64748B;
+    --accent-gold: #ECBD56;
+    --accent-gold-hover: #F0C96F;
+    --accent-gold-active: #DEAA3E;
+    --accent-gold-text: #111216;
+    --semantic-ok: #4ADE80;
+    --semantic-warn: #FF9F45;
+    --semantic-error: #FF5A4E;
+    --semantic-info: #BFB4FF;
+    --border-hairline: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.18);
+
+    /* Legacy mapping for dark compatibility */
     --mono-canvas: #0B0C0E;
-    --mono-card: #141518;
-    --mono-card-elevated: #1C1D21;
-    --mono-pill-track: #1C1D21;
-    --mono-pill-active: #2C2E33;
-    --mono-border: rgba(255, 255, 255, 0.08);
-    --mono-border-strong: rgba(255, 255, 255, 0.16);
-    --mono-text-primary: #F5F5F7;
-    --mono-text-secondary: #8E8E93;
-    --mono-text-tertiary: #636366;
-    --mono-active-dock: #FFFFFF;
-    --mono-active-dock-text: #0B0C0E;
+    --mono-card: #171F2C;
+    --mono-card-elevated: #1F2A3C;
+    --mono-pill-track: #1F2A3C;
+    --mono-pill-active: #ECBD56;
+    --mono-border: rgba(255, 255, 255, 0.09);
+    --mono-border-strong: rgba(255, 255, 255, 0.18);
+    --mono-text-primary: #F7F6F3;
+    --mono-text-secondary: #9BA3AF;
+    --mono-text-tertiary: #64748B;
+    --mono-active-dock: #ECBD56;
+    --mono-active-dock-text: #111216;
   }
 
-  /* Monochromatic Solid & Subtle Styles */
+  /* Admin & Priority Gradient Utility: Gold (#ECBD56) blended with Deep Ink (#111216) */
+  .admin-gradient, .admin-badge {
+    background: linear-gradient(135deg, #ECBD56 0%, #111216 100%) !important;
+    color: #F7F6F3 !important;
+  }
+
+  .gold-gradient {
+    background: linear-gradient(135deg, #F3CD70 0%, #ECBD56 50%, #DEAA3E 100%);
+    color: #111216;
+  }
+
+  /* Surface & Card Classes */
   .mono-card {
-    background-color: var(--mono-card);
-    border: 1px solid var(--mono-border);
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-hairline);
   }
 
   .mono-pill-track {
-    background-color: var(--mono-pill-track);
-    border: 1px solid var(--mono-border);
+    background-color: var(--pill-track);
+    border: 1px solid var(--border-hairline);
   }
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
-  }
-
-  /* Admin & Brand Monochrome Utility */
-  .admin-gradient, .brand-gradient {
-    background: linear-gradient(135deg, #111214 0%, #27272A 100%);
-  }
-  html.dark .admin-gradient, html.dark .brand-gradient {
-    background: linear-gradient(135deg, #FFFFFF 0%, #E4E4E7 100%);
   }
 
   /* Safe area padding for mobile notches and home indicators */

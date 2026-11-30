@@ -1020,25 +1020,25 @@ function HistoryScreenContent({
         <button
           type="button"
           onClick={handleCopyReport}
-          className="self-start sm:self-auto flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] text-[#111214] dark:text-[#F5F5F7] shadow-2xs hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer"
+          className="self-start sm:self-auto flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-[#171F2C] border border-black/[0.07] dark:border-white/[0.08] text-[#111216] dark:text-[#F7F6F3] shadow-2xs hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer"
         >
-          {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5 text-[#6E6E73] dark:text-[#8E8E93]" />}
+          {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5 text-[#555962] dark:text-[#9BA3AF]" />}
           <span>{copied ? 'Copied!' : 'Copy Summary'}</span>
         </button>
       </div>
 
       {/* Top Segmented Sub-Tab Switcher */}
-      <div className="flex p-1 bg-[#EFEFF1] dark:bg-[#1C1D21] rounded-full border border-black/[0.07] dark:border-white/[0.08] gap-1">
+      <div className="flex p-1 bg-[#EAE8E2] dark:bg-[#1F2A3C] rounded-full border border-black/[0.07] dark:border-white/[0.08] gap-1">
         <button
           type="button"
           onClick={() => setActiveSubTab('logs')}
           className={`flex-1 basis-0 min-w-0 flex items-center justify-center gap-1.5 py-2 px-3 text-xs rounded-full transition-all select-none cursor-pointer ${
             activeSubTab === 'logs'
-              ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] shadow-2xs font-bold'
-              : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] font-semibold'
+              ? 'bg-[#ECBD56] text-[#111216] shadow-xs font-bold'
+              : 'text-[#555962] dark:text-[#9BA3AF] hover:text-[#111216] dark:hover:text-[#F7F6F3] font-semibold'
           }`}
         >
-          <History className={`w-3.5 h-3.5 flex-shrink-0 ${activeSubTab === 'logs' ? 'text-inherit' : 'text-[#6E6E73] dark:text-[#8E8E93]'}`} />
+          <History className={`w-3.5 h-3.5 flex-shrink-0 ${activeSubTab === 'logs' ? 'text-inherit' : 'text-[#555962] dark:text-[#9BA3AF]'}`} />
           <span className="truncate">Timeline Logs</span>
         </button>
 
@@ -1047,11 +1047,11 @@ function HistoryScreenContent({
           onClick={() => setActiveSubTab('report')}
           className={`flex-1 basis-0 min-w-0 flex items-center justify-center gap-1.5 py-2 px-3 text-xs rounded-full transition-all select-none cursor-pointer ${
             activeSubTab === 'report'
-              ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] shadow-2xs font-bold'
-              : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] font-semibold'
+              ? 'bg-[#ECBD56] text-[#111216] shadow-xs font-bold'
+              : 'text-[#555962] dark:text-[#9BA3AF] hover:text-[#111216] dark:hover:text-[#F7F6F3] font-semibold'
           }`}
         >
-          <BarChart3 className={`w-3.5 h-3.5 flex-shrink-0 ${activeSubTab === 'report' ? 'text-inherit' : 'text-[#6E6E73] dark:text-[#8E8E93]'}`} />
+          <BarChart3 className={`w-3.5 h-3.5 flex-shrink-0 ${activeSubTab === 'report' ? 'text-inherit' : 'text-[#555962] dark:text-[#9BA3AF]'}`} />
           <span className="truncate">Member Summary</span>
         </button>
       </div>
@@ -1061,22 +1061,22 @@ function HistoryScreenContent({
         <div className="space-y-3">
           {/* Bento Metrics Bar */}
           <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-            <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] text-center shadow-2xs min-w-0">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#8E8E93] block truncate">Total Washes</span>
-              <span className="text-[22px] sm:text-[26px] font-bold text-[#111214] dark:text-[#F5F5F7] tracking-tight tabular-nums block mt-0.5">{totalWashes}</span>
+            <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#171F2C] border border-black/[0.07] dark:border-white/[0.08] text-center shadow-2xs min-w-0">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555962] dark:text-[#9BA3AF] block truncate">Total Washes</span>
+              <span className="text-[22px] sm:text-[26px] font-bold text-[#111216] dark:text-[#F7F6F3] tracking-tight tabular-nums block mt-0.5">{totalWashes}</span>
             </div>
-            <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] text-center shadow-2xs min-w-0">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#8E8E93] block truncate">Lunch</span>
-              <span className="text-[22px] sm:text-[26px] font-bold text-[#111214] dark:text-[#F5F5F7] tracking-tight tabular-nums block mt-0.5">{totalLunchWashes}</span>
+            <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#171F2C] border border-black/[0.07] dark:border-white/[0.08] text-center shadow-2xs min-w-0">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555962] dark:text-[#9BA3AF] block truncate">Lunch</span>
+              <span className="text-[22px] sm:text-[26px] font-bold text-[#111216] dark:text-[#F7F6F3] tracking-tight tabular-nums block mt-0.5">{totalLunchWashes}</span>
             </div>
-            <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] text-center shadow-2xs min-w-0">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#8E8E93] block truncate">Dinner</span>
-              <span className="text-[22px] sm:text-[26px] font-bold text-[#111214] dark:text-[#F5F5F7] tracking-tight tabular-nums block mt-0.5">{totalDinnerWashes}</span>
+            <div className="p-3.5 sm:p-4 rounded-[20px] bg-white dark:bg-[#171F2C] border border-black/[0.07] dark:border-white/[0.08] text-center shadow-2xs min-w-0">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555962] dark:text-[#9BA3AF] block truncate">Dinner</span>
+              <span className="text-[22px] sm:text-[26px] font-bold text-[#111216] dark:text-[#F7F6F3] tracking-tight tabular-nums block mt-0.5">{totalDinnerWashes}</span>
             </div>
           </div>
 
           {/* Filter Tabs */}
-          <div className="flex p-1 bg-[#EFEFF1] dark:bg-[#1C1D21] rounded-full border border-black/[0.07] dark:border-white/[0.08] gap-1">
+          <div className="flex p-1 bg-[#EAE8E2] dark:bg-[#1F2A3C] rounded-full border border-black/[0.07] dark:border-white/[0.08] gap-1">
             {[
               { id: 'all', label: 'All Dates' },
               { id: 'lunch', label: 'Lunch' },
@@ -1092,8 +1092,8 @@ function HistoryScreenContent({
                   onClick={() => setDateFilter(f.id)}
                   className={`flex-1 basis-0 min-w-0 py-2 px-1 text-[11px] sm:text-xs font-bold rounded-full transition-all select-none truncate cursor-pointer text-center ${
                     isSelected
-                      ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] shadow-2xs'
-                      : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] font-semibold'
+                      ? 'bg-[#ECBD56] text-[#111216] shadow-xs'
+                      : 'text-[#555962] dark:text-[#9BA3AF] hover:text-[#111216] dark:hover:text-[#F7F6F3] font-semibold'
                   }`}
                 >
                   {f.label}

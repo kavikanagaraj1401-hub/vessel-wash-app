@@ -14,12 +14,12 @@ import { ThemeVesselWashingAnimation } from '../components/today/ThemeVesselWash
 import { useTheme } from '../context/ThemeContext';
 
 /**
- * Un-slopped Home Screen
- * - Clean editorial typography and purposeful whitespace
- * - High-contrast, restrained grayscale aesthetic with zero visual clutter
- * - Hero focal card highlighting today's washer with integrated status and animation
- * - Sleek, unified session configuration and attendance workspace
- * - 100% preservation of rotation algorithms, attendee tracking, and duty logs
+ * Un-slopped Home Screen with Exact Design Tokens:
+ * - Light Background / Paper: #F2F1ED | Dark Canvas: #0B0C0E
+ * - Light Card Surface: #FFFFFF | Dark Slate Surface: #171F2C
+ * - Light Ink: #111216 | Dark Ink: #F7F6F3
+ * - Accent: Gold #ECBD56 for primary actions, active indicators, and highlight pills
+ * - Semantics: OK #22AC77/#4ADE80, Warn #E0851A/#FF9F45, Error #D9483B/#FF5A4E, Info #2563EB/#BFB4FF
  */
 export function TodayScreen({
   currentDateStr = getTodayDateStr(),
@@ -266,21 +266,21 @@ export function TodayScreen({
       {/* ========================================================================= */}
       <header className="flex items-end justify-between gap-4 pb-1">
         <div>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#8E8E93] dark:text-[#636366] block mb-1">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#848A96] dark:text-[#64748B] block mb-1">
             Daily Rotation
           </span>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111214] dark:text-[#F5F5F7]">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#111216] dark:text-[#F7F6F3]">
             Today's Vessel Washer
           </h1>
-          <p className="text-xs text-[#6E6E73] dark:text-[#8E8E93] mt-0.5 tabular-nums">
+          <p className="text-xs text-[#555962] dark:text-[#9BA3AF] mt-0.5 tabular-nums">
             {formatHeaderDate(selectedDateStr || currentDateStr)}
           </p>
         </div>
 
         {/* Subtle live session status pill */}
         <div className="shrink-0">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-black/[0.03] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/[0.08] text-[#111214] dark:text-[#F5F5F7] tabular-nums">
-            <span className={`w-1.5 h-1.5 rounded-full ${isMealProvided ? 'bg-emerald-500' : 'bg-[#8E8E93]'}`} />
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-black/[0.03] dark:bg-white/[0.05] border border-black/[0.06] dark:border-white/[0.08] text-[#111216] dark:text-[#F7F6F3] tabular-nums">
+            <span className={`w-1.5 h-1.5 rounded-full ${isMealProvided ? 'bg-[#22AC77] dark:bg-[#4ADE80]' : 'bg-[#848A96]'}`} />
             <span>{selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'} &bull; {isMealProvided ? 'Food Active' : 'No Food'}</span>
           </span>
         </div>
@@ -289,31 +289,31 @@ export function TodayScreen({
       {/* ========================================================================= */}
       {/* 2. HERO FOCAL CARD (TODAY'S WASHER)                                       */}
       {/* ========================================================================= */}
-      <section className="relative overflow-hidden rounded-[24px] bg-white dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.03)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)] p-6 sm:p-8 transition-all">
+      <section className="relative overflow-hidden rounded-[24px] bg-white dark:bg-[#171F2C] border border-black/[0.07] dark:border-white/[0.08] shadow-[0_8px_32px_rgba(17,18,22,0.03)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)] p-6 sm:p-8 transition-all">
         {/* Top Header Bar inside Hero */}
         <div className="flex items-center justify-between pb-4 border-b border-black/[0.06] dark:border-white/[0.06] relative z-10">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6E6E73] dark:text-[#8E8E93]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#555962] dark:text-[#9BA3AF]">
             TODAY'S WASHER &bull; {selectedMeal.toUpperCase()}
           </span>
 
           <div>
             {!isMealProvided ? (
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-black/[0.04] dark:bg-white/[0.06] text-[#8E8E93] dark:text-[#636366] border border-black/[0.06] dark:border-white/[0.08]">
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-black/[0.04] dark:bg-white/[0.06] text-[#848A96] dark:text-[#64748B] border border-black/[0.06] dark:border-white/[0.08]">
                 Duty Paused
               </span>
             ) : isPrimaryWashed ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#22AC77]/10 text-[#22AC77] dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] border border-[#22AC77]/20 dark:border-[#4ADE80]/25">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 Vessels Washed
               </span>
             ) : isPrimaryAbsent ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#D9483B]/10 text-[#D9483B] dark:bg-[#FF5A4E]/15 dark:text-[#FF5A4E] border border-[#D9483B]/20 dark:border-[#FF5A4E]/25">
                 <XCircle className="w-3.5 h-3.5" />
                 Duty Skipped
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] shadow-2xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 dark:bg-emerald-600 animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#ECBD56] text-[#111216] shadow-xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#111216] animate-pulse" />
                 Pending Duty
               </span>
             )}
@@ -324,17 +324,17 @@ export function TodayScreen({
         <div className="py-6 sm:py-7 flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           <div className="space-y-2.5 min-w-0 flex-1">
             {/* Yesterday Context Line */}
-            <p className="text-xs text-[#8E8E93] dark:text-[#636366] font-medium tracking-tight">
-              Yesterday &bull; <span className="text-[#111214] dark:text-[#F5F5F7] font-semibold">{yesterdayWasherName}</span>
+            <p className="text-xs text-[#848A96] dark:text-[#64748B] font-medium tracking-tight">
+              Yesterday &bull; <span className="text-[#111216] dark:text-[#F7F6F3] font-semibold">{yesterdayWasherName}</span>
             </p>
 
             {/* Main Focal Washer Name */}
             <div className="flex items-center gap-3 flex-wrap">
-              <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#111214] dark:text-[#F5F5F7] leading-tight">
+              <h2 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#111216] dark:text-[#F7F6F3] leading-tight">
                 {primaryWasherName}
               </h2>
               {primaryMember?.code && (
-                <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-black/[0.04] dark:bg-white/[0.08] text-[#111214] dark:text-[#F5F5F7] border border-black/[0.08] dark:border-white/[0.1] tabular-nums">
+                <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-black/[0.04] dark:bg-white/[0.08] text-[#111216] dark:text-[#F7F6F3] border border-black/[0.08] dark:border-white/[0.1] tabular-nums">
                   {primaryMember.code}
                 </span>
               )}
@@ -343,10 +343,10 @@ export function TodayScreen({
             {/* Secondary Partner Washer (for dual lunch) */}
             {washersCount === 2 && secondaryWasherName && (
               <div className="flex items-center gap-2 pt-0.5">
-                <span className="text-sm font-medium text-[#6E6E73] dark:text-[#8E8E93]">&amp; Partner:</span>
-                <span className="text-base font-semibold text-[#111214] dark:text-[#F5F5F7]">{secondaryWasherName}</span>
+                <span className="text-sm font-medium text-[#555962] dark:text-[#9BA3AF]">&amp; Partner:</span>
+                <span className="text-base font-semibold text-[#111216] dark:text-[#F7F6F3]">{secondaryWasherName}</span>
                 {secondaryMember?.code && (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/[0.04] dark:bg-white/[0.08] text-[#111214] dark:text-[#F5F5F7]">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/[0.04] dark:bg-white/[0.08] text-[#111216] dark:text-[#F7F6F3]">
                     {secondaryMember.code}
                   </span>
                 )}
@@ -354,8 +354,8 @@ export function TodayScreen({
             )}
 
             {/* Tomorrow Context Line */}
-            <p className="text-xs text-[#8E8E93] dark:text-[#636366] font-medium tracking-tight pt-0.5">
-              Tomorrow &bull; <span className="text-[#111214] dark:text-[#F5F5F7] font-semibold">
+            <p className="text-xs text-[#848A96] dark:text-[#64748B] font-medium tracking-tight pt-0.5">
+              Tomorrow &bull; <span className="text-[#111216] dark:text-[#F7F6F3] font-semibold">
                 {nextMember ? `${nextMember.name} (${nextMember.code})` : 'Next in Queue'}
               </span>
             </p>
@@ -372,7 +372,7 @@ export function TodayScreen({
         {/* Hero Footer: High-Contrast Wash Duty Actions */}
         {isMealProvided && primarySlot && (
           <div className="pt-4 border-t border-black/[0.06] dark:border-white/[0.06] flex items-center justify-between gap-3 flex-wrap relative z-10">
-            <span className="text-xs text-[#6E6E73] dark:text-[#8E8E93]">
+            <span className="text-xs text-[#555962] dark:text-[#9BA3AF]">
               {isPrimaryWashed
                 ? 'Duty completed and saved in history'
                 : isPrimaryAbsent
@@ -386,7 +386,7 @@ export function TodayScreen({
                   <button
                     type="button"
                     onClick={() => onMarkAttendance && onMarkAttendance(primarySlot, 'present')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] hover:opacity-90 active-scale shadow-xs cursor-pointer transition-all"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#ECBD56] text-[#111216] hover:bg-[#DEAA3E] active-scale shadow-xs cursor-pointer transition-all"
                   >
                     <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                     <span>Mark Washed</span>
@@ -394,7 +394,7 @@ export function TodayScreen({
                   <button
                     type="button"
                     onClick={() => onMarkAttendance && onMarkAttendance(primarySlot, 'absent')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-black/[0.04] dark:bg-white/[0.08] text-[#111214] dark:text-[#F5F5F7] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] active-scale border border-black/[0.06] dark:border-white/[0.08] cursor-pointer transition-all"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold bg-black/[0.04] dark:bg-white/[0.08] text-[#111216] dark:text-[#F7F6F3] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] active-scale border border-black/[0.06] dark:border-white/[0.08] cursor-pointer transition-all"
                   >
                     <XCircle className="w-3.5 h-3.5" />
                     <span>Skipped</span>
@@ -404,7 +404,7 @@ export function TodayScreen({
                 <button
                   type="button"
                   onClick={() => onResetAttendanceForSlot && onResetAttendanceForSlot(primarySlot.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] active-scale cursor-pointer transition-all"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-[#555962] dark:text-[#9BA3AF] hover:text-[#111216] dark:hover:text-[#F7F6F3] bg-black/[0.04] dark:bg-white/[0.06] hover:bg-black/[0.08] active-scale cursor-pointer transition-all"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Reset</span>
@@ -420,88 +420,88 @@ export function TodayScreen({
       {/* ========================================================================= */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {/* Metric 1: Attendance */}
-        <div className="p-4 rounded-[18px] bg-white dark:bg-[#141518] border border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between">
+        <div className="p-4 rounded-[18px] bg-white dark:bg-[#171F2C] border border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between shadow-2xs">
           <div>
-            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8E8E93] dark:text-[#636366] block">
+            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#848A96] dark:text-[#64748B] block">
               Attending
             </span>
-            <span className="text-lg font-semibold text-[#111214] dark:text-[#F5F5F7] tabular-nums mt-0.5 block">
-              {currentEaters.length} <span className="text-xs font-normal text-[#8E8E93] dark:text-[#636366]">/ {activeMembers.length}</span>
+            <span className="text-lg font-semibold text-[#111216] dark:text-[#F7F6F3] tabular-nums mt-0.5 block">
+              {currentEaters.length} <span className="text-xs font-normal text-[#848A96] dark:text-[#64748B]">/ {activeMembers.length}</span>
             </span>
           </div>
-          <span className="text-[11px] font-medium text-[#8E8E93] dark:text-[#636366]">
+          <span className="text-[11px] font-medium text-[#848A96] dark:text-[#64748B]">
             {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'}
           </span>
         </div>
 
         {/* Metric 2: Next Washer */}
-        <div className="p-4 rounded-[18px] bg-white dark:bg-[#141518] border border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between">
+        <div className="p-4 rounded-[18px] bg-white dark:bg-[#171F2C] border border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between shadow-2xs">
           <div>
-            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8E8E93] dark:text-[#636366] block">
+            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#848A96] dark:text-[#64748B] block">
               Next in Line
             </span>
-            <span className="text-lg font-semibold text-[#111214] dark:text-[#F5F5F7] truncate mt-0.5 block">
+            <span className="text-lg font-semibold text-[#111216] dark:text-[#F7F6F3] truncate mt-0.5 block">
               {nextMember?.name || 'In Queue'}
             </span>
           </div>
           {nextMember?.code && (
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/[0.04] dark:bg-white/[0.08] text-[#111214] dark:text-[#F5F5F7] tabular-nums">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-black/[0.04] dark:bg-white/[0.08] text-[#111216] dark:text-[#F7F6F3] tabular-nums">
               {nextMember.code}
             </span>
           )}
         </div>
 
         {/* Metric 3: Duty Mode */}
-        <div className="p-4 rounded-[18px] bg-white dark:bg-[#141518] border border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between">
+        <div className="p-4 rounded-[18px] bg-white dark:bg-[#171F2C] border border-black/[0.06] dark:border-white/[0.07] flex items-center justify-between shadow-2xs">
           <div>
-            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#8E8E93] dark:text-[#636366] block">
+            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#848A96] dark:text-[#64748B] block">
               Washer Slot
             </span>
-            <span className="text-lg font-semibold text-[#111214] dark:text-[#F5F5F7] mt-0.5 block">
+            <span className="text-lg font-semibold text-[#111216] dark:text-[#F7F6F3] mt-0.5 block">
               {washersCount === 2 ? 'Dual Washer' : 'Single Washer'}
             </span>
           </div>
-          <span className={`w-2 h-2 rounded-full ${isMealProvided ? 'bg-emerald-500' : 'bg-[#8E8E93]'}`} />
+          <span className={`w-2 h-2 rounded-full ${isMealProvided ? 'bg-[#22AC77] dark:bg-[#4ADE80]' : 'bg-[#848A96]'}`} />
         </div>
       </div>
 
       {/* ========================================================================= */}
       {/* 4. UNIFIED SESSION & ATTENDANCE WORKSPACE                                  */}
       {/* ========================================================================= */}
-      <section className="rounded-[24px] bg-white dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] shadow-[0_4px_24px_rgba(0,0,0,0.02)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.3)] p-5 sm:p-7 space-y-6">
+      <section className="rounded-[24px] bg-white dark:bg-[#171F2C] border border-black/[0.07] dark:border-white/[0.08] shadow-[0_4px_24px_rgba(17,18,22,0.02)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.3)] p-5 sm:p-7 space-y-6">
         {/* Controls Header Row: Session Switcher + Food Available Toggle + Washer Count Toggle */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-black/[0.06] dark:border-white/[0.06]">
           {/* Meal Segmented Switcher (Lunch / Dinner) */}
-          <div className="p-1 rounded-full bg-[#EFEFF1] dark:bg-[#1C1D21] border border-black/[0.05] dark:border-white/[0.05] inline-flex self-start">
+          <div className="p-1 rounded-full bg-[#EAE8E2] dark:bg-[#1F2A3C] border border-black/[0.05] dark:border-white/[0.05] inline-flex self-start">
             <button
               type="button"
               onClick={() => handleSelectMeal('lunch')}
-              className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-full text-xs font-medium transition-all duration-150 select-none cursor-pointer ${
+              className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-full text-xs font-semibold transition-all duration-150 select-none cursor-pointer ${
                 selectedMeal === 'lunch'
-                  ? 'bg-white dark:bg-[#2C2E33] text-[#111214] dark:text-[#F5F5F7] font-semibold shadow-xs'
-                  : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7]'
+                  ? 'bg-[#ECBD56] text-[#111216] shadow-xs'
+                  : 'text-[#555962] dark:text-[#9BA3AF] hover:text-[#111216] dark:hover:text-[#F7F6F3]'
               }`}
             >
-              <Sun className="w-3.5 h-3.5" strokeWidth={selectedMeal === 'lunch' ? 2.4 : 2} />
+              <Sun className="w-3.5 h-3.5" strokeWidth={selectedMeal === 'lunch' ? 2.5 : 2} />
               <span>Lunch</span>
               {sessionMealProvided.lunch && (
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#22AC77] dark:bg-[#4ADE80]" />
               )}
             </button>
 
             <button
               type="button"
               onClick={() => handleSelectMeal('dinner')}
-              className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-full text-xs font-medium transition-all duration-150 select-none cursor-pointer ${
+              className={`flex items-center gap-1.5 py-1.5 px-3.5 rounded-full text-xs font-semibold transition-all duration-150 select-none cursor-pointer ${
                 selectedMeal === 'dinner'
-                  ? 'bg-white dark:bg-[#2C2E33] text-[#111214] dark:text-[#F5F5F7] font-semibold shadow-xs'
-                  : 'text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7]'
+                  ? 'bg-[#ECBD56] text-[#111216] shadow-xs'
+                  : 'text-[#555962] dark:text-[#9BA3AF] hover:text-[#111216] dark:hover:text-[#F7F6F3]'
               }`}
             >
-              <Moon className="w-3.5 h-3.5" strokeWidth={selectedMeal === 'dinner' ? 2.4 : 2} />
+              <Moon className="w-3.5 h-3.5" strokeWidth={selectedMeal === 'dinner' ? 2.5 : 2} />
               <span>Dinner</span>
               {sessionMealProvided.dinner && (
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#22AC77] dark:bg-[#4ADE80]" />
               )}
             </button>
           </div>
@@ -510,14 +510,14 @@ export function TodayScreen({
           <div className="flex items-center gap-2.5 flex-wrap">
             {/* Lunch Washer Count (Single vs Dual) */}
             {selectedMeal === 'lunch' && isMealProvided && (
-              <div className="p-0.5 rounded-full bg-[#EFEFF1] dark:bg-[#1C1D21] border border-black/[0.05] dark:border-white/[0.05] inline-flex items-center">
+              <div className="p-0.5 rounded-full bg-[#EAE8E2] dark:bg-[#1F2A3C] border border-black/[0.05] dark:border-white/[0.05] inline-flex items-center">
                 <button
                   type="button"
                   onClick={() => onToggleLunchWashers && onToggleLunchWashers(1)}
                   className={`py-1 px-2.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
                     washersCount === 1
-                      ? 'bg-white dark:bg-[#2C2E33] text-[#111214] dark:text-[#F5F5F7] shadow-2xs'
-                      : 'text-[#8E8E93] dark:text-[#636366] hover:text-[#111214] dark:hover:text-[#F5F5F7]'
+                      ? 'bg-white dark:bg-[#171F2C] text-[#111216] dark:text-[#F7F6F3] shadow-2xs'
+                      : 'text-[#848A96] dark:text-[#64748B] hover:text-[#111216] dark:hover:text-[#F7F6F3]'
                   }`}
                 >
                   1 Washer
@@ -527,8 +527,8 @@ export function TodayScreen({
                   onClick={() => onToggleLunchWashers && onToggleLunchWashers(2)}
                   className={`py-1 px-2.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
                     washersCount === 2
-                      ? 'bg-white dark:bg-[#2C2E33] text-[#111214] dark:text-[#F5F5F7] shadow-2xs'
-                      : 'text-[#8E8E93] dark:text-[#636366] hover:text-[#111214] dark:hover:text-[#F5F5F7]'
+                      ? 'bg-white dark:bg-[#171F2C] text-[#111216] dark:text-[#F7F6F3] shadow-2xs'
+                      : 'text-[#848A96] dark:text-[#64748B] hover:text-[#111216] dark:hover:text-[#F7F6F3]'
                   }`}
                 >
                   2 Washers
@@ -542,8 +542,8 @@ export function TodayScreen({
               onClick={() => handleToggleSessionMeal(!isMealProvided)}
               className={`inline-flex items-center gap-1.5 py-1.5 px-3 rounded-full text-xs font-semibold transition-all active-scale cursor-pointer ${
                 isMealProvided
-                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/15'
-                  : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#6E6E73] dark:text-[#8E8E93] border border-black/[0.08] dark:border-white/[0.1] hover:bg-black/[0.08]'
+                  ? 'bg-[#22AC77]/15 text-[#22AC77] dark:bg-[#4ADE80]/15 dark:text-[#4ADE80] border border-[#22AC77]/30 dark:border-[#4ADE80]/30 hover:bg-[#22AC77]/20'
+                  : 'bg-black/[0.05] dark:bg-white/[0.08] text-[#555962] dark:text-[#9BA3AF] border border-black/[0.08] dark:border-white/[0.1] hover:bg-black/[0.08]'
               }`}
             >
               <UtensilsCrossed className="w-3.5 h-3.5" />
@@ -556,10 +556,10 @@ export function TodayScreen({
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h3 className="text-sm sm:text-base font-semibold text-[#111214] dark:text-[#F5F5F7] tracking-tight">
+              <h3 className="text-sm sm:text-base font-semibold text-[#111216] dark:text-[#F7F6F3] tracking-tight">
                 Who Ate {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'}?
               </h3>
-              <p className="text-xs text-[#8E8E93] dark:text-[#636366] mt-0.5 tabular-nums">
+              <p className="text-xs text-[#848A96] dark:text-[#64748B] mt-0.5 tabular-nums">
                 {isMealProvided
                   ? `${currentEaters.length} of ${activeMembers.length} members attending`
                   : 'Rotation paused for this session'}
@@ -571,15 +571,15 @@ export function TodayScreen({
                 <button
                   type="button"
                   onClick={handleSelectAllEaters}
-                  className="text-xs font-semibold text-[#111214] dark:text-[#F5F5F7] hover:underline cursor-pointer"
+                  className="text-xs font-semibold text-[#111216] dark:text-[#ECBD56] hover:underline cursor-pointer"
                 >
                   Select All
                 </button>
-                <span className="text-[#8E8E93] dark:text-[#636366]">&bull;</span>
+                <span className="text-[#848A96] dark:text-[#64748B]">&bull;</span>
                 <button
                   type="button"
                   onClick={handleClearAllEaters}
-                  className="text-xs font-medium text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] cursor-pointer"
+                  className="text-xs font-medium text-[#555962] dark:text-[#9BA3AF] hover:text-[#111216] dark:hover:text-[#F7F6F3] cursor-pointer"
                 >
                   Clear
                 </button>
@@ -589,10 +589,10 @@ export function TodayScreen({
 
           {!isMealProvided ? (
             <div className="py-8 px-4 rounded-[18px] bg-black/[0.02] dark:bg-white/[0.02] border border-black/[0.05] dark:border-white/[0.06] text-center space-y-1.5">
-              <p className="text-xs font-semibold text-[#111214] dark:text-[#F5F5F7]">
+              <p className="text-xs font-semibold text-[#111216] dark:text-[#F7F6F3]">
                 No food cooked for this session
               </p>
-              <p className="text-[11px] text-[#8E8E93] dark:text-[#636366]">
+              <p className="text-[11px] text-[#848A96] dark:text-[#64748B]">
                 Tap "No Food" above to mark food served and assign today's washer.
               </p>
             </div>
@@ -608,14 +608,14 @@ export function TodayScreen({
                     onClick={(e) => handleToggleEater(member.id, e)}
                     className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs transition-all duration-150 select-none active-scale cursor-pointer ${
                       ate
-                        ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] font-semibold shadow-xs'
-                        : 'bg-[#EFEFF1] text-[#6E6E73] dark:bg-[#1C1D21] dark:text-[#8E8E93] border border-black/[0.06] dark:border-white/[0.06] hover:bg-black/[0.04] dark:hover:bg-white/[0.08]'
+                        ? 'bg-[#ECBD56] text-[#111216] font-bold shadow-xs'
+                        : 'bg-[#EAE8E2] text-[#555962] dark:bg-[#1F2A3C] dark:text-[#9BA3AF] border border-black/[0.06] dark:border-white/[0.06] hover:bg-black/[0.04] dark:hover:bg-white/[0.08]'
                     }`}
                   >
                     <span
                       className={`w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-extrabold tabular-nums ${
                         ate
-                          ? 'bg-white/20 text-white dark:bg-black/10 dark:text-[#0B0C0E]'
+                          ? 'bg-[#111216]/15 text-[#111216]'
                           : 'bg-black/5 dark:bg-white/10 text-current'
                       }`}
                     >

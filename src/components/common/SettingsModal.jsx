@@ -462,13 +462,13 @@ $$;`;
       {/* Side Slide Drawer Container (Sliding in from the right) */}
       <div className="fixed inset-y-0 right-0 max-w-full flex justify-end">
         <div
-          className={`w-screen max-w-[450px] bg-[#F5F5F7] dark:bg-[#0B0C0E] text-[#111214] dark:text-[#F5F5F7] h-full shadow-2xl flex flex-col border-l border-black/[0.07] dark:border-white/[0.08] transition-transform duration-300 ease-out transform ${
+          className={`w-screen max-w-[450px] bg-[#F2F1ED] dark:bg-[#0B0C0E] text-[#111216] dark:text-[#F7F6F3] h-full shadow-2xl flex flex-col border-l border-black/[0.07] dark:border-white/[0.08] transition-transform duration-300 ease-out transform ${
             isOpen ? 'translate-x-0' : 'translate-x-full'
           }`}
         >
           {/* Drawer Header */}
           {currentView === null ? (
-            <div className="flex items-center justify-between px-4 py-3.5 border-b border-black/[0.07] dark:border-white/[0.08] bg-white dark:bg-[#141518] shrink-0">
+            <div className="flex items-center justify-between px-4 py-3.5 border-b border-black/[0.07] dark:border-white/[0.08] bg-white dark:bg-[#171F2C] shrink-0">
               <div className="flex items-center gap-2.5">
                 <img
                   src="/logo.png"
@@ -476,32 +476,32 @@ $$;`;
                   className="w-8 h-8 rounded-xl object-cover border border-black/[0.08] dark:border-white/[0.08] shadow-2xs flex-shrink-0"
                 />
                 <div>
-                  <h3 className="text-sm font-bold text-[#111214] dark:text-[#F5F5F7] leading-tight">Menu &amp; Settings</h3>
-                  <p className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93]">Members, activity, rules &amp; sync</p>
+                  <h3 className="text-sm font-bold text-[#111216] dark:text-[#F7F6F3] leading-tight">Menu &amp; Settings</h3>
+                  <p className="text-[11px] text-[#555962] dark:text-[#9BA3AF]">Members, activity, rules &amp; sync</p>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-full text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                className="p-1.5 rounded-full text-[#555962] dark:text-[#9BA3AF] hover:text-[#111216] dark:hover:text-[#F7F6F3] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
                 title="Close menu"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
           ) : (
-            <div className="flex items-center justify-between px-4 py-3 border-b border-black/[0.07] dark:border-white/[0.08] bg-white dark:bg-[#141518] shrink-0">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-black/[0.07] dark:border-white/[0.08] bg-white dark:bg-[#171F2C] shrink-0">
               <button
                 type="button"
                 onClick={() => setCurrentView(null)}
-                className="flex items-center gap-1.5 text-xs font-semibold text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] px-2.5 py-1.5 -ml-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 text-xs font-semibold text-[#555962] dark:text-[#9BA3AF] hover:text-[#111216] dark:hover:text-[#F7F6F3] px-2.5 py-1.5 -ml-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Back</span>
               </button>
 
-              <h3 className="text-sm font-bold text-[#111214] dark:text-[#F5F5F7]">
+              <h3 className="text-sm font-bold text-[#111216] dark:text-[#F7F6F3]">
                 {currentView === 'members' && 'Application Members'}
                 {currentView === 'activity' && 'Activity Logs'}
                 {currentView === 'rules' && 'Rotation Rules'}
@@ -511,7 +511,7 @@ $$;`;
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-full text-[#6E6E73] dark:text-[#8E8E93] hover:text-[#111214] dark:hover:text-[#F5F5F7] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                className="p-1.5 rounded-full text-[#555962] dark:text-[#9BA3AF] hover:text-[#111216] dark:hover:text-[#F7F6F3] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
                 title="Close menu"
               >
                 <X className="w-5 h-5" />
@@ -520,36 +520,36 @@ $$;`;
           )}
 
           {/* Drawer Scrollable Content */}
-          <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-3.5 text-[#111214] dark:text-[#F5F5F7]">
+          <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-3.5 text-[#111216] dark:text-[#F7F6F3]">
             {/* When at root: Show Account card + WhatsApp-style list */}
             {currentView === null && (
               <>
                 {/* Active User Account Banner in Drawer */}
-                <div className="p-3.5 rounded-[20px] bg-white dark:bg-[#141518] border border-black/[0.07] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-3">
+                <div className="p-3.5 rounded-[20px] bg-white dark:bg-[#171F2C] border border-black/[0.07] dark:border-white/[0.08] shadow-xs flex items-center justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs flex-shrink-0 ${
                         isAdmin
-                          ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] shadow-xs'
-                          : 'bg-[#F5F5F7] dark:bg-[#1C1D21] text-[#111214] dark:text-[#F5F5F7] border border-black/[0.07] dark:border-white/[0.08]'
+                          ? 'bg-gradient-to-br from-[#ECBD56] to-[#111216] text-[#F7F6F3] border border-gold/40 shadow-xs'
+                          : 'bg-[#EAE8E2] dark:bg-[#1F2A3C] text-[#111216] dark:text-[#F7F6F3] border border-black/[0.07] dark:border-white/[0.08]'
                       }`}
                     >
                       {isAdmin ? '👑' : (userName.charAt(0) || 'U')}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-xs sm:text-sm font-bold text-[#111214] dark:text-[#F5F5F7] truncate">{userName}</span>
+                        <span className="text-xs sm:text-sm font-bold text-[#111216] dark:text-[#F7F6F3] truncate">{userName}</span>
                         {isAdmin ? (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] inline-flex items-center gap-1">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-br from-[#ECBD56] to-[#111216] text-[#F7F6F3] border border-gold/40 inline-flex items-center gap-1">
                             Admin
                           </span>
                         ) : (
-                          <span className="text-[9px] font-medium px-2 py-0.5 rounded-full bg-[#F5F5F7] dark:bg-[#1C1D21] text-[#6E6E73] dark:text-[#8E8E93] border border-black/[0.07] dark:border-white/[0.08]">
+                          <span className="text-[9px] font-medium px-2 py-0.5 rounded-full bg-[#EAE8E2] dark:bg-[#1F2A3C] text-[#555962] dark:text-[#9BA3AF] border border-black/[0.07] dark:border-white/[0.08]">
                             Member
                           </span>
                         )}
                       </div>
-                      <span className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] block truncate">
+                      <span className="text-[11px] text-[#555962] dark:text-[#9BA3AF] block truncate">
                         {userEmail || 'Active session'}
                       </span>
                     </div>
@@ -562,7 +562,7 @@ $$;`;
                         onClose();
                         await onSignOut();
                       }}
-                      className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#111214] dark:text-[#F5F5F7] bg-[#F5F5F7] dark:bg-[#1C1D21] hover:bg-black/10 dark:hover:bg-white/10 border border-black/[0.07] dark:border-white/[0.08] shadow-2xs transition-colors flex items-center gap-1.5 active-scale flex-shrink-0 cursor-pointer"
+                      className="px-3 py-1.5 rounded-full text-[11px] font-semibold text-[#111216] dark:text-[#F7F6F3] bg-[#EAE8E2] dark:bg-[#1F2A3C] hover:bg-black/10 dark:hover:bg-white/10 border border-black/[0.07] dark:border-white/[0.08] shadow-2xs transition-colors flex items-center gap-1.5 active-scale flex-shrink-0 cursor-pointer"
                       title="Log Out"
                     >
                       <LogOut className="w-3.5 h-3.5" />
@@ -573,13 +573,13 @@ $$;`;
 
                 {/* Section Title */}
                 <div className="pt-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E73] dark:text-[#8E8E93] px-1">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#555962] dark:text-[#9BA3AF] px-1">
                     Settings &amp; Management
                   </span>
                 </div>
 
-                {/* WhatsApp-Style Vertical List (Strictly ordered: 1. Members, 2. Activity, 3. Rotation rules, 4. Excel sync, 5. Appearance) */}
-                <div className="bg-white dark:bg-[#141518] rounded-[20px] border border-black/[0.07] dark:border-white/[0.08] shadow-xs divide-y divide-black/[0.05] dark:divide-white/[0.05] overflow-hidden">
+                {/* WhatsApp-Style Vertical List */}
+                <div className="bg-white dark:bg-[#171F2C] rounded-[20px] border border-black/[0.07] dark:border-white/[0.08] shadow-xs divide-y divide-black/[0.05] dark:divide-white/[0.05] overflow-hidden">
                   {/* 1. Members */}
                   <button
                     type="button"
@@ -587,19 +587,19 @@ $$;`;
                     className="w-full flex items-center justify-between p-3.5 hover:bg-black/5 dark:hover:bg-white/5 active:bg-black/10 dark:active:bg-white/10 transition-colors text-left cursor-pointer group"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-black/5 dark:bg-white/10 text-[#111214] dark:text-[#F5F5F7] flex items-center justify-center shrink-0 border border-black/[0.07] dark:border-white/[0.08] group-hover:scale-105 transition-transform">
-                        <Users className="w-5 h-5" />
+                      <div className="w-10 h-10 rounded-xl bg-gold/15 text-gold flex items-center justify-center shrink-0 border border-gold/30 group-hover:scale-105 transition-transform">
+                        <Users className="w-5 h-5 text-gold" />
                       </div>
                       <div className="min-w-0">
-                        <span className="text-sm font-bold text-[#111214] dark:text-[#F5F5F7] leading-tight block">
+                        <span className="text-sm font-bold text-[#111216] dark:text-[#F7F6F3] leading-tight block">
                           Members
                         </span>
-                        <p className="text-[11px] text-[#6E6E73] dark:text-[#8E8E93] truncate mt-0.5">
+                        <p className="text-[11px] text-[#555962] dark:text-[#9BA3AF] truncate mt-0.5">
                           Manage member roster, passwords &amp; admin roles
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#8E8E93] group-hover:text-[#111214] dark:group-hover:text-[#F5F5F7] shrink-0 ml-2" />
+                    <ChevronRight className="w-4 h-4 text-[#848A96] group-hover:text-gold shrink-0 ml-2" />
                   </button>
 
                   {/* 2. Activity */}

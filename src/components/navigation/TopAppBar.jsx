@@ -98,12 +98,12 @@ export function TopAppBar({
   return (
     <>
       {/* Top Header: Dorme Reference Bento Header (Strictly Static shrink-0) */}
-      <header className="shrink-0 z-40 bg-white dark:bg-[#141518] border-b border-black/[0.07] dark:border-white/[0.08] pt-safe transition-colors duration-200">
+      <header className="shrink-0 z-40 bg-white dark:bg-[#171F2C] border-b border-black/[0.07] dark:border-white/[0.08] pt-safe transition-colors duration-200">
         <div className="flex items-center justify-between px-4 sm:px-6 h-16 gap-3">
           {/* Left: Clean Greeting / Page Title + Date Subtitle */}
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.03em] text-[#111214] dark:text-[#F5F5F7] leading-tight truncate">
+              <h1 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.03em] text-[#111216] dark:text-[#F7F6F3] leading-tight truncate">
                 {title || 'Vessel Wash'}
               </h1>
               {/* Connection Status Dot */}
@@ -111,18 +111,18 @@ export function TopAppBar({
                 className="relative flex h-2 w-2 flex-shrink-0"
                 title={isLiveConnected ? "Supabase Live Synchronization Active" : "Connecting to Supabase..."}
               >
-                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isLiveConnected ? 'bg-emerald-500' : 'bg-zinc-400'}`} />
-                <span className={`relative inline-flex rounded-full h-2 w-2 ${isLiveConnected ? 'bg-emerald-500' : 'bg-zinc-400'}`} />
+                <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isLiveConnected ? 'bg-[#22AC77] dark:bg-[#4ADE80]' : 'bg-zinc-400'}`} />
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${isLiveConnected ? 'bg-[#22AC77] dark:bg-[#4ADE80]' : 'bg-zinc-400'}`} />
               </span>
             </div>
-            <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] text-[#6E6E73] dark:text-[#8E8E93] font-normal tracking-normal truncate mt-0.5">
+            <div className="flex items-center gap-1.5 text-[12px] sm:text-[13px] text-[#555962] dark:text-[#9BA3AF] font-normal tracking-normal truncate mt-0.5">
               <span className="tabular-nums">{currentDateStr}</span>
               <span>&bull;</span>
               <span className="tabular-nums">{resolvedName} ({resolvedCode})</span>
               {isAdmin && (
                 <>
                   <span>&bull;</span>
-                  <span className="font-medium text-[#111214] dark:text-[#F5F5F7]">Primary Admin</span>
+                  <span className="font-semibold text-gold">Primary Admin</span>
                 </>
               )}
             </div>
@@ -136,12 +136,12 @@ export function TopAppBar({
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="w-9 h-9 rounded-full bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-[#111214] dark:text-[#F5F5F7] flex items-center justify-center border border-black/[0.07] dark:border-white/[0.08] active-scale transition-all cursor-pointer"
+              className="w-9 h-9 rounded-full bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-[#111216] dark:text-[#F7F6F3] flex items-center justify-center border border-black/[0.07] dark:border-white/[0.08] active-scale transition-all cursor-pointer"
             >
               {isDark ? (
-                <Sun className="w-4 h-4 text-[#F5F5F7]" strokeWidth={2} />
+                <Sun className="w-4 h-4 text-[#F7F6F3]" strokeWidth={2} />
               ) : (
-                <Moon className="w-4 h-4 text-[#111214]" strokeWidth={2} />
+                <Moon className="w-4 h-4 text-[#111216]" strokeWidth={2} />
               )}
             </button>
 
@@ -153,8 +153,8 @@ export function TopAppBar({
               title={`Logged in as ${resolvedName} (${resolvedCode}) - ${userEmail || 'Active session'}`}
               className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs select-none active-scale transition-all cursor-pointer ${
                 isAdmin
-                  ? 'bg-[#111214] dark:bg-white text-white dark:text-[#0B0C0E] border border-black dark:border-white shadow-xs'
-                  : 'bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-[#111214] dark:text-[#F5F5F7] border border-black/[0.07] dark:border-white/[0.08]'
+                  ? 'bg-gradient-to-br from-[#ECBD56] to-[#111216] text-[#F7F6F3] border border-gold/40 shadow-xs'
+                  : 'bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-[#111216] dark:text-[#F7F6F3] border border-black/[0.07] dark:border-white/[0.08]'
               }`}
             >
               {isAdmin ? '👑' : (resolvedCode || resolvedName.charAt(0) || 'U')}
@@ -167,7 +167,7 @@ export function TopAppBar({
                 onClick={onSettingsClick}
                 aria-label="Open menu and settings"
                 title="Menu & Settings"
-                className="w-9 h-9 rounded-full bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-[#111214] dark:text-[#F5F5F7] flex items-center justify-center border border-black/[0.07] dark:border-white/[0.08] active-scale transition-all cursor-pointer"
+                className="w-9 h-9 rounded-full bg-black/[0.04] dark:bg-white/[0.08] hover:bg-black/[0.08] dark:hover:bg-white/[0.12] text-[#111216] dark:text-[#F7F6F3] flex items-center justify-center border border-black/[0.07] dark:border-white/[0.08] active-scale transition-all cursor-pointer"
               >
                 <Menu className="w-4 h-4" strokeWidth={2} />
               </button>
@@ -187,20 +187,20 @@ export function TopAppBar({
           {/* Admin Role Status Card */}
           <div className={`p-3 rounded-xl border flex items-center justify-between gap-2 ${
             isAdmin
-              ? 'bg-[#111214] dark:bg-white text-white dark:text-[#0B0C0E] border-black/10 dark:border-white/10 shadow-xs'
-              : 'bg-[#EFEFF1] dark:bg-[#1C1D21] border-black/[0.07] dark:border-white/[0.08]'
+              ? 'bg-gradient-to-br from-[#ECBD56] to-[#111216] text-[#F7F6F3] border-gold/40 shadow-xs'
+              : 'bg-[#EAE8E2] dark:bg-[#1F2A3C] border-black/[0.07] dark:border-white/[0.08]'
           }`}>
             <div className="flex items-center gap-2.5 min-w-0">
               <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                isAdmin ? 'bg-white/20 dark:bg-black/10 text-current font-bold' : 'bg-black/5 dark:bg-white/5 text-[#6E6E73] dark:text-[#8E8E93]'
+                isAdmin ? 'bg-black/20 text-[#ECBD56] font-bold' : 'bg-black/5 dark:bg-white/5 text-[#555962] dark:text-[#9BA3AF]'
               }`}>
-                {isAdmin ? <ShieldCheck className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
+                {isAdmin ? <ShieldCheck className="w-4 h-4 text-[#ECBD56]" /> : <Lock className="w-4 h-4" />}
               </div>
               <div className="min-w-0">
-                <span className={`text-xs font-bold block truncate ${isAdmin ? 'text-current' : 'text-[#111214] dark:text-[#F5F5F7]'}`}>
+                <span className={`text-xs font-bold block truncate ${isAdmin ? 'text-[#F7F6F3]' : 'text-[#111216] dark:text-[#F7F6F3]'}`}>
                   {isAdmin ? 'Admin Mode (Kavipriyan)' : 'Standard Member View'}
                 </span>
-                <span className={`text-[10px] block truncate ${isAdmin ? 'opacity-80' : 'text-[#6E6E73] dark:text-[#8E8E93]'}`}>
+                <span className={`text-[10px] block truncate ${isAdmin ? 'text-white/80' : 'text-[#555962] dark:text-[#9BA3AF]'}`}>
                   {isAdmin
                     ? 'Full edit access: meals, attendance, Excel, members'
                     : 'Wash history, meal status & attendance enabled'}
@@ -212,7 +212,7 @@ export function TopAppBar({
               <button
                 type="button"
                 onClick={() => onToggleAdminMode && onToggleAdminMode(false)}
-                className="px-2.5 py-1 text-[10px] font-bold rounded-full bg-white text-[#111214] dark:bg-[#0B0C0E] dark:text-[#F5F5F7] flex-shrink-0 shadow-2xs active-scale cursor-pointer"
+                className="px-2.5 py-1 text-[10px] font-bold rounded-full bg-[#ECBD56] text-[#111216] flex-shrink-0 shadow-2xs active-scale cursor-pointer"
               >
                 Member View
               </button>
