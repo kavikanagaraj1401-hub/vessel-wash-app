@@ -34,6 +34,9 @@ import {
   getNextMemberSequence,
   isKavipriyan as isKavipriyanUtil,
   isSuryakumar,
+  isArun,
+  isTestMember,
+  isInactiveMember,
 } from '../logic/authUtils';
 import { supabaseService } from '../services/supabaseService';
 
@@ -154,9 +157,10 @@ export function MembersScreen({
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'active' | 'inactive' | 'admins'
 
   // Helpers to identify primary admin and delegated admins
-  const isKavipriyan = (m) => !isSuryakumar(m) && isKavipriyanUtil(m);
+  const isKavipriyan = (m) => !isSuryakumar(m) && !isArun(m) && isKavipriyanUtil(m);
   const isMemberAdmin = (m) =>
     !isSuryakumar(m) &&
+    !isArun(m) &&
     (isKavipriyan(m) || m?.role === 'primary_admin' || m?.role === 'admin' || (adminUserIds && adminUserIds.includes(m?.id)));
 
   // Add Member Form state
@@ -232,7 +236,11 @@ export function MembersScreen({
       memberType: newMemberType,
     });
 
-    const finalRole = isKavipriyan(trimmed) ? 'primary_admin' : (isSuryakumar(trimmed) ? 'member' : (isPrimaryAdmin && newRole === 'admin' ? 'admin' : 'member'));
+    const finalRole = isKavipriyan(trimmed)
+      ? 'primary_admin'
+      : ((isSuryakumar(trimmed) || isArun(trimmed))
+          ? 'member'
+          : (isPrimaryAdmin && newRole === 'admin' ? 'admin' : 'member'));
 
     if (finalRole === 'admin' && onToggleAdminRole) {
       onToggleAdminRole(seq.id, 'admin');
@@ -280,8 +288,8 @@ export function MembersScreen({
 
     onEditMember(editModal.member.id, trimmed, editMemberType);
 
-    // If role changed in edit modal, trigger role update - restricted solely to Primary Admin (Kavipriyan) and never for Suryakumar
-    if (isPrimaryAdmin && !isKavipriyan(editModal.member) && !isSuryakumar(editModal.member) && onToggleAdminRole) {
+    // If role changed in edit modal, trigger role update - restricted solely to Primary Admin (Kavipriyan) and never for Suryakumar/Arun
+    if (isPrimaryAdmin && !isKavipriyan(editModal.member) && !isSuryakumar(editModal.member) && !isArun(editModal.member) && onToggleAdminRole) {
       const currentlyAdmin = isMemberAdmin(editModal.member);
       if (editRole === 'admin' && !currentlyAdmin) {
         onToggleAdminRole(editModal.member.id, 'admin');
@@ -477,9 +485,12 @@ export function MembersScreen({
     }
   };
 
-  // Deduplicate members list to guarantee UI never shows duplicate entries
+  // Deduplicate members list to guarantee UI never shows duplicate, inactive, or test entries
   const deduplicatedMembersList = useMemo(() => {
-    return supabaseService.deduplicateMembers(members);
+    const cleaned = (Array.isArray(members) ? members : [])
+      .filter((m) => m && !isTestMember(m) && !isInactiveMember(m))
+      .map((m) => (isArun(m) ? { ...m, code: 'M6', role: 'member' } : m));
+    return supabaseService.deduplicateMembers(cleaned);
   }, [members]);
 
   // Filtered members calculation
@@ -1039,10 +1050,10 @@ export function MembersScreen({
               </button>
               <button
                 type="button"
-                disabled={!isPrimaryAdmin || adminUserIds.length >= 2 || isSuryakumar(newName)}
+                disabled={!isPrimaryAdmin || adminUserIds.length >= 2 || isSuryakumar(newName) || isArun(newName)}
                 onClick={() => setNewRole('admin')}
                 className={`py-2 px-3 rounded-full text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  !isPrimaryAdmin || adminUserIds.length >= 2 || isSuryakumar(newName)
+                  !isPrimaryAdmin || adminUserIds.length >= 2 || isSuryakumar(newName) || isArun(newName)
                     ? 'opacity-40 cursor-not-allowed bg-[#F5F7FA] dark:bg-[#16243B] text-[#94A3B8] border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]'
                     : newRole === 'admin'
                     ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] border-transparent shadow-xs'
@@ -1051,8 +1062,8 @@ export function MembersScreen({
                 title={
                   !isPrimaryAdmin
                     ? 'Only Primary Administrator (Kavipriyan) can designate admins'
-                    : isSuryakumar(newName)
-                    ? 'Suryakumar cannot be designated as Admin'
+                    : isSuryakumar(newName) || isArun(newName)
+                    ? 'Standard rotational members cannot be designated as Admin'
                     : adminUserIds.length >= 2
                     ? 'Max 2 admins reached'
                     : 'Designate as Co-Admin'
@@ -1194,7 +1205,7 @@ export function MembersScreen({
               <Crown className="w-4 h-4 text-amber-500 fill-current" />
               <span>Primary Administrator (Permanent Role)</span>
             </div>
-          ) : editModal.member && isSuryakumar(editModal.member) ? (
+          ) : editModal.member && (isSuryakumar(editModal.member) || isArun(editModal.member)) ? (
             <div className="p-3 rounded-[14px] bg-[#F5F7FA] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-xs text-[#475569] dark:text-[#94A3B8] font-semibold flex items-center gap-2">
               <User className="w-4 h-4 text-[#0F172A] dark:text-[#F8FAFC]" />
               <span>Standard Member (Permanent in Rotation)</span>

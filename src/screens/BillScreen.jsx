@@ -22,6 +22,14 @@ import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { Modal } from '../components/common/Modal';
 import { Button } from '../components/common/Button';
+import {
+  ARUN_MEMBER_ID,
+  isArun,
+  isArunEmail,
+  isTestMember,
+  isInactiveMember,
+  getCanonicalMemberKey,
+} from '../logic/authUtils';
 
 /**
  * Format date-time for datetime-local input (YYYY-MM-DDTHH:mm)
@@ -709,15 +717,81 @@ export function BillScreen({
   onDeleteBill,
   todayDateStr = '',
 }) {
+  // Active household members (excluding inactive/test rows, normalizing Arun M6)
+  const activeRosterMembers = useMemo(() => {
+    return (Array.isArray(members) ? members : [])
+      .filter(m => m && !isTestMember(m) && !isInactiveMember(m))
+      .map(m => (isArun(m) ? { ...m, id: ARUN_MEMBER_ID, name: 'Arun', code: 'M6' } : m));
+  }, [members]);
+
+  // Resolved logged-in member (guarantees Arun maps to ID 27c7a36b-6ebc-4065-a297-fd6946d35565 and badge M6)
+  const resolvedCurrentMember = useMemo(() => {
+    const emailLower = (userEmail || currentMember?.email || '').toLowerCase().trim();
+    const curKey = getCanonicalMemberKey(currentMember) || (emailLower ? getCanonicalMemberKey(emailLower) : null);
+    const matched = activeRosterMembers.find(
+      m =>
+        (currentMember?.id && String(m.id).toLowerCase() === String(currentMember.id).toLowerCase()) ||
+        (curKey && getCanonicalMemberKey(m) === curKey) ||
+        (emailLower && m.email && m.email.toLowerCase() === emailLower)
+    );
+    if (matched) return matched;
+    if (isArun(currentMember) || isArunEmail(emailLower)) {
+      return {
+        ...(currentMember || {}),
+        id: ARUN_MEMBER_ID,
+        name: 'Arun',
+        code: 'M6',
+        email: emailLower || 'arun@vesselwash.app',
+      };
+    }
+    return currentMember;
+  }, [activeRosterMembers, currentMember, userEmail]);
+
+  // Normalize bill payer metadata against active household roster so M6 badge always resolves cleanly
+  const normalizedBills = useMemo(() => {
+    return (Array.isArray(bills) ? bills : []).map(bill => {
+      if (!bill) return bill;
+      const bKey =
+        getCanonicalMemberKey(bill.paidByMemberId) ||
+        getCanonicalMemberKey(bill.paidByMemberCode) ||
+        getCanonicalMemberKey(bill.paidByMemberName) ||
+        getCanonicalMemberKey(bill.creatorEmail) ||
+        getCanonicalMemberKey(bill.createdBy);
+      const matched = activeRosterMembers.find(
+        m =>
+          (bill.paidByMemberId && String(m.id).toLowerCase() === String(bill.paidByMemberId).toLowerCase()) ||
+          (bKey && getCanonicalMemberKey(m) === bKey)
+      );
+      if (matched) {
+        return {
+          ...bill,
+          paidByMemberId: matched.id,
+          paidByMemberName: matched.name || bill.paidByMemberName,
+          paidByMemberCode: matched.code || bill.paidByMemberCode,
+        };
+      }
+      if (bKey === 'm6') {
+        return {
+          ...bill,
+          paidByMemberId: ARUN_MEMBER_ID,
+          paidByMemberName: 'Arun',
+          paidByMemberCode: 'M6',
+        };
+      }
+      return bill;
+    });
+  }, [bills, activeRosterMembers]);
+
   // 1. Creator Scoping & Verification (Only creator can see and delete)
   const isCreator = (bill) => {
     if (!bill) return false;
-    if (!currentMember && !userEmail) return true;
+    if (!resolvedCurrentMember && !userEmail) return true;
 
-    const curId = currentMember?.id ? String(currentMember.id).toLowerCase().trim() : '';
-    const curName = currentMember?.name ? currentMember.name.toLowerCase().trim() : '';
-    const curEmail = (userEmail || currentMember?.email || '').toLowerCase().trim();
+    const curId = resolvedCurrentMember?.id ? String(resolvedCurrentMember.id).toLowerCase().trim() : '';
+    const curName = resolvedCurrentMember?.name ? resolvedCurrentMember.name.toLowerCase().trim() : '';
+    const curEmail = (userEmail || resolvedCurrentMember?.email || '').toLowerCase().trim();
     const curPrefix = curEmail ? curEmail.split('@')[0] : '';
+    const curCanonical = getCanonicalMemberKey(resolvedCurrentMember) || (curEmail ? getCanonicalMemberKey(curEmail) : null);
 
     const billCreatedBy = bill.createdBy ? String(bill.createdBy).toLowerCase().trim() : '';
     const billCreatorEmail = bill.creatorEmail ? bill.creatorEmail.toLowerCase().trim() : '';
@@ -725,9 +799,16 @@ export function BillScreen({
     const billPaidById = bill.paidByMemberId ? String(bill.paidByMemberId).toLowerCase().trim() : '';
     const billPaidByName = bill.paidByMemberName ? bill.paidByMemberName.toLowerCase().trim() : '';
 
-    const curCode = currentMember?.code ? String(currentMember.code).toLowerCase().trim() : '';
+    const curCode = resolvedCurrentMember?.code ? String(resolvedCurrentMember.code).toLowerCase().trim() : '';
     const billPaidByCode = bill.paidByMemberCode ? String(bill.paidByMemberCode).toLowerCase().trim() : '';
+    const billCanonical =
+      getCanonicalMemberKey(billPaidById) ||
+      getCanonicalMemberKey(billCreatedBy) ||
+      getCanonicalMemberKey(billCreatorEmail) ||
+      getCanonicalMemberKey(billPaidByCode) ||
+      getCanonicalMemberKey(billPaidByName);
 
+    if (curCanonical && billCanonical && curCanonical === billCanonical) return true;
     if (curId && billCreatedBy && (curId === billCreatedBy || billCreatedBy.includes(curId) || curId.includes(billCreatedBy))) return true;
     if (curCode && billPaidByCode && curCode === billPaidByCode) return true;
     if (curEmail && billCreatorEmail && curEmail === billCreatorEmail) return true;
@@ -741,8 +822,8 @@ export function BillScreen({
 
   // Strictly filter bills created by the logged-in user
   const userBills = useMemo(() => {
-    return bills.filter(isCreator);
-  }, [bills, currentMember, userEmail]);
+    return normalizedBills.filter(isCreator);
+  }, [normalizedBills, resolvedCurrentMember, userEmail]);
 
   // 2. Strict LIFO Sorting (newest at top)
   const lifoBills = useMemo(() => {
@@ -934,9 +1015,9 @@ export function BillScreen({
       if (onSaveBill) {
         await onSaveBill({
           billDateTime,
-          paidByMemberId: currentMember?.id || 'm1',
-          paidByMemberName: currentMember?.name || 'Member',
-          paidByMemberCode: currentMember?.code || 'M1',
+          paidByMemberId: resolvedCurrentMember?.id || 'm1',
+          paidByMemberName: resolvedCurrentMember?.name || 'Member',
+          paidByMemberCode: resolvedCurrentMember?.code || 'M1',
           expenseType: expenseType.trim(),
           lineItems: formattedItems,
           totalAmount,
@@ -1173,7 +1254,7 @@ export function BillScreen({
       // 1. Cover Page (Page 1) with consolidated sum breakdown formula
       renderReportCoverPage(doc, {
         bills: matchingReportBills,
-        currentMember,
+        currentMember: resolvedCurrentMember,
         dateRangeStr: reportDateRangeLabel,
         totalAmount: reportTotalSum,
         formulaStr: consolidatedFormulaStr,
@@ -1259,7 +1340,7 @@ export function BillScreen({
         const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
         const shareData = {
           title: `Consolidated Expense Report (${reportDateRangeLabel})`,
-          text: `Consolidated Expense Report (${reportDateRangeLabel}) • Total: ₹${Number(reportTotalSum).toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${matchingReportBills.length} receipts) - Paid by ${currentMember?.name}`,
+          text: `Consolidated Expense Report (${reportDateRangeLabel}) • Total: ₹${Number(reportTotalSum).toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${matchingReportBills.length} receipts) - Paid by ${resolvedCurrentMember?.name}`,
         };
         if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
           await navigator.share({ ...shareData, files: [pdfFile] });
@@ -1542,9 +1623,9 @@ export function BillScreen({
                     <p className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                       Paid by{' '}
                       <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                        {bill.paidByMemberName || currentMember?.name}
+                        {bill.paidByMemberName || resolvedCurrentMember?.name}
                       </span>
-                      {bill.paidByMemberCode ? ` (${bill.paidByMemberCode})` : ''}
+                      {(bill.paidByMemberCode || resolvedCurrentMember?.code) ? ` (${bill.paidByMemberCode || resolvedCurrentMember?.code})` : ''}
                     </p>
                   </div>
 
@@ -1723,7 +1804,7 @@ export function BillScreen({
             </label>
             <div className="w-full h-10 px-3.5 flex items-center justify-between text-xs bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-[14px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
               <span className="font-bold">
-                {currentMember?.name || 'Member'} {currentMember?.code ? `(${currentMember.code})` : ''}
+                {resolvedCurrentMember?.name || 'Member'} {resolvedCurrentMember?.code ? `(${resolvedCurrentMember.code})` : ''}
               </span>
               <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#EBF1F8] dark:bg-[#16243B] text-[#0B1E38] dark:text-[#F8FAFC] border border-[#DCE6F2] dark:border-[rgba(148,184,232,0.2)]">
                 Logged In User
@@ -2026,7 +2107,7 @@ export function BillScreen({
             <div className="flex items-center justify-between text-xs">
               <span className="text-[#475569] dark:text-[#94A3B8]">Paid By (User):</span>
               <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                {currentMember?.name || 'User'} {currentMember?.code ? `(${currentMember.code})` : ''}
+                {resolvedCurrentMember?.name || 'User'} {resolvedCurrentMember?.code ? `(${resolvedCurrentMember.code})` : ''}
               </span>
             </div>
 

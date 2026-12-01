@@ -219,16 +219,96 @@ export function getNextMemberSequence(members = []) {
   };
 }
 
+export const ARUN_MEMBER_ID = '27c7a36b-6ebc-4065-a297-fd6946d35565';
+
+/**
+ * Checks whether the email belongs to Arun (M6).
+ *
+ * @param {string} email
+ * @returns {boolean}
+ */
+export function isArunEmail(email = '') {
+  if (!email || typeof email !== 'string') return false;
+  const lower = email.toLowerCase().trim();
+  const prefix = lower.split('@')[0] || '';
+  return (
+    lower === 'arun@vesselwash.app' ||
+    prefix === 'arun' ||
+    prefix.startsWith('arun.') ||
+    prefix.startsWith('arun_') ||
+    prefix.startsWith('arun-')
+  );
+}
+
+/**
+ * Checks whether the member, id, or email belongs to Arun (M6).
+ *
+ * @param {object|string} target
+ * @returns {boolean}
+ */
+export function isArun(target) {
+  if (!target) return false;
+  if (typeof target === 'string') {
+    const s = target.toLowerCase().trim();
+    return (
+      s === 'm6' ||
+      s === ARUN_MEMBER_ID ||
+      isArunEmail(s) ||
+      /\barun\b/i.test(s)
+    );
+  }
+  const name = String(target.name || target.full_name || '').toLowerCase().trim();
+  const email = String(target.email || '').toLowerCase().trim();
+  const id = String(target.id || '').toLowerCase().trim();
+  const code = String(target.code || '').toLowerCase().trim();
+  return (
+    id === ARUN_MEMBER_ID ||
+    id === 'm6' ||
+    code === 'm6' ||
+    isArunEmail(email) ||
+    /\barun\b/i.test(name)
+  );
+}
+
+/**
+ * Identifies test/placeholder entries that should never appear in active rosters.
+ *
+ * @param {object} member
+ * @returns {boolean}
+ */
+export function isTestMember(member) {
+  if (!member || typeof member !== 'object') return true;
+  const name = String(member.name || member.full_name || '').trim();
+  const email = String(member.email || '').trim().toLowerCase();
+  if (/\btest\b|\bdummy\b|\bsample\b/i.test(name)) return true;
+  if (/^test([._\-+@]|$)/i.test(email)) return true;
+  return false;
+}
+
+/**
+ * Checks if a member record is marked inactive / soft-deleted.
+ *
+ * @param {object} member
+ * @returns {boolean}
+ */
+export function isInactiveMember(member) {
+  if (!member || typeof member !== 'object') return true;
+  if (member.is_active === false) return true;
+  const st = String(member.status || '').toLowerCase().trim();
+  return st === 'inactive' || st === 'deleted';
+}
+
 export const CORE_MEMBER_DEFS = [
-  { key: 'm1', code: 'M1', name: 'Kavipriyan', rotation_order: 1, role: 'primary_admin' },
-  { key: 'm2', code: 'M2', name: 'Marudhu', rotation_order: 2, role: 'member' },
-  { key: 'm3', code: 'M3', name: 'Suryakumar', rotation_order: 3, role: 'member' },
-  { key: 'm4', code: 'M4', name: 'Ponneelan', rotation_order: 4, role: 'member' },
-  { key: 'm5', code: 'M5', name: 'Perumal', rotation_order: 5, role: 'member' },
+  { key: 'm1', code: 'M1', name: 'Kavipriyan', email: 'kavipriyan@vesselwash.app', rotation_order: 1, role: 'primary_admin' },
+  { key: 'm2', code: 'M2', name: 'Marudhu', email: 'marudhu@vesselwash.app', rotation_order: 2, role: 'member' },
+  { key: 'm3', code: 'M3', name: 'Suryakumar', email: 'suryakumar@vesselwash.app', rotation_order: 3, role: 'member' },
+  { key: 'm4', code: 'M4', name: 'Ponneelan', email: 'ponneelan@vesselwash.app', rotation_order: 4, role: 'member' },
+  { key: 'm5', code: 'M5', name: 'Perumal', email: 'perumal@vesselwash.app', rotation_order: 5, role: 'member' },
+  { key: 'm6', id: ARUN_MEMBER_ID, code: 'M6', name: 'Arun', email: 'arun@vesselwash.app', rotation_order: 6, role: 'member' },
 ];
 
 /**
- * Resolves a member object to its canonical cycle key ('m1'..'m5') by name first, then code/id.
+ * Resolves a member object to its canonical cycle key ('m1'..'m6') by name/id/email/code.
  */
 export function getCanonicalMemberKey(member) {
   if (!member) return null;
@@ -239,20 +319,24 @@ export function getCanonicalMemberKey(member) {
     if (s.includes('surya')) return 'm3';
     if (s.includes('ponneelan') || s.includes('ponnelan')) return 'm4';
     if (s.includes('perumal')) return 'm5';
-    if (['m1', 'm2', 'm3', 'm4', 'm5'].includes(s)) return s;
+    if (s === ARUN_MEMBER_ID || isArunEmail(s) || /\barun\b/i.test(s)) return 'm6';
+    if (['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].includes(s)) return s;
     return null;
   }
   const name = String(member.name || member.full_name || '').toLowerCase().trim();
+  const email = String(member.email || '').toLowerCase().trim();
+  const id = String(member.id || '').toLowerCase().trim();
+  const code = String(member.code || '').toLowerCase().trim();
+
   if (name.includes('kavipriyan') || name.startsWith('kavi')) return 'm1';
   if (name.includes('marudhu')) return 'm2';
   if (name.includes('surya')) return 'm3';
   if (name.includes('ponneelan') || name.includes('ponnelan')) return 'm4';
   if (name.includes('perumal')) return 'm5';
+  if (id === ARUN_MEMBER_ID || isArunEmail(email) || /\barun\b/i.test(name)) return 'm6';
 
-  const code = String(member.code || '').toLowerCase().trim();
-  if (['m1', 'm2', 'm3', 'm4', 'm5'].includes(code)) return code;
-  const id = String(member.id || '').toLowerCase().trim();
-  if (['m1', 'm2', 'm3', 'm4', 'm5'].includes(id)) return id;
+  if (['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].includes(code)) return code;
+  if (['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].includes(id)) return id;
   return null;
 }
 

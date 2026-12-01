@@ -10,7 +10,20 @@ import { HistoryScreen } from './screens/HistoryScreen';
 import { MembersScreen } from './screens/MembersScreen';
 import { BillScreen } from './screens/BillScreen';
 import { AuthScreen } from './components/auth/AuthScreen';
-import { extractNameFromEmail, extractUsername, isKavipriyanEmail, isKavipriyan, isSuryakumar, isSuryakumarEmail, getNextMemberSequence } from './logic/authUtils';
+import {
+  extractNameFromEmail,
+  extractUsername,
+  isKavipriyanEmail,
+  isKavipriyan,
+  isSuryakumar,
+  isSuryakumarEmail,
+  isArun,
+  isArunEmail,
+  isTestMember,
+  isInactiveMember,
+  ARUN_MEMBER_ID,
+  getNextMemberSequence,
+} from './logic/authUtils';
 
 import { storage, INITIAL_MEMBERS, INITIAL_ATTENDANCE_LOGS, ensureVerifiedHistoricalLogs } from './logic/storage';
 import { logActivityAction as defaultLogActivityAction, safeLogActivity } from './logic/activityLogger';
@@ -288,6 +301,7 @@ export default function App() {
     } else if (table === 'members') {
       if (payload.eventType === 'INSERT') {
         const m = payload.new;
+        if (isTestMember(m) || isInactiveMember(m)) return;
         setMembers(prev => {
           const matchIndex = prev.findIndex(
             existing =>
@@ -297,12 +311,13 @@ export default function App() {
                 existing.name.trim().toLowerCase() === m.full_name.trim().toLowerCase())
           );
           const mappedMember = {
-            id: m.id,
+            id: isArun(m) ? ARUN_MEMBER_ID : m.id,
             name: m.full_name || m.name,
-            code: m.code || (matchIndex !== -1 ? prev[matchIndex].code : `M${m.rotation_order || prev.length + 1}`),
+            code: isArun(m) ? 'M6' : (m.code || (matchIndex !== -1 ? prev[matchIndex].code : `M${m.rotation_order || prev.length + 1}`)),
             email: m.email || (matchIndex !== -1 ? prev[matchIndex].email : null),
-            role: m.role || (matchIndex !== -1 ? prev[matchIndex].role : 'member'),
+            role: isKavipriyan(m) ? 'primary_admin' : ((isSuryakumar(m) || isArun(m)) ? 'member' : (m.role || (matchIndex !== -1 ? prev[matchIndex].role : 'member'))),
             status: m.is_active !== undefined ? (m.is_active ? 'active' : 'inactive') : (m.status || 'active'),
+            rotation_order: isArun(m) ? 6 : (m.rotation_order || (matchIndex !== -1 ? prev[matchIndex].rotation_order : prev.length + 1)),
             createdAt: m.created_at || new Date().toISOString(),
             updatedAt: m.updated_at || new Date().toISOString(),
           };
@@ -316,26 +331,31 @@ export default function App() {
       } else if (payload.eventType === 'UPDATE') {
         const m = payload.new;
         setMembers(prev =>
-          prev.map(existing => {
-            const isMatch =
-              existing.id === m.id ||
-              (existing.name &&
-                m.full_name &&
-                existing.name.trim().toLowerCase() === m.full_name.trim().toLowerCase());
-            if (!isMatch) return existing;
-            return {
-              ...existing,
-              id: m.id || existing.id,
-              name: m.full_name || m.name || existing.name,
-              email: m.email !== undefined ? m.email : existing.email,
-              role: m.role || existing.role || 'member',
-              status:
-                m.is_active !== undefined
-                  ? (m.is_active ? 'active' : 'inactive')
-                  : (m.status || existing.status),
-              updatedAt: m.updated_at || new Date().toISOString(),
-            };
-          })
+          supabaseService.deduplicateMembers(
+            prev.map(existing => {
+              const isMatch =
+                existing.id === m.id ||
+                (existing.name &&
+                  m.full_name &&
+                  existing.name.trim().toLowerCase() === m.full_name.trim().toLowerCase());
+              if (!isMatch) return existing;
+              const nextObj = {
+                ...existing,
+                id: isArun(m) ? ARUN_MEMBER_ID : (m.id || existing.id),
+                name: m.full_name || m.name || existing.name,
+                code: isArun(m) ? 'M6' : (m.code || existing.code),
+                email: m.email !== undefined ? m.email : existing.email,
+                role: isKavipriyan(m) ? 'primary_admin' : ((isSuryakumar(m) || isArun(m)) ? 'member' : (m.role || existing.role || 'member')),
+                status:
+                  m.is_active !== undefined
+                    ? (m.is_active ? 'active' : 'inactive')
+                    : (m.status || existing.status),
+                rotation_order: isArun(m) ? 6 : (m.rotation_order || existing.rotation_order),
+                updatedAt: m.updated_at || new Date().toISOString(),
+              };
+              return nextObj;
+            })
+          )
         );
       } else if (payload.eventType === 'DELETE') {
         const m = payload.old;
@@ -353,7 +373,7 @@ export default function App() {
       } else if (key === 'initial_queue' && Array.isArray(val)) {
         setInitialQueue(val);
       } else if (key === 'admin_user_ids' && Array.isArray(val)) {
-        const cleanAdmins = ['m1', ...val.filter(id => id !== 'm1' && !isSuryakumar(id))].slice(0, 2);
+        const cleanAdmins = ['m1', ...val.filter(id => id !== 'm1' && !isSuryakumar(id) && !isArun(id))].slice(0, 2);
         setAdminUserIds(cleanAdmins);
         storage.saveAdminUserIds(cleanAdmins);
       } else if (key === 'attendance_logs' && Array.isArray(val)) {
@@ -418,7 +438,7 @@ export default function App() {
             const combined = supabaseService.deduplicateMembers([...remote.members, ...localMembers]);
             const normalized = combined.map(m => {
               if (isKavipriyan(m)) return { ...m, role: 'primary_admin' };
-              if (isSuryakumar(m)) return { ...m, role: 'member' };
+              if (isSuryakumar(m) || isArun(m)) return { ...m, role: 'member' };
               return m;
             });
             setMembers(normalized);
@@ -471,7 +491,7 @@ export default function App() {
             setInitialQueue(remote.initialQueue);
           }
           if (remote.adminUserIds && Array.isArray(remote.adminUserIds)) {
-            const cleanAdmins = ['m1', ...remote.adminUserIds.filter(id => id !== 'm1' && !isSuryakumar(id))].slice(0, 2);
+            const cleanAdmins = ['m1', ...remote.adminUserIds.filter(id => id !== 'm1' && !isSuryakumar(id) && !isArun(id))].slice(0, 2);
             setAdminUserIds(cleanAdmins);
             storage.saveAdminUserIds(cleanAdmins);
           }
@@ -760,6 +780,7 @@ export default function App() {
       return members.find(
         m =>
           (m.email && m.email.toLowerCase() === emailLower) ||
+          (isArunEmail(emailLower) && isArun(m)) ||
           (m.name && m.name.toLowerCase() === extractedLower) ||
           (m.email && m.email.split('@')[0].toLowerCase() === extractedLower)
       );
@@ -771,16 +792,28 @@ export default function App() {
   const userName = loggedInMember?.name || extractedUserName || 'Kavipriyan';
 
   // Role Access Control: Fetch role from members table. If role === 'admin' or 'primary_admin', unlock admin settings.
-  // Kavipriyan (M1) is permanent sole Primary Admin. Suryakumar is strictly standard Member (never admin or primary admin).
+  // Kavipriyan (M1) is permanent sole Primary Admin. Suryakumar (M3) & Arun (M6) are strictly standard Members.
   const isPrimaryAdmin = useMemo(() => {
-    if (isSuryakumar(loggedInMember) || (userEmail && isSuryakumarEmail(userEmail))) return false;
+    if (
+      isSuryakumar(loggedInMember) ||
+      isArun(loggedInMember) ||
+      (userEmail && (isSuryakumarEmail(userEmail) || isArunEmail(userEmail)))
+    ) {
+      return false;
+    }
     return isUserKavipriyan || isKavipriyan(loggedInMember);
   }, [isUserKavipriyan, loggedInMember, userEmail]);
 
   const isAdmin = useMemo(() => {
     if (!isAdminMode) return false;
-    // Suryakumar is strictly a regular member - never an admin or primary admin
-    if (isSuryakumar(loggedInMember) || (userEmail && isSuryakumarEmail(userEmail))) return false;
+    // Suryakumar (M3) and Arun (M6) are strictly regular members - never admin or primary admin
+    if (
+      isSuryakumar(loggedInMember) ||
+      isArun(loggedInMember) ||
+      (userEmail && (isSuryakumarEmail(userEmail) || isArunEmail(userEmail)))
+    ) {
+      return false;
+    }
     if (isPrimaryAdmin) return true;
     if (dbUserRole === 'admin' || dbUserRole === 'primary_admin') return true;
     if (loggedInMember?.role === 'admin' || loggedInMember?.role === 'primary_admin') return true;
@@ -791,6 +824,15 @@ export default function App() {
   // Current logged in member representation for activity attribution
   const currentMember = useMemo(() => {
     if (loggedInMember) return loggedInMember;
+    if (userEmail && isArunEmail(userEmail)) {
+      return {
+        id: ARUN_MEMBER_ID,
+        name: 'Arun',
+        code: 'M6',
+        email: userEmail.toLowerCase().trim(),
+        role: 'member',
+      };
+    }
     if (isAdmin) {
       return {
         id: 'm1',
@@ -931,9 +973,9 @@ export default function App() {
       return;
     }
 
-    // Suryakumar is strictly a regular Member and can never be promoted to Admin
-    if (isSuryakumar(target)) {
-      alert('Suryakumar is designated as a standard Member and cannot be promoted to Admin.');
+    // Suryakumar and Arun are strictly regular Members and can never be promoted to Admin
+    if (isSuryakumar(target) || isArun(target)) {
+      alert(`${target.name || 'This member'} is designated as a standard Member and cannot be promoted to Admin.`);
       return;
     }
 
@@ -950,8 +992,8 @@ export default function App() {
       ? (adminUserIds.includes(targetMemberId) ? adminUserIds : [...adminUserIds, targetMemberId])
       : adminUserIds.filter(id => id !== targetMemberId);
 
-    // Sanitize to always guarantee Kavipriyan is present and Suryakumar is never present
-    const cleanAdminIds = ['m1', ...updatedAdminIds.filter(id => id !== 'm1' && !isSuryakumar(id))].slice(0, 2);
+    // Sanitize to always guarantee Kavipriyan is present and Suryakumar & Arun are never present
+    const cleanAdminIds = ['m1', ...updatedAdminIds.filter(id => id !== 'm1' && !isSuryakumar(id) && !isArun(id))].slice(0, 2);
 
     setAdminUserIds(cleanAdminIds);
     storage.saveAdminUserIds(cleanAdminIds);
@@ -959,7 +1001,7 @@ export default function App() {
     // 1. Update local members state with new role
     const updatedMembers = members.map(m => {
       if (isKavipriyan(m)) return { ...m, role: 'primary_admin' };
-      if (isSuryakumar(m)) return { ...m, role: 'member' };
+      if (isSuryakumar(m) || isArun(m)) return { ...m, role: 'member' };
       return m.id === targetMemberId ? { ...m, role: newRole } : m;
     });
     setMembers(updatedMembers);
@@ -1352,7 +1394,7 @@ export default function App() {
       m.id === id ? {
         ...m,
         name: newName,
-        role: isKavipriyan(m) ? 'primary_admin' : (isSuryakumar(m) ? 'member' : m.role),
+        role: isKavipriyan(m) ? 'primary_admin' : ((isSuryakumar(m) || isArun(m)) ? 'member' : m.role),
         ...(newMemberType ? { memberType: newMemberType } : {}),
         updatedAt: new Date().toISOString()
       } : m
@@ -1622,7 +1664,7 @@ export default function App() {
     }
   }, [currentMember, logActivityAction]);
 
-  const activeMembers = members.filter(m => m.status === 'active');
+  const activeMembers = members.filter(m => m && !isTestMember(m) && !isInactiveMember(m) && m.status === 'active');
 
   // 1. Initial Session Loading Indicator
   if (authLoading) {

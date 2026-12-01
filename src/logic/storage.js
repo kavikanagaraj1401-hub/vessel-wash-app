@@ -2,7 +2,16 @@
  * LocalStorage and Data Persistence for Vessel Washing App
  * Seeded with source of truth data from `new_vessel_washing_rotation(Timetable).csv`
  */
-import { isKavipriyan, isSuryakumar, getCanonicalMemberKey, CORE_MEMBER_DEFS } from './authUtils.js';
+import {
+  isKavipriyan,
+  isSuryakumar,
+  isArun,
+  isTestMember,
+  isInactiveMember,
+  getCanonicalMemberKey,
+  ARUN_MEMBER_ID,
+  CORE_MEMBER_DEFS,
+} from './authUtils.js';
 
 export const INITIAL_MEMBERS = [
   {
@@ -64,6 +73,19 @@ export const INITIAL_MEMBERS = [
     email: 'perumal@vesselwash.app',
     role: 'member',
     rotation_order: 5,
+    has_login_set: true,
+    status: 'active',
+    memberType: 'permanent',
+    createdAt: '2026-09-01T00:00:00.000Z',
+    updatedAt: '2026-09-01T00:00:00.000Z',
+  },
+  {
+    id: ARUN_MEMBER_ID,
+    code: 'M6',
+    name: 'Arun',
+    email: 'arun@vesselwash.app',
+    role: 'member',
+    rotation_order: 6,
     has_login_set: true,
     status: 'active',
     memberType: 'permanent',
@@ -456,8 +478,8 @@ export const storage = {
       const data = localStorage.getItem(STORAGE_KEYS.ADMIN_IDS);
       const parsed = data ? JSON.parse(data) : ['m1'];
       const arr = Array.isArray(parsed) ? parsed : ['m1'];
-      // Enforce Kavipriyan (m1) is permanent Primary Admin, and Suryakumar is strictly standard member
-      const clean = ['m1', ...arr.filter(id => id !== 'm1' && !isSuryakumar(id))].slice(0, 2);
+      // Enforce Kavipriyan (m1) is permanent Primary Admin; Suryakumar and Arun are strictly standard members
+      const clean = ['m1', ...arr.filter(id => id !== 'm1' && !isSuryakumar(id) && !isArun(id))].slice(0, 2);
       return clean;
     } catch (e) {
       return ['m1'];
@@ -467,7 +489,7 @@ export const storage = {
     try {
       if (typeof localStorage === 'undefined') return;
       const arr = Array.isArray(adminIds) ? adminIds : ['m1'];
-      const clean = ['m1', ...arr.filter(id => id !== 'm1' && !isSuryakumar(id))].slice(0, 2);
+      const clean = ['m1', ...arr.filter(id => id !== 'm1' && !isSuryakumar(id) && !isArun(id))].slice(0, 2);
       localStorage.setItem(STORAGE_KEYS.ADMIN_IDS, JSON.stringify(clean));
     } catch (e) {
       // ignore
@@ -613,24 +635,45 @@ function normalizeStoredMembers(list) {
   if (!Array.isArray(list) || list.length === 0) return INITIAL_MEMBERS;
   const defByKey = new Map(CORE_MEMBER_DEFS.map(d => [d.key, d]));
 
-  return list
-    .filter(m => m && !(m.id === 'm6' && String(m.email || '').toLowerCase() === 'arun@vesselwash.app'))
-    .map(m => {
-      const cKey = getCanonicalMemberKey(m);
-      const def = cKey ? defByKey.get(cKey) : null;
-      const normalizedRole = isKavipriyan(m) ? 'primary_admin' : (isSuryakumar(m) ? 'member' : m.role);
-      if (def) {
-        return {
-          ...m,
-          id: m.id === 'm3' || m.id === 'm5' ? def.key : m.id,
-          code: def.code,
-          name: def.name,
-          rotation_order: def.rotation_order,
-          role: normalizedRole,
-        };
-      }
-      return { ...m, role: normalizedRole };
-    });
+  const filtered = list.filter(m => m && !isTestMember(m) && !isInactiveMember(m));
+  const merged = [...filtered];
+
+  INITIAL_MEMBERS.forEach(seedMem => {
+    const seedKey = getCanonicalMemberKey(seedMem);
+    const exists = merged.some(m => (seedKey && getCanonicalMemberKey(m) === seedKey));
+    if (!exists) {
+      merged.push({ ...seedMem });
+    }
+  });
+
+  const seenKeys = new Set();
+  const normalized = [];
+
+  for (const m of merged) {
+    const cKey = getCanonicalMemberKey(m);
+    if (cKey) {
+      if (seenKeys.has(cKey)) continue;
+      seenKeys.add(cKey);
+    }
+    const def = cKey ? defByKey.get(cKey) : null;
+    const normalizedRole = isKavipriyan(m) ? 'primary_admin' : ((isSuryakumar(m) || isArun(m)) ? 'member' : m.role);
+    if (def) {
+      normalized.push({
+        ...m,
+        id: def.id ? def.id : (m.id === 'm3' || m.id === 'm5' ? def.key : (m.id || def.key)),
+        code: def.code,
+        name: def.name,
+        email: m.email || def.email || null,
+        rotation_order: def.rotation_order,
+        role: normalizedRole,
+        status: 'active',
+      });
+    } else {
+      normalized.push({ ...m, role: normalizedRole });
+    }
+  }
+
+  return normalized.sort((a, b) => (a.rotation_order || 999) - (b.rotation_order || 999));
 }
 
 const VERIFIED_HISTORICAL_SLOTS = [

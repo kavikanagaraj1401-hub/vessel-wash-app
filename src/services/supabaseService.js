@@ -5,27 +5,36 @@ import {
   isKavipriyan,
   isSuryakumar,
   isSuryakumarEmail,
+  isArun,
+  isArunEmail,
+  isTestMember,
+  isInactiveMember,
   getCanonicalMemberKey,
+  ARUN_MEMBER_ID,
   CORE_MEMBER_DEFS,
 } from '../logic/authUtils';
 
 const CANONICAL_CORE_SEED = [
-  { id: 'm1', name: 'Kavipriyan', email: 'kavipriyan@vesselwash.app', role: 'primary_admin', code: 'M1', status: 'active', rotation_order: 1, has_login_set: true },
-  { id: 'm2', name: 'Marudhu', email: 'marudhu@vesselwash.app', role: 'member', code: 'M2', status: 'active', rotation_order: 2, has_login_set: true },
-  { id: 'm3', name: 'Suryakumar', email: 'suryakumar@vesselwash.app', role: 'member', code: 'M3', status: 'active', rotation_order: 3, has_login_set: true },
-  { id: 'm4', name: 'Ponneelan', email: 'ponneelan@vesselwash.app', role: 'member', code: 'M4', status: 'active', rotation_order: 4, has_login_set: true },
-  { id: 'm5', name: 'Perumal', email: 'perumal@vesselwash.app', role: 'member', code: 'M5', status: 'active', rotation_order: 5, has_login_set: true },
+  { id: 'm1', name: 'Kavipriyan', email: 'kavipriyan@vesselwash.app', role: 'primary_admin', code: 'M1', status: 'active', rotation_order: 1, has_login_set: true, memberType: 'permanent' },
+  { id: 'm2', name: 'Marudhu', email: 'marudhu@vesselwash.app', role: 'member', code: 'M2', status: 'active', rotation_order: 2, has_login_set: true, memberType: 'permanent' },
+  { id: 'm3', name: 'Suryakumar', email: 'suryakumar@vesselwash.app', role: 'member', code: 'M3', status: 'active', rotation_order: 3, has_login_set: true, memberType: 'permanent' },
+  { id: 'm4', name: 'Ponneelan', email: 'ponneelan@vesselwash.app', role: 'member', code: 'M4', status: 'active', rotation_order: 4, has_login_set: true, memberType: 'permanent' },
+  { id: 'm5', name: 'Perumal', email: 'perumal@vesselwash.app', role: 'member', code: 'M5', status: 'active', rotation_order: 5, has_login_set: true, memberType: 'permanent' },
+  { id: ARUN_MEMBER_ID, name: 'Arun', email: 'arun@vesselwash.app', role: 'member', code: 'M6', status: 'active', rotation_order: 6, has_login_set: true, memberType: 'permanent' },
 ];
 
 const CORE_DEF_BY_KEY = new Map(CORE_MEMBER_DEFS.map(d => [d.key, d]));
 
 function normalizeCoreRoster(rawList = []) {
+  // Filter out inactive rows (is_active = false) and Test entries so only valid active household members remain
   const cleaned = (Array.isArray(rawList) ? rawList : [])
-    .filter(m => m && !(m.id === 'm6' && String(m.email || '').toLowerCase().trim() === 'arun@vesselwash.app'));
+    .filter(m => m && !isTestMember(m) && !isInactiveMember(m));
 
   CANONICAL_CORE_SEED.forEach(seedMem => {
+    const seedCanonical = getCanonicalMemberKey(seedMem);
     const exists = cleaned.some(
-      m => ((m.name || m.full_name) && (m.name || m.full_name).toLowerCase().trim() === seedMem.name.toLowerCase().trim()) ||
+      m => (seedCanonical && getCanonicalMemberKey(m) === seedCanonical) ||
+           ((m.name || m.full_name) && (m.name || m.full_name).toLowerCase().trim() === seedMem.name.toLowerCase().trim()) ||
            (m.email && seedMem.email && m.email.toLowerCase().trim() === seedMem.email.toLowerCase().trim())
     );
     if (!exists) {
@@ -37,12 +46,16 @@ function normalizeCoreRoster(rawList = []) {
     const cKey = getCanonicalMemberKey(m);
     const def = cKey ? CORE_DEF_BY_KEY.get(cKey) : null;
     if (!def) return m;
+    const assignedRole = isKavipriyan(m) ? 'primary_admin' : ((isSuryakumar(m) || isArun(m)) ? 'member' : (m.role || def.role));
     return {
       ...m,
-      id: (m.id === 'm3' || m.id === 'm5') ? def.key : (m.id || def.key),
+      id: def.id ? def.id : ((m.id === 'm3' || m.id === 'm5') ? def.key : (m.id || def.key)),
       code: def.code,
       name: def.name,
+      email: m.email || def.email || null,
       rotation_order: def.rotation_order,
+      role: assignedRole,
+      status: 'active',
     };
   });
 }
@@ -58,8 +71,8 @@ function normalizeCoreRoster(rawList = []) {
  */
 export const supabaseService = {
   /**
-   * Deduplicate a list of members uniquely by ID, email, and canonical full name.
-   * Prioritizes valid UUID records, non-null email addresses, and admin roles.
+   * Deduplicate a list of members uniquely by ID, email, canonical key, and canonical full name.
+   * Prioritizes valid UUID records, non-null email addresses, and strict Kavipriyan primary_admin lock.
    */
   deduplicateMembers(members = []) {
     if (!Array.isArray(members) || members.length === 0) return [];
@@ -67,11 +80,12 @@ export const supabaseService = {
     const result = [];
 
     for (const member of members) {
-      if (!member) continue;
+      if (!member || isTestMember(member) || isInactiveMember(member)) continue;
       const idKey = member.id ? String(member.id).toLowerCase() : null;
       const emailKey = member.email ? String(member.email).trim().toLowerCase() : null;
       const rawName = member.name || member.full_name || '';
       const nameKey = rawName.trim().toLowerCase();
+      const canonicalKey = getCanonicalMemberKey(member);
 
       // Check if this member matches any already processed member
       let foundIndex = -1;
@@ -81,32 +95,39 @@ export const supabaseService = {
         const itemEmail = item.email ? String(item.email).trim().toLowerCase() : null;
         const itemRawName = item.name || item.full_name || '';
         const itemName = itemRawName.trim().toLowerCase();
+        const itemCanonical = getCanonicalMemberKey(item);
 
         const idMatches = idKey && itemId && idKey === itemId;
         const emailMatches = emailKey && itemEmail && emailKey === itemEmail;
         const nameMatches = nameKey && itemName && nameKey === itemName;
+        const canonicalMatches = canonicalKey && itemCanonical && canonicalKey === itemCanonical;
 
-        if (idMatches || emailMatches || nameMatches) {
+        if (idMatches || emailMatches || nameMatches || canonicalMatches) {
           foundIndex = i;
           break;
         }
       }
 
       if (foundIndex !== -1) {
-        // Merge records, prioritizing UUID id, non-null email, admin role, and canonical name
+        // Merge records, prioritizing UUID id, non-null email, primary_admin lock, and canonical name
         const prev = result[foundIndex];
         const isPrevUuid = typeof prev.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(prev.id);
         const isCurrUuid = typeof member.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(member.id);
+        const mergedObj = { ...prev, ...member };
+        const enforcedRole = isKavipriyan(mergedObj)
+          ? 'primary_admin'
+          : ((isSuryakumar(mergedObj) || isArun(mergedObj))
+              ? 'member'
+              : ((prev.role === 'admin' || member.role === 'admin') ? 'admin' : (prev.role || member.role || 'member')));
 
         result[foundIndex] = {
-          ...prev,
-          ...member,
-          id: isPrevUuid ? prev.id : (isCurrUuid ? member.id : prev.id || member.id),
+          ...mergedObj,
+          id: isArun(mergedObj) ? ARUN_MEMBER_ID : (isPrevUuid ? prev.id : (isCurrUuid ? member.id : prev.id || member.id)),
           email: prev.email || member.email || null,
-          role: (prev.role === 'admin' || member.role === 'admin') ? 'admin' : (prev.role || member.role || 'member'),
+          role: enforcedRole,
           name: prev.name || member.name || prev.full_name || member.full_name,
           rotation_order: prev.rotation_order !== undefined ? prev.rotation_order : member.rotation_order,
-          code: prev.code || member.code,
+          code: isArun(mergedObj) ? 'M6' : (prev.code || member.code),
           status: (prev.status === 'active' || member.status === 'active') ? 'active' : (prev.status || member.status),
         };
       } else {
@@ -222,10 +243,10 @@ export const supabaseService = {
           : (m.has_login_set !== undefined ? Boolean(m.has_login_set) : Boolean(email && email.includes('@')));
 
         let assignedRole = m.role || match?.role || 'member';
-        // Enforce Kavipriyan is permanent Primary Admin, and Suryakumar is strictly standard member
+        // Enforce Kavipriyan is permanent Primary Admin, and Suryakumar & Arun are strictly standard members
         if (isKavipriyan(m)) {
           assignedRole = 'primary_admin';
-        } else if (isSuryakumar(m)) {
+        } else if (isSuryakumar(m) || isArun(m)) {
           assignedRole = 'member';
         }
 
@@ -397,7 +418,7 @@ export const supabaseService = {
         let assignedRole = m.role || match?.role || 'member';
         if (isKavipriyan(m)) {
           assignedRole = 'primary_admin';
-        } else if (isSuryakumar(m)) {
+        } else if (isSuryakumar(m) || isArun(m)) {
           assignedRole = 'member';
         }
 
@@ -833,6 +854,17 @@ export const supabaseService = {
           rotation_order: 3,
         };
       }
+      if (isArunEmail(cleanEmail)) {
+        return {
+          id: ARUN_MEMBER_ID,
+          full_name: 'Arun',
+          email: cleanEmail,
+          role: 'member',
+          code: 'M6',
+          is_active: true,
+          rotation_order: 6,
+        };
+      }
 
       const { data, error } = await supabase
         .from('members')
@@ -842,7 +874,7 @@ export const supabaseService = {
 
       if (!error && data) {
         if (isKavipriyan(data)) data.role = 'primary_admin';
-        else if (isSuryakumar(data)) data.role = 'member';
+        else if (isSuryakumar(data) || isArun(data)) data.role = 'member';
         return data;
       }
 
@@ -856,7 +888,7 @@ export const supabaseService = {
 
       if (fallbackData) {
         if (isKavipriyan(fallbackData)) fallbackData.role = 'primary_admin';
-        else if (isSuryakumar(fallbackData)) fallbackData.role = 'member';
+        else if (isSuryakumar(fallbackData) || isArun(fallbackData)) fallbackData.role = 'member';
         return fallbackData;
       }
 

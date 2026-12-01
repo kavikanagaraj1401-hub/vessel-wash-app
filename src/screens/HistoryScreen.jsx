@@ -24,6 +24,7 @@ import {
 import { getTodayDateStr, ensureMultiYearCoverage } from '../logic/dateUtils';
 import { assignSlot, assignLunchPair } from '../logic/rotationEngine';
 import { ensureVerifiedHistoricalLogs } from '../logic/storage';
+import { ARUN_MEMBER_ID, isArun, isTestMember, isInactiveMember } from '../logic/authUtils';
 import { supabase } from '../services/supabaseClient';
 import { supabaseService } from '../services/supabaseService';
 import { useTheme } from '../context/ThemeContext';
@@ -109,15 +110,15 @@ function normalizeActivityRow(row, memberMap, members = []) {
   for (let idx = 0; idx < entriesCount; idx++) {
     const rawId = washerIds[idx] || safeString(row.assigned_member_id || row.member_id || 'unknown');
     const matchedMember = memberMap?.get?.(rawId) || (Array.isArray(members) ? members : []).find(
-      m => m && (safeString(m.id).toLowerCase() === rawId.toLowerCase() || safeString(m.name).toLowerCase() === rawId.toLowerCase())
+      m => m && (safeString(m.id).toLowerCase() === rawId.toLowerCase() || safeString(m.name).toLowerCase() === rawId.toLowerCase() || (isArun(rawId) && isArun(m)))
     );
 
     const name = matchedMember?.name
       ? safeString(matchedMember.name)
-      : (washerNames[idx] || (rawId === 'm5' ? 'Perumal' : (rawId === 'm4' ? 'Ponneelan' : (rawId === 'm3' ? 'Suryakumar' : 'Washer'))));
+      : (washerNames[idx] || (isArun(rawId) ? 'Arun' : (rawId === 'm5' ? 'Perumal' : (rawId === 'm4' ? 'Ponneelan' : (rawId === 'm3' ? 'Suryakumar' : 'Washer')))));
     const code = matchedMember?.code
       ? safeString(matchedMember.code)
-      : (rawId === 'm5' ? 'M5' : (rawId === 'm4' ? 'M4' : (rawId === 'm3' ? 'M3' : 'M')));
+      : (isArun(rawId) ? 'M6' : (rawId === 'm5' ? 'M5' : (rawId === 'm4' ? 'M4' : (rawId === 'm3' ? 'M3' : 'M'))));
 
     const key = `act-${date}-${meal}-${rawId}-${idx + 1}`;
     results.push({
@@ -153,16 +154,16 @@ function normalizeLogItem(l, memberMap, members = []) {
   const rawId = safeString(l.memberId || l.member_id || 'unknown');
 
   const matchedMember = memberMap?.get?.(rawId) || (Array.isArray(members) ? members : []).find(
-    m => m && (safeString(m.id).toLowerCase() === rawId.toLowerCase() || safeString(m.name).toLowerCase() === rawId.toLowerCase())
+    m => m && (safeString(m.id).toLowerCase() === rawId.toLowerCase() || safeString(m.name).toLowerCase() === rawId.toLowerCase() || (isArun(rawId) && isArun(m)))
   );
 
   const memberName = matchedMember?.name
     ? safeString(matchedMember.name)
-    : safeString(l.memberName || l.name || (rawId === 'm5' ? 'Perumal' : (rawId === 'm4' ? 'Ponneelan' : (rawId === 'm3' ? 'Suryakumar' : 'Washer'))));
+    : safeString(l.memberName || l.name || (isArun(rawId) ? 'Arun' : (rawId === 'm5' ? 'Perumal' : (rawId === 'm4' ? 'Ponneelan' : (rawId === 'm3' ? 'Suryakumar' : 'Washer')))));
 
   const code = matchedMember?.code
     ? safeString(matchedMember.code)
-    : safeString(l.code || (rawId === 'm5' ? 'M5' : (rawId === 'm4' ? 'M4' : (rawId === 'm3' ? 'M3' : 'M'))));
+    : safeString(l.code || (isArun(rawId) ? 'M6' : (rawId === 'm5' ? 'M5' : (rawId === 'm4' ? 'M4' : (rawId === 'm3' ? 'M3' : 'M')))));
 
   const id = safeString(l.id) || `log-${date}-${meal}-${slotIndex}-${rawId}`;
   const slotId = safeString(l.slotId) || `${date}-${meal}-${slotIndex}`;
@@ -202,17 +203,23 @@ function HistoryScreenContent({
   const [remoteDaysConfig, setRemoteDaysConfig] = useState(null);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
 
-  // Safe members list
+  // Safe active non-test members list
   const memberList = useMemo(() => {
-    return Array.isArray(members) ? members.filter(Boolean) : [];
+    return (Array.isArray(members) ? members : [])
+      .filter(m => m && !isTestMember(m) && !isInactiveMember(m))
+      .map(m => (isArun(m) ? { ...m, code: 'M6', name: 'Arun' } : m));
   }, [members]);
 
-  // Map for quick member lookups with null-safe handling
+  // Map for quick member lookups with null-safe handling & Arun UUID/M6 alias resolution
   const memberMap = useMemo(() => {
     const map = new Map();
     memberList.forEach(m => {
       if (m && m.id) {
         map.set(safeString(m.id), m);
+      }
+      if (isArun(m)) {
+        map.set('m6', m);
+        map.set(ARUN_MEMBER_ID, m);
       }
     });
     return map;
@@ -239,6 +246,10 @@ function HistoryScreenContent({
     for (const [mId, m] of memberMap.entries()) {
       if (mId.toLowerCase() === lowerId) return m;
       if (m?.name && safeString(m.name).toLowerCase() === lowerId) return m;
+    }
+
+    if (isArun(cleanId)) {
+      return { id: ARUN_MEMBER_ID, name: 'Arun', code: 'M6' };
     }
 
     return {

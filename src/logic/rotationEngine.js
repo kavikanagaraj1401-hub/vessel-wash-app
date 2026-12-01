@@ -2,10 +2,10 @@
  * Pure Rotation Engine
  * Derived strictly from `new_vessel_washing_rotation(Instructions).csv`
  * Updated with Cycle-Completion Tracking (No Duplicate Turns Per Cycle):
- * Standard Cycle Order (Alphabetical A-Z):
- * Kavipriyan (M1) -> Marudhu (M2) -> Perumal (M5) -> Ponneelan (M4) -> Suryakumar (M3)
+ * Standard Cycle Order (Alphabetical A-Z including M6 Arun):
+ * Arun (M6) -> Kavipriyan (M1) -> Marudhu (M2) -> Perumal (M5) -> Ponneelan (M4) -> Suryakumar (M3)
  */
-import { getCanonicalMemberKey } from './authUtils.js';
+import { getCanonicalMemberKey, isTestMember, isInactiveMember } from './authUtils.js';
 
 function resolveTempIds(temporaryMembersOrSet) {
   const tempIds = new Set();
@@ -24,22 +24,24 @@ function resolveTempIds(temporaryMembersOrSet) {
 
 /**
  * Returns active permanent member IDs sorted in strict alphabetical order (A-Z by name):
- * Kavipriyan (M1) -> Marudhu (M2) -> Perumal (M5) -> Ponneelan (M4) -> Suryakumar (M3) -> any extras A-Z.
+ * Arun (M6) -> Kavipriyan (M1) -> Marudhu (M2) -> Perumal (M5) -> Ponneelan (M4) -> Suryakumar (M3) -> any extras A-Z.
  */
 export function getStandardCycleOrder(members = [], initialQueueOrder = []) {
-  const activeMembers = (Array.isArray(members) ? members : []).filter(m => m && m.status === 'active');
+  const activeMembers = (Array.isArray(members) ? members : []).filter(
+    m => m && !isTestMember(m) && !isInactiveMember(m) && m.status === 'active'
+  );
   const permanentMembers = activeMembers.filter(
     m => !(m.memberType === 'temporary' || m.member_type === 'temporary' || m.isTemporary === true)
   );
 
-  // Canonical alphabetical rank fallback: Kavipriyan (m1), Marudhu (m2), Perumal (m5), Ponneelan (m4), Suryakumar (m3)
-  const alphabeticalCanonicalRank = { m1: 1, m2: 2, m5: 3, m4: 4, m3: 5 };
+  // Canonical alphabetical rank fallback: Arun (m6), Kavipriyan (m1), Marudhu (m2), Perumal (m5), Ponneelan (m4), Suryakumar (m3)
+  const alphabeticalCanonicalRank = { m6: 1, m1: 2, m2: 3, m5: 4, m4: 5, m3: 6 };
   const initialIndex = new Map((Array.isArray(initialQueueOrder) ? initialQueueOrder : []).map((id, i) => [id, i]));
 
   return [...permanentMembers]
     .sort((a, b) => {
-      const nameA = String(a.name || '').trim();
-      const nameB = String(b.name || '').trim();
+      const nameA = String(a.name || a.full_name || '').trim();
+      const nameB = String(b.name || b.full_name || '').trim();
       if (nameA && nameB) {
         const cmp = nameA.localeCompare(nameB, 'en', { sensitivity: 'base' });
         if (cmp !== 0) return cmp;
@@ -160,7 +162,9 @@ export function assignLunchPair(queue, eligibleEaters, temporaryMembersOrSet, st
  * @returns {Array<any>} Computed days with assigned washers and queue state before/after
  */
 export function computeMonthRotation(members, daysConfig, initialQueueOrder, anchorDate = null) {
-  const activeMembers = members.filter(m => m.status === 'active');
+  const activeMembers = (Array.isArray(members) ? members : []).filter(
+    m => m && !isTestMember(m) && !isInactiveMember(m) && m.status === 'active'
+  );
   const activeIds = new Set(activeMembers.map(m => m.id));
 
   const tempIds = resolveTempIds(activeMembers);
@@ -280,21 +284,23 @@ export function computeMonthRotation(members, daysConfig, initialQueueOrder, anc
     }
 
     // 6. Start Current Cycle on Friday, Nov 27, 2026 with strict Cycle-Completion Tracking (no duplicate turns per cycle):
-    // Standard cycle order (Alphabetical A-Z): Kavipriyan (M1) -> Marudhu (M2) -> Perumal (M5) -> Ponneelan (M4) -> Suryakumar (M3)
+    // Historical 5-member Nov 27 cycle: Kavipriyan (M1), Marudhu (M2), Perumal (M5), Ponneelan (M4), Suryakumar (M3)
     if (day.date === '2026-11-27') {
       useCycleMode = true;
-      currentQueue = [...standardOrder];
+      currentQueue = ['m1', 'm2', 'm5', 'm4', 'm3']
+        .map(k => canonicalToActualId.get(k) || k)
+        .filter(id => permanentIds.has(id));
     }
 
-    // 7. On Tuesday, Dec 1, 2026 (Today), prioritize Ponneelan (M4) first among remaining uncompleted cycle members [M4, M3]
-    // so Today's Washer = Ponneelan (M4) and Tomorrow (Next Washer) = Suryakumar (M3).
+    // 7. Keep current active queue unchanged on Tuesday, Dec 1, 2026:
+    // Today's Washer = Ponneelan (M4) and Tomorrow (Next Washer) = Suryakumar (M3).
+    // Once Suryakumar (M3) finishes, advanceQueueAfterWash resets to standardOrder (Arun M6 first, alphabetical A-Z).
     if (day.date === '2026-12-01') {
       useCycleMode = true;
       const m4Id = canonicalToActualId.get('m4');
       const m3Id = canonicalToActualId.get('m3');
-      if (m4Id && m3Id && currentQueue.includes(m4Id) && currentQueue.includes(m3Id)) {
-        const others = currentQueue.filter(id => id !== m4Id && id !== m3Id);
-        currentQueue = [m4Id, m3Id, ...others];
+      if (m4Id && m3Id && permanentIds.has(m4Id) && permanentIds.has(m3Id)) {
+        currentQueue = [m4Id, m3Id];
       }
     }
 
