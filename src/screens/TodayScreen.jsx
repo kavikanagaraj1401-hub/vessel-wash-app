@@ -12,14 +12,15 @@ import {
 import { assignSlot, assignLunchPair, getStandardCycleOrder } from '../logic/rotationEngine';
 import { getTodayDateStr, formatHeaderDate } from '../logic/dateUtils';
 import { ThemeVesselWashingAnimation } from '../components/today/ThemeVesselWashingAnimation';
+import { MealSkyScene } from '../components/today/MealSkyScene';
 import { useTheme } from '../context/ThemeContext';
 
 /**
  * 3D Sun / Moon Tab Buttons for Lunch & Dinner
  *
- * Two separate, side-by-side 3D tab buttons inside a recessed dark segmented container:
- * - Left side: Lunch button with Sun icon + "Lunch" label; when active, lights up with warm amber 3D inner rim glow.
- * - Right side: Dinner button with Moon + star icon + "Dinner" label; when active, lights up with cool blue 3D inner rim glow.
+ * Two separate, side-by-side 3D tab buttons inside a clean flat segmented container:
+ * - Left side: Lunch button with Sun icon + "Lunch" label (soft honey-amber Day tone).
+ * - Right side: Dinner button with Moon + star icon + "Dinner" label (soft slate-blue Night tone).
  */
 function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
   const { isDark } = useTheme();
@@ -29,16 +30,11 @@ function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
     <div
       role="tablist"
       aria-label="Meal session switcher"
-      className="relative w-full sm:w-[260px] p-1 rounded-full grid grid-cols-2 gap-1.5 select-none transition-all duration-300"
-      style={{
-        background: isDark
-          ? 'linear-gradient(180deg, #080E1A 0%, #0D1627 50%, #111C2E 100%)'
-          : 'linear-gradient(180deg, #E2E8F0 0%, #EBF1F8 50%, #F1F5F9 100%)',
-        boxShadow: isDark
-          ? 'inset 0 3px 8px rgba(0,0,0,0.85), inset 0 1px 2px rgba(0,0,0,0.95), inset 0 -1px 2px rgba(148,184,232,0.1), 0 2px 6px rgba(0,0,0,0.5)'
-          : 'inset 0 2px 5px rgba(11,30,56,0.1), inset 0 1px 2px rgba(11,30,56,0.08), inset 0 -1px 1px rgba(255,255,255,0.9), 0 2px 4px rgba(11,30,56,0.04)',
-        border: isDark ? '1px solid rgba(148,184,232,0.16)' : '1px solid #CBD5E1',
-      }}
+      className={`relative w-full sm:w-[260px] p-1 rounded-full grid grid-cols-2 gap-1.5 select-none transition-all duration-300 border ${
+        isDark
+          ? 'bg-[#0B1322] border-[rgba(148,184,232,0.16)] shadow-[inset_0_2px_6px_rgba(0,0,0,0.75)]'
+          : 'bg-[#EBF1F8] border-[#CBD5E1] shadow-[inset_0_2px_4px_rgba(15,23,42,0.08)]'
+      }`}
     >
       {/* Lunch Tab Button */}
       <button
@@ -49,25 +45,15 @@ function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
         onClick={() => onSelectMeal('lunch')}
         className={`relative flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-bold transition-all duration-300 select-none cursor-pointer outline-none active:translate-y-[1px] ${
           isLunch
-            ? 'text-[#1F1400]'
+            ? 'bg-[#F4D57A] dark:bg-[#E2BD59] text-[#3B2A04] border border-[#DFBE62] dark:border-[#C9A443] border-t-[#FFF4CC] dark:border-t-[#F8E29B] shadow-[0_3px_8px_rgba(180,130,30,0.18),_inset_0_1px_0_rgba(255,255,255,0.65)]'
             : isDark
-            ? 'text-[#989CA6] hover:text-[#F5F6F8] hover:bg-white/[0.04]'
-            : 'text-[#555962] hover:text-[#111216] hover:bg-black/[0.04]'
+            ? 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/[0.04]'
+            : 'text-[#475569] hover:text-[#0F172A] hover:bg-black/[0.04]'
         }`}
-        style={
-          isLunch
-            ? {
-                background: 'radial-gradient(circle at 35% 30%, #FFE99A 0%, #F5C042 45%, #C87E10 100%)',
-                boxShadow:
-                  '0 4px 12px rgba(0,0,0,0.7), 0 1px 3px rgba(0,0,0,0.9), inset 0 2px 2px rgba(255,255,255,0.85), inset 0 -2px 3px rgba(150,80,5,0.65), 0 0 16px rgba(245,192,66,0.5)',
-                border: '1px solid rgba(255,240,180,0.6)',
-              }
-            : {}
-        }
       >
         <Sun
           className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-            isLunch ? 'text-[#1F1400] stroke-[2.6] drop-shadow-[0_1px_1px_rgba(255,255,255,0.4)]' : isDark ? 'text-[#848A96]' : 'text-[#64748B]'
+            isLunch ? 'text-[#4A3405] stroke-[2.5]' : isDark ? 'text-[#848A96]' : 'text-[#64748B]'
           }`}
         />
         <span className="truncate tracking-wide">Lunch</span>
@@ -75,8 +61,8 @@ function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
           <span
             className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
               isLunch
-                ? 'bg-[#1F1400] shadow-[0_0_4px_rgba(0,0,0,0.4)]'
-                : 'bg-[#22AC77] dark:bg-[#4ADE80] shadow-[0_0_6px_rgba(74,222,128,0.8)]'
+                ? 'bg-[#4A3405]'
+                : 'bg-[#10B981] dark:bg-[#34D399]'
             }`}
             title="Lunch food available"
           />
@@ -92,31 +78,21 @@ function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
         onClick={() => onSelectMeal('dinner')}
         className={`relative flex items-center justify-center gap-1.5 py-2 px-3 rounded-full text-xs font-bold transition-all duration-300 select-none cursor-pointer outline-none active:translate-y-[1px] ${
           !isLunch
-            ? 'text-white'
+            ? 'bg-[#567ED1] dark:bg-[#446BBF] text-white border border-[#466AB8] dark:border-[#5D84D6] border-t-[#8BAEEB] dark:border-t-[#7BA0EB] shadow-[0_3px_8px_rgba(45,82,160,0.22),_inset_0_1px_0_rgba(255,255,255,0.35)]'
             : isDark
-            ? 'text-[#989CA6] hover:text-[#F5F6F8] hover:bg-white/[0.04]'
-            : 'text-[#555962] hover:text-[#111216] hover:bg-black/[0.04]'
+            ? 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-white/[0.04]'
+            : 'text-[#475569] hover:text-[#0F172A] hover:bg-black/[0.04]'
         }`}
-        style={
-          !isLunch
-            ? {
-                background: 'radial-gradient(circle at 35% 30%, #90B8FF 0%, #3B82F6 45%, #183C9E 100%)',
-                boxShadow:
-                  '0 4px 12px rgba(0,0,0,0.7), 0 1px 3px rgba(0,0,0,0.9), inset 0 2px 2px rgba(255,255,255,0.8), inset 0 -2px 3px rgba(10,25,80,0.65), 0 0 16px rgba(59,130,246,0.5)',
-                border: '1px solid rgba(190,220,255,0.6)',
-              }
-            : {}
-        }
       >
         <div className="relative flex items-center justify-center">
           <Moon
             className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
-              !isLunch ? 'text-white stroke-[2.4] fill-white/20' : isDark ? 'text-[#848A96]' : 'text-[#64748B]'
+              !isLunch ? 'text-white stroke-[2.3] fill-white/15' : isDark ? 'text-[#848A96]' : 'text-[#64748B]'
             }`}
           />
           <Star
             className={`w-2 h-2 absolute -top-1 -right-1 ${
-              !isLunch ? 'text-[#FFE58F] fill-[#FFE58F] drop-shadow-[0_0_3px_rgba(255,229,143,0.8)]' : isDark ? 'text-[#848A96]' : 'text-[#64748B]'
+              !isLunch ? 'text-[#FDE68A] fill-[#FDE68A]' : isDark ? 'text-[#848A96]' : 'text-[#64748B]'
             }`}
           />
         </div>
@@ -125,8 +101,8 @@ function SunMoon3DTabs({ selectedMeal, onSelectMeal, sessionMealProvided }) {
           <span
             className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
               !isLunch
-                ? 'bg-white shadow-[0_0_4px_rgba(255,255,255,0.7)]'
-                : 'bg-[#22AC77] dark:bg-[#4ADE80] shadow-[0_0_6px_rgba(74,222,128,0.8)]'
+                ? 'bg-white'
+                : 'bg-[#10B981] dark:bg-[#34D399]'
             }`}
             title="Dinner food available"
           />
@@ -437,52 +413,6 @@ export function TodayScreen({
   const isPrimaryAbsent = primaryLog?.status === 'absent';
   const isPrimaryPending = !isPrimaryWashed && !isPrimaryAbsent;
 
-  // Multi-stop ambient gradient background for Card 1 (Meal Session Card)
-  // Inspired by reference image, adapted to our color system & active meal session:
-  // - Lunch (Day) & Light Surface: Soft sunlit warm amber/gold and pale mist gradient blending gently into crisp light surface tones.
-  // - Lunch (Day) & Dark Surface: Warm golden ambient radial glow on obsidian graphite.
-  // - Dinner (Night) & Light Surface: Soft evening mist and gentle indigo glow blending into crisp light surface.
-  // - Dinner (Night) & Dark Surface: Deep obsidian (#0B0C0E) / slate-indigo gradient with subtle ambient glow and metallic gold (#ECBD56) / soft silver accents.
-  const mealCardStyle = useMemo(() => {
-    if (isDark) {
-      if (selectedMeal === 'lunch') {
-        return {
-          background:
-            'radial-gradient(ellipse 90% 60% at 15% -10%, rgba(245, 192, 66, 0.16) 0%, rgba(200, 126, 16, 0.06) 45%, rgba(21, 23, 28, 0) 80%), radial-gradient(ellipse 70% 50% at 90% 110%, rgba(245, 192, 66, 0.08) 0%, rgba(21, 23, 28, 0) 70%), linear-gradient(180deg, #181B22 0%, #121419 100%)',
-          boxShadow:
-            'inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 32px rgba(245, 192, 66, 0.06)',
-          borderColor: 'rgba(255, 255, 255, 0.1)',
-        };
-      } else {
-        return {
-          background:
-            'radial-gradient(ellipse 90% 60% at 15% -10%, rgba(59, 130, 246, 0.20) 0%, rgba(30, 64, 175, 0.07) 45%, rgba(21, 23, 28, 0) 80%), radial-gradient(ellipse 70% 50% at 90% 110%, rgba(236, 189, 86, 0.08) 0%, rgba(21, 23, 28, 0) 70%), linear-gradient(180deg, #131722 0%, #0D1017 100%)',
-          boxShadow:
-            'inset 0 1px 1px rgba(255, 255, 255, 0.1), 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 32px rgba(59, 130, 246, 0.08)',
-          borderColor: 'rgba(255, 255, 255, 0.1)',
-        };
-      }
-    } else {
-      if (selectedMeal === 'lunch') {
-        return {
-          background:
-            'radial-gradient(ellipse 90% 65% at 10% -10%, rgba(254, 243, 199, 0.85) 0%, rgba(253, 230, 138, 0.35) 45%, rgba(255, 255, 255, 0) 80%), radial-gradient(ellipse 70% 50% at 95% 110%, rgba(254, 243, 199, 0.5) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, #FFFDF8 0%, #FFFFFF 100%)',
-          boxShadow:
-            '0 12px 32px rgba(245, 192, 66, 0.12), 0 2px 6px rgba(0, 0, 0, 0.04)',
-          borderColor: 'rgba(245, 192, 66, 0.35)',
-        };
-      } else {
-        return {
-          background:
-            'radial-gradient(ellipse 90% 65% at 10% -10%, rgba(219, 234, 254, 0.85) 0%, rgba(191, 219, 254, 0.35) 45%, rgba(255, 255, 255, 0) 80%), radial-gradient(ellipse 70% 50% at 95% 110%, rgba(254, 243, 199, 0.45) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, #F8FAFC 0%, #FFFFFF 100%)',
-          boxShadow:
-            '0 12px 32px rgba(59, 130, 246, 0.10), 0 2px 6px rgba(0, 0, 0, 0.04)',
-          borderColor: 'rgba(59, 130, 246, 0.25)',
-        };
-      }
-    }
-  }, [isDark, selectedMeal]);
-
   return (
     <div className="w-full min-h-full bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] font-sans transition-colors duration-200">
       <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-4 sm:space-y-5">
@@ -507,13 +437,13 @@ export function TodayScreen({
             <span
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
                 selectedMeal === 'lunch'
-                  ? 'bg-[#F5C042]/15 text-[#92400E] dark:text-[#F5C042] border-[#F5C042]/30 shadow-[0_0_12px_rgba(245,192,66,0.15)]'
-                  : 'bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#93C5FD] border-[#3B82F6]/30 shadow-[0_0_12px_rgba(59,130,246,0.15)]'
+                  ? 'bg-[#FEF7E0] dark:bg-[#2A2314] text-[#85580A] dark:text-[#ECC968] border-[#F0D999] dark:border-[#6B5422]'
+                  : 'bg-[#EDF3FC] dark:bg-[#17243B] text-[#284B8C] dark:text-[#A3C2FA] border-[#CADAF7] dark:border-[#36578A]'
               }`}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full ${
-                  isMealProvided ? 'bg-[#22AC77] dark:bg-[#4ADE80] shadow-[0_0_6px_rgba(74,222,128,0.8)]' : 'bg-[#94A3B8] dark:bg-[#64748B]'
+                  isMealProvided ? 'bg-[#10B981] dark:bg-[#34D399]' : 'bg-[#94A3B8] dark:bg-[#64748B]'
                 }`}
               />
               <span className="tabular-nums">
@@ -524,94 +454,49 @@ export function TodayScreen({
         </header>
 
         {/* ========================================================================= */}
-        {/* CARD 1: UNIFIED MEAL CONTROLS WITH AMBIENT GRADIENT BACKGROUND            */}
+        {/* CARD 1: UNIFIED MEAL CONTROLS (CLEAN SOLID/FLAT SURFACE, NO GRADIENTS)    */}
         {/* ========================================================================= */}
-        {/* CARD 1: UNIFIED MEAL CONTROLS WITH ANIMATED BLURRED GRADIENT BACKGROUND */}
-        <section
-          style={mealCardStyle}
-          className="relative rounded-[26px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] transition-all duration-500 overflow-hidden divide-y divide-[#E2E8F0]/80 dark:divide-[rgba(148,184,232,0.1)] shadow-[0_12px_32px_rgba(11,30,56,0.06)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_12px_32px_rgba(0,0,0,0.55)]"
-        >
-          {/* Keyframe styles for gentle drift and pulse motion */}
+        <section className="relative rounded-[26px] bg-white dark:bg-[#111C2E] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] transition-colors duration-300 overflow-hidden divide-y divide-[#E2E8F0]/80 dark:divide-[rgba(148,184,232,0.1)] shadow-[0_6px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)]">
+          {/* Pure CSS Keyframes for Animated Day (Sun/Clouds) & Night (Moon/Stars/Clouds) Scene */}
           <style>{`
-            @keyframes mealGradientDrift1 {
-              0% { transform: translate(0px, 0px) scale(1); }
-              33% { transform: translate(30px, -20px) scale(1.1); }
-              66% { transform: translate(-20px, 25px) scale(0.95); }
-              100% { transform: translate(0px, 0px) scale(1); }
+            @keyframes skySunFloat {
+              0%, 100% { transform: translateY(0px) scale(1); }
+              50% { transform: translateY(-2.5px) scale(1.03); }
             }
-            @keyframes mealGradientDrift2 {
-              0% { transform: translate(0px, 0px) scale(1); }
-              33% { transform: translate(-25px, 20px) scale(1.08); }
-              66% { transform: translate(25px, -15px) scale(0.96); }
-              100% { transform: translate(0px, 0px) scale(1); }
+            @keyframes skySunPulse {
+              0%, 100% { transform: scale(0.97); opacity: 0.28; }
+              50% { transform: scale(1.06); opacity: 0.44; }
             }
-            @keyframes mealGradientPulse {
-              0%, 100% { opacity: 0.55; transform: scale(0.98); }
-              50% { opacity: 0.85; transform: scale(1.04); }
+            @keyframes skyMoonGlow {
+              0%, 100% { transform: scale(0.98); opacity: 0.16; }
+              50% { transform: scale(1.05); opacity: 0.28; }
             }
+            @keyframes skyCloudDrift {
+              0%, 100% { transform: translateX(0px); }
+              50% { transform: translateX(10px); }
+            }
+            @keyframes skyCloudSlow {
+              0%, 100% { transform: translateX(0px); }
+              50% { transform: translateX(-8px); }
+            }
+            @keyframes skyStarTwinkle {
+              0%, 100% { opacity: 0.35; transform: scale(0.9); }
+              50% { opacity: 0.95; transform: scale(1.15); }
+            }
+            .sky-sun-float { transform-box: fill-box; transform-origin: center; animation: skySunFloat 6s ease-in-out infinite; }
+            .sky-sun-pulse { transform-box: fill-box; transform-origin: center; animation: skySunPulse 5.5s ease-in-out infinite; }
+            .sky-moon-glow { transform-box: fill-box; transform-origin: center; animation: skyMoonGlow 6.5s ease-in-out infinite; }
+            .sky-cloud-drift { animation: skyCloudDrift 12s ease-in-out infinite; }
+            .sky-cloud-slow { animation: skyCloudSlow 16s ease-in-out infinite; }
+            .sky-star-1 { transform-box: fill-box; transform-origin: center; animation: skyStarTwinkle 3.2s ease-in-out infinite; }
+            .sky-star-2 { transform-box: fill-box; transform-origin: center; animation: skyStarTwinkle 4.4s ease-in-out 0.8s infinite; }
+            .sky-star-3 { transform-box: fill-box; transform-origin: center; animation: skyStarTwinkle 3.8s ease-in-out 1.5s infinite; }
             @media (prefers-reduced-motion: reduce) {
-              .meal-ambient-orb {
+              .sky-sun-float, .sky-sun-pulse, .sky-moon-glow, .sky-cloud-drift, .sky-cloud-slow, .sky-star-1, .sky-star-2, .sky-star-3 {
                 animation: none !important;
               }
             }
           `}</style>
-
-          {/* Animated Soft Blurred Ambient Gradient Background Layer (strictly on Meal Session card alone) */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-[26px]" aria-hidden="true">
-            {/* Top-Left Ambient Orb */}
-            <div
-              className="meal-ambient-orb absolute -top-12 -left-12 w-64 sm:w-80 h-64 sm:h-80 rounded-full blur-3xl transition-colors duration-700"
-              style={{
-                background: selectedMeal === 'lunch'
-                  ? isDark
-                    ? 'radial-gradient(circle, rgba(245, 192, 66, 0.22) 0%, rgba(200, 126, 16, 0.12) 50%, transparent 70%)'
-                    : 'radial-gradient(circle, rgba(254, 215, 170, 0.75) 0%, rgba(253, 230, 138, 0.45) 50%, transparent 70%)'
-                  : isDark
-                    ? 'radial-gradient(circle, rgba(59, 130, 246, 0.24) 0%, rgba(29, 78, 216, 0.12) 50%, transparent 70%)'
-                    : 'radial-gradient(circle, rgba(191, 219, 254, 0.75) 0%, rgba(147, 197, 253, 0.45) 50%, transparent 70%)',
-                animation: 'mealGradientDrift1 14s ease-in-out infinite alternate',
-              }}
-            />
-
-            {/* Bottom-Right Ambient Orb */}
-            <div
-              className="meal-ambient-orb absolute -bottom-12 -right-12 w-64 sm:w-80 h-64 sm:h-80 rounded-full blur-3xl transition-colors duration-700"
-              style={{
-                background: selectedMeal === 'lunch'
-                  ? isDark
-                    ? 'radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(180, 83, 9, 0.08) 50%, transparent 70%)'
-                    : 'radial-gradient(circle, rgba(253, 230, 138, 0.6) 0%, rgba(254, 243, 199, 0.35) 50%, transparent 70%)'
-                  : isDark
-                    ? 'radial-gradient(circle, rgba(96, 165, 250, 0.20) 0%, rgba(30, 64, 175, 0.10) 50%, transparent 70%)'
-                    : 'radial-gradient(circle, rgba(224, 231, 255, 0.6) 0%, rgba(219, 234, 254, 0.35) 50%, transparent 70%)',
-                animation: 'mealGradientDrift2 18s ease-in-out infinite alternate',
-              }}
-            />
-
-            {/* Center Gentle Breathing Glow */}
-            <div
-              className="meal-ambient-orb absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 sm:w-96 h-48 sm:h-64 rounded-full blur-[64px] transition-colors duration-700"
-              style={{
-                background: selectedMeal === 'lunch'
-                  ? isDark
-                    ? 'radial-gradient(ellipse, rgba(245, 192, 66, 0.10) 0%, transparent 65%)'
-                    : 'radial-gradient(ellipse, rgba(254, 240, 138, 0.35) 0%, transparent 65%)'
-                  : isDark
-                    ? 'radial-gradient(ellipse, rgba(59, 130, 246, 0.12) 0%, transparent 65%)'
-                    : 'radial-gradient(ellipse, rgba(191, 219, 254, 0.35) 0%, transparent 65%)',
-                animation: 'mealGradientPulse 9s ease-in-out infinite',
-              }}
-            />
-
-            {/* Day / Night Reference Illustration Atmosphere at Bottom-Right of Meal Card */}
-            <div className="absolute -bottom-2 -right-2 sm:bottom-0 sm:right-0 w-36 sm:w-48 h-auto pointer-events-none select-none z-0 opacity-25 dark:opacity-20 rounded-br-[26px] overflow-hidden">
-              <img
-                src={selectedMeal === 'lunch' ? '/meal-day.jpg' : '/meal-night.jpg'}
-                alt=""
-                className="w-full h-auto object-cover"
-              />
-            </div>
-          </div>
 
           {/* Part 1: Meal Session Toggle (3D Sun/Moon with Lunch & Dinner inside) */}
           <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4 relative z-10">
@@ -623,8 +508,8 @@ export function TodayScreen({
               <span
                 className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border transition-colors ${
                   selectedMeal === 'lunch'
-                    ? 'bg-[#F5C042]/15 text-[#92400E] dark:text-[#F5C042] border-[#F5C042]/30'
-                    : 'bg-[#3B82F6]/15 text-[#1D4ED8] dark:text-[#93C5FD] border-[#3B82F6]/30'
+                    ? 'bg-[#FEF7E0] dark:bg-[#2A2314] text-[#85580A] dark:text-[#ECC968] border-[#F0D999] dark:border-[#6B5422]'
+                    : 'bg-[#EDF3FC] dark:bg-[#17243B] text-[#284B8C] dark:text-[#A3C2FA] border-[#CADAF7] dark:border-[#36578A]'
                 }`}
               >
                 {selectedMeal === 'lunch' ? 'Day Scenario (Lunch)' : 'Night Scenario (Dinner)'}
@@ -652,8 +537,8 @@ export function TodayScreen({
                   <span
                     className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border transition-colors ${
                       isMealProvided
-                        ? 'bg-[#22AC77]/20 text-[#166534] dark:text-[#4ADE80] border-[#22AC77]/40 shadow-[0_0_8px_rgba(34,172,119,0.2)]'
-                        : 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/25'
+                        ? 'bg-[#ECFDF5] dark:bg-[#122B24] text-[#166534] dark:text-[#6EE7B7] border-[#A7F3D0] dark:border-[#245A48]'
+                        : 'bg-[#FEF2F2] dark:bg-[#2B151A] text-[#B91C1C] dark:text-[#FCA5A5] border-[#FECACA] dark:border-[#6B2832]'
                     }`}
                   >
                     {isMealProvided ? 'Food Available' : 'Food Not Available'}
@@ -671,10 +556,10 @@ export function TodayScreen({
                   onClick={() => handleToggleSessionMeal(!isMealProvided)}
                   className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-full text-xs font-bold transition-all cursor-pointer active:translate-y-[1px] ${
                     isMealProvided
-                      ? 'bg-white dark:bg-[#16243B] text-[#475569] dark:text-[#94A3B8] hover:text-red-600 dark:hover:text-red-400 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] hover:border-red-300 dark:hover:border-red-500/30 shadow-xs'
+                      ? 'bg-[#F8FAFC] dark:bg-[#16243B] text-[#475569] dark:text-[#CBD5E1] hover:text-[#DC2626] dark:hover:text-[#FCA5A5] border border-[#CBD5E1] dark:border-[rgba(148,184,232,0.18)] hover:border-red-300 dark:hover:border-red-500/35 shadow-2xs'
                       : selectedMeal === 'lunch'
-                      ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border border-[#FAD889]/60 border-t-[#FFF3D1] shadow-[0_4px_12px_rgba(245,192,66,0.35),_inset_0_1px_1px_rgba(255,255,255,0.6)] hover:brightness-105'
-                      : 'bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] text-white border border-[#60A5FA]/60 border-t-[#BFDBFE] shadow-[0_4px_12px_rgba(59,130,246,0.35),_inset_0_1px_1px_rgba(255,255,255,0.5)] hover:brightness-110'
+                      ? 'bg-[#F4D57A] dark:bg-[#E2BD59] text-[#3B2A04] border border-[#DFBE62] dark:border-[#C9A443] border-t-[#FFF4CC] dark:border-t-[#F8E29B] shadow-[0_3px_8px_rgba(180,130,30,0.18),_inset_0_1px_0_rgba(255,255,255,0.65)] hover:brightness-[0.98]'
+                      : 'bg-[#567ED1] dark:bg-[#446BBF] text-white border border-[#466AB8] dark:border-[#5D84D6] border-t-[#8BAEEB] dark:border-t-[#7BA0EB] shadow-[0_3px_8px_rgba(45,82,160,0.22),_inset_0_1px_0_rgba(255,255,255,0.35)] hover:brightness-105'
                   }`}
                 >
                   {isMealProvided ? (
@@ -690,13 +575,13 @@ export function TodayScreen({
             {/* Lunch Washer Count Toggle (Single vs Dual) - Full-width tabs on mobile when food is available */}
             {selectedMeal === 'lunch' && isMealProvided && (
               <div className="pt-1">
-                <div className="w-full sm:w-auto grid grid-cols-2 p-1.5 rounded-full bg-[#EBF1F8] dark:bg-[#0B1322] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] shadow-inner text-center">
+                <div className="w-full sm:w-auto grid grid-cols-2 p-1.5 rounded-full bg-[#EBF1F8] dark:bg-[#0B1322] border border-[#CBD5E1] dark:border-[rgba(148,184,232,0.14)] shadow-inner text-center">
                   <button
                     type="button"
                     onClick={() => onToggleLunchWashers && onToggleLunchWashers(1)}
                     className={`flex-1 py-1.5 px-3 rounded-full text-xs transition-all cursor-pointer active:translate-y-[1px] ${
                       washersCount === 1
-                        ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(245,192,66,0.35)]'
+                        ? 'bg-[#F4D57A] dark:bg-[#E2BD59] text-[#3B2A04] font-bold border border-[#DFBE62] border-t-[#FFF4CC] shadow-[0_2px_6px_rgba(180,130,30,0.18)]'
                         : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] font-semibold'
                     }`}
                   >
@@ -707,7 +592,7 @@ export function TodayScreen({
                     onClick={() => onToggleLunchWashers && onToggleLunchWashers(2)}
                     className={`flex-1 py-1.5 px-3 rounded-full text-xs transition-all cursor-pointer active:translate-y-[1px] ${
                       washersCount === 2
-                        ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] font-bold border-t border-[#FFF1BA]/80 shadow-[0_2px_6px_rgba(245,192,66,0.35)]'
+                        ? 'bg-[#F4D57A] dark:bg-[#E2BD59] text-[#3B2A04] font-bold border border-[#DFBE62] border-t-[#FFF4CC] shadow-[0_2px_6px_rgba(180,130,30,0.18)]'
                         : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] font-semibold'
                     }`}
                   >
@@ -718,7 +603,7 @@ export function TodayScreen({
             )}
           </div>
 
-          {/* Part 3: Who Ate? (Attendance Chips) */}
+          {/* Part 3: Who Ate? (Meal Attendance Card with Animated Day & Night Sky Scene) */}
           <div className="p-4 sm:p-5 space-y-3.5 relative z-10">
             <div className="flex items-center justify-between gap-3 pb-2 border-b border-[#E2E8F0]/80 dark:border-[rgba(148,184,232,0.1)]">
               <div>
@@ -736,7 +621,7 @@ export function TodayScreen({
                     type="button"
                     onClick={handleSelectAllEaters}
                     className={`text-xs font-semibold hover:underline cursor-pointer ${
-                      selectedMeal === 'lunch' ? 'text-[#B45309] dark:text-[#F5C042]' : 'text-[#2563EB] dark:text-[#93C5FD]'
+                      selectedMeal === 'lunch' ? 'text-[#966509] dark:text-[#ECC968]' : 'text-[#2E5AAC] dark:text-[#9DBEF8]'
                     }`}
                   >
                     Select All
@@ -753,92 +638,106 @@ export function TodayScreen({
               )}
             </div>
 
-            {/* Inner Content Box inside "3. WHO ATE?" matching current theme palette */}
-            <div className="p-3.5 sm:p-4 rounded-[20px] bg-[#EBF1F8]/80 dark:bg-[#0B1322]/80 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] shadow-[inset_0_1px_3px_rgba(11,30,56,0.04)] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.5)]">
-              {!isMealProvided ? (
-                <div className="py-4 px-3 text-center space-y-1">
-                  <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
-                    {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'} is currently marked Food Not Available
-                  </p>
-                  <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
-                    Tap "Mark Food Available" above to record attending members and assign today's washer.
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-3.5">
-                  <div className="flex items-center justify-between text-xs text-[#475569] dark:text-[#94A3B8]">
-                    <span>Tap members to toggle participation:</span>
-                    <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
-                      {currentEaters.length} of {activeMembers.length} selected
-                    </span>
+            {/* Inner Content Box inside "3. WHO ATE?" with Subtle Flat Sky Tone + Animated Scene */}
+            <div
+              className={`relative overflow-hidden p-3.5 sm:p-4 rounded-[20px] border transition-colors duration-300 ${
+                selectedMeal === 'lunch'
+                  ? 'bg-[#F4F8FD] dark:bg-[#142033] border-[#D8E5F3] dark:border-[rgba(148,184,232,0.16)] shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.45)]'
+                  : 'bg-[#EEF3FA] dark:bg-[#0D1728] border-[#CEDAEF] dark:border-[rgba(148,184,232,0.16)] shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.5)]'
+              }`}
+            >
+              {/* Animated SVG/CSS Day (Sun + Clouds) or Night (Moon + Stars + Clouds) Scene */}
+              <MealSkyScene selectedMeal={selectedMeal} isDark={isDark} variant="backdrop" />
+
+              <div className="relative z-10">
+                {!isMealProvided ? (
+                  <div className="space-y-3">
+                    <div className="py-3 px-3 text-center space-y-1">
+                      <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                        {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'} is currently marked Food Not Available
+                      </p>
+                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                        Tap "Mark Food Available" above to record attending members and assign today's washer.
+                      </p>
+                    </div>
+                    <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0]/80 dark:border-[rgba(148,184,232,0.12)]">
+                      <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8] flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                        {selectedMeal === 'lunch' ? 'Lunch Session (Day)' : 'Dinner Session (Night)'}
+                      </span>
+                      <MealSkyScene selectedMeal={selectedMeal} isDark={isDark} variant="badge" />
+                    </div>
                   </div>
+                ) : (
+                  <div className="space-y-3.5">
+                    <div className="flex items-center justify-between text-xs text-[#475569] dark:text-[#94A3B8]">
+                      <span>Tap members to toggle participation:</span>
+                      <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
+                        {currentEaters.length} of {activeMembers.length} selected
+                      </span>
+                    </div>
 
-                  {/* Attendance Selection Chips matching 3D "Mark Food Available" button style */}
-                  <div className="flex flex-wrap gap-2.5 pt-0.5">
-                    {activeMembers.map((member) => {
-                      const ate = currentEaterSet.has(member.id);
+                    {/* Attendance Selection Chips matching softer 3D "Mark Food Available" button style */}
+                    <div className="flex flex-wrap gap-2.5 pt-0.5">
+                      {activeMembers.map((member) => {
+                        const ate = currentEaterSet.has(member.id);
 
-                      return (
-                        <button
-                          key={member.id}
-                          type="button"
-                          onClick={(e) => handleToggleEater(member.id, e)}
-                          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all duration-150 select-none cursor-pointer active:translate-y-[1px] ${
-                            ate
-                              ? selectedMeal === 'lunch'
-                                ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border border-[#FAD889]/60 border-t-[#FFF3D1] shadow-[0_4px_12px_rgba(245,192,66,0.35),_inset_0_1px_1px_rgba(255,255,255,0.6)] hover:brightness-105'
-                                : 'bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] text-white border border-[#60A5FA]/60 border-t-[#BFDBFE] shadow-[0_4px_12px_rgba(59,130,246,0.35),_inset_0_1px_1px_rgba(255,255,255,0.5)] hover:brightness-110'
-                              : 'bg-gradient-to-b from-[#FFFFFF] to-[#EEF2F7] dark:from-[#1B2B44] dark:to-[#111C2E] hover:brightness-[0.98] dark:hover:brightness-110 text-[#334155] dark:text-[#CBD5E1] border border-[#CBD5E1] dark:border-[rgba(148,184,232,0.2)] border-t-white dark:border-t-[rgba(255,255,255,0.16)] shadow-[0_3px_8px_rgba(15,23,42,0.08),_inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_4px_10px_rgba(0,0,0,0.45),_inset_0_1px_1px_rgba(255,255,255,0.12)]'
-                          }`}
-                        >
-                          <span
-                            className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold tabular-nums ${
+                        return (
+                          <button
+                            key={member.id}
+                            type="button"
+                            onClick={(e) => handleToggleEater(member.id, e)}
+                            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all duration-150 select-none cursor-pointer active:translate-y-[1px] ${
                               ate
                                 ? selectedMeal === 'lunch'
-                                  ? 'bg-[#111216]/15 text-[#111216] border border-[#111216]/15'
-                                  : 'bg-white/20 text-white border border-white/25'
-                                : 'bg-[#E2E8F0]/80 dark:bg-[#080E1A]/80 text-[#334155] dark:text-[#94A3B8] border border-[#CBD5E1]/70 dark:border-[rgba(148,184,232,0.16)]'
+                                  ? 'bg-[#F4D57A] dark:bg-[#E2BD59] text-[#3B2A04] border border-[#DFBE62] dark:border-[#C9A443] border-t-[#FFF4CC] dark:border-t-[#F8E29B] shadow-[0_3px_8px_rgba(180,130,30,0.18),_inset_0_1px_0_rgba(255,255,255,0.65)] hover:brightness-[0.98]'
+                                  : 'bg-[#567ED1] dark:bg-[#446BBF] text-white border border-[#466AB8] dark:border-[#5D84D6] border-t-[#8BAEEB] dark:border-t-[#7BA0EB] shadow-[0_3px_8px_rgba(45,82,160,0.22),_inset_0_1px_0_rgba(255,255,255,0.35)] hover:brightness-105'
+                                : 'bg-white dark:bg-[#17253B] hover:bg-[#F8FAFC] dark:hover:bg-[#1D2E48] text-[#334155] dark:text-[#CBD5E1] border border-[#CBD5E1] dark:border-[rgba(148,184,232,0.2)] border-t-white dark:border-t-[rgba(255,255,255,0.14)] shadow-[0_2px_6px_rgba(15,23,42,0.06)] dark:shadow-[0_3px_8px_rgba(0,0,0,0.35)]'
                             }`}
                           >
-                            {member.code}
-                          </span>
-                          <span>{member.name}</span>
-                          {ate ? (
-                            <Check
-                              className={`w-3.5 h-3.5 stroke-[2.5] shrink-0 ${
-                                selectedMeal === 'lunch' ? 'text-[#111216]' : 'text-white'
+                            <span
+                              className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold tabular-nums ${
+                                ate
+                                  ? selectedMeal === 'lunch'
+                                    ? 'bg-[#3B2A04]/12 text-[#3B2A04] border border-[#3B2A04]/15'
+                                    : 'bg-white/20 text-white border border-white/25'
+                                  : 'bg-[#E2E8F0]/80 dark:bg-[#080E1A]/80 text-[#334155] dark:text-[#94A3B8] border border-[#CBD5E1]/70 dark:border-[rgba(148,184,232,0.16)]'
                               }`}
-                            />
-                          ) : (
-                            <span className="w-3.5 h-3.5 rounded-full border-2 border-current opacity-35 shrink-0" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
+                            >
+                              {member.code}
+                            </span>
+                            <span>{member.name}</span>
+                            {ate ? (
+                              <Check
+                                className={`w-3.5 h-3.5 stroke-[2.5] shrink-0 ${
+                                  selectedMeal === 'lunch' ? 'text-[#3B2A04]' : 'text-white'
+                                }`}
+                              />
+                            ) : (
+                              <span className="w-3.5 h-3.5 rounded-full border-2 border-current opacity-35 shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
 
-                  {/* Bottom-Right Day & Night Reference Image in Meal Card */}
-                  <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0]/80 dark:border-[rgba(148,184,232,0.12)]">
-                    <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8] flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                      {selectedMeal === 'lunch' ? 'Lunch Session (Day Scenario)' : 'Dinner Session (Night Scenario)'}
-                    </span>
-
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
-                        {selectedMeal === 'lunch' ? 'Day' : 'Night'}
+                    {/* Bottom-Right Live Animated Day / Night Sky Scene Badge (replaces static img) */}
+                    <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0]/80 dark:border-[rgba(148,184,232,0.12)]">
+                      <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8] flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                        {selectedMeal === 'lunch' ? 'Lunch Session (Day Scenario)' : 'Dinner Session (Night Scenario)'}
                       </span>
-                      <div className="overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.18)] shadow-sm bg-white dark:bg-[#111C2E]">
-                        <img
-                          src={selectedMeal === 'lunch' ? '/meal-day.jpg' : '/meal-night.jpg'}
-                          alt={selectedMeal === 'lunch' ? 'Day Scenario (Lunch)' : 'Night Scenario (Dinner)'}
-                          className="w-20 sm:w-24 h-auto object-cover"
-                        />
+
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
+                          {selectedMeal === 'lunch' ? 'Day' : 'Night'}
+                        </span>
+                        <MealSkyScene selectedMeal={selectedMeal} isDark={isDark} variant="badge" />
                       </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
         </section>
