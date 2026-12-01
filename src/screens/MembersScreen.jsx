@@ -37,6 +37,8 @@ import {
   isArun,
   isTestMember,
   isInactiveMember,
+  isTemporaryMember,
+  resolveMemberTenure,
 } from '../logic/authUtils';
 import { supabaseService } from '../services/supabaseService';
 
@@ -157,10 +159,9 @@ export function MembersScreen({
   const [activeFilter, setActiveFilter] = useState('all'); // 'all' | 'active' | 'inactive' | 'admins'
 
   // Helpers to identify primary admin and delegated admins
-  const isKavipriyan = (m) => !isSuryakumar(m) && !isArun(m) && isKavipriyanUtil(m);
+  const isKavipriyan = (m) => !isSuryakumar(m) && isKavipriyanUtil(m);
   const isMemberAdmin = (m) =>
     !isSuryakumar(m) &&
-    !isArun(m) &&
     (isKavipriyan(m) || m?.role === 'primary_admin' || m?.role === 'admin' || (adminUserIds && adminUserIds.includes(m?.id)));
 
   // Add Member Form state
@@ -234,11 +235,13 @@ export function MembersScreen({
       code: assignedCode,
       status: 'active',
       memberType: newMemberType,
+      tenure_type: newMemberType,
+      is_temporary: newMemberType === 'temporary',
     });
 
     const finalRole = isKavipriyan(trimmed)
       ? 'primary_admin'
-      : ((isSuryakumar(trimmed) || isArun(trimmed))
+      : (isSuryakumar(trimmed)
           ? 'member'
           : (isPrimaryAdmin && newRole === 'admin' ? 'admin' : 'member'));
 
@@ -267,7 +270,7 @@ export function MembersScreen({
     setEditModal({ isOpen: true, member });
     setEditName(member.name);
     setEditRole(isMemberAdmin(member) ? 'admin' : 'member');
-    setEditMemberType(member.memberType || member.member_type || 'permanent');
+    setEditMemberType(resolveMemberTenure(member));
     setEditError('');
   };
 
@@ -288,8 +291,8 @@ export function MembersScreen({
 
     onEditMember(editModal.member.id, trimmed, editMemberType);
 
-    // If role changed in edit modal, trigger role update - restricted solely to Primary Admin (Kavipriyan) and never for Suryakumar/Arun
-    if (isPrimaryAdmin && !isKavipriyan(editModal.member) && !isSuryakumar(editModal.member) && !isArun(editModal.member) && onToggleAdminRole) {
+    // If role changed in edit modal, trigger role update - restricted solely to Primary Admin (Kavipriyan) and never for Suryakumar
+    if (isPrimaryAdmin && !isKavipriyan(editModal.member) && !isSuryakumar(editModal.member) && onToggleAdminRole) {
       const currentlyAdmin = isMemberAdmin(editModal.member);
       if (editRole === 'admin' && !currentlyAdmin) {
         onToggleAdminRole(editModal.member.id, 'admin');
@@ -489,7 +492,12 @@ export function MembersScreen({
   const deduplicatedMembersList = useMemo(() => {
     const cleaned = (Array.isArray(members) ? members : [])
       .filter((m) => m && !isTestMember(m) && !isInactiveMember(m))
-      .map((m) => (isArun(m) ? { ...m, code: 'M6', role: 'member' } : m));
+      .map((m) => {
+        const tenure = resolveMemberTenure(m);
+        return isArun(m)
+          ? { ...m, code: 'M6', role: m.role || 'member', memberType: tenure, tenure_type: tenure, is_temporary: tenure === 'temporary' }
+          : { ...m, memberType: tenure, tenure_type: tenure, is_temporary: tenure === 'temporary' };
+      });
     return supabaseService.deduplicateMembers(cleaned);
   }, [members]);
 
@@ -683,6 +691,8 @@ export function MembersScreen({
             const isActive = member.status === 'active';
             const isPrimary = isKavipriyan(member);
             const isThisAdmin = isMemberAdmin(member);
+            const isTempMember = isTemporaryMember(member);
+            const isArunMember = isArun(member);
             const credStatus = getMemberCredentialStatus(member);
             const memberWithCreds = {
               ...member,
@@ -700,7 +710,7 @@ export function MembersScreen({
                 }`}
               >
                 <div className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  {/* Left: 1. Member ID, 2. Member Name, 3. Role Badge, 4. Member Active Status */}
+                  {/* Left: 1. Member ID, 2. Member Name, 3. Role Badge, 4. Tenure Tag, 5. Member Active Status */}
                   <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                     {/* 1. Member ID Badge */}
                     <div
@@ -716,7 +726,7 @@ export function MembersScreen({
                       {memberCode}
                     </div>
 
-                    {/* 2. Member Name, 3. Role Badge, 4. Active Status Indicator */}
+                    {/* 2. Member Name, 3. Role Badge, 4. Permanent / Temporary Tag, 5. Active Status Indicator */}
                     <div className="flex items-center gap-2 flex-wrap min-w-0">
                       <h3 className="font-display text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] truncate max-w-[140px] sm:max-w-[200px]">
                         {member.name}
@@ -739,15 +749,19 @@ export function MembersScreen({
                         </span>
                       )}
 
-                      {/* Temporary Member Badge */}
-                      {(member.memberType === 'temporary' || member.member_type === 'temporary') && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 inline-flex items-center gap-1 shrink-0">
+                      {/* 4. Permanent / Temporary Tenure Badge */}
+                      {isTempMember ? (
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 inline-flex items-center gap-1 shrink-0">
                           <Sparkles className="w-2.5 h-2.5" />
                           Temporary
                         </span>
+                      ) : (
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EBF1F8] text-[#334155] border border-[#CBD5E1]/70 dark:bg-[#16243B] dark:text-[#CBD5E1] dark:border-[rgba(148,184,232,0.18)] shrink-0">
+                          Permanent
+                        </span>
                       )}
 
-                      {/* 4. Active Status Indicator */}
+                      {/* 5. Active Status Indicator */}
                       <span
                         className={`text-[10px] font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1.5 shrink-0 ${
                           isActive
@@ -767,6 +781,23 @@ export function MembersScreen({
 
                   {/* Right: Clean, Structured Action Toolbar with Consistent Touch Targets */}
                   <div className="flex items-center gap-1.5 shrink-0 justify-end flex-wrap sm:flex-nowrap pt-1 sm:pt-0 border-t sm:border-t-0 border-[#E2E8F0] dark:border-[rgba(148,184,232,0.08)]">
+                    {/* Direct Permanent / Temporary Tenure Toggle for Arun (M6) */}
+                    {isAdmin && isArunMember && onEditMember && (
+                      <button
+                        type="button"
+                        onClick={() => onEditMember(member.id, member.name, isTempMember ? 'permanent' : 'temporary')}
+                        className={`h-8 px-2.5 text-[11px] font-bold rounded-full border transition-all flex items-center gap-1 cursor-pointer active-scale shrink-0 whitespace-nowrap ${
+                          isTempMember
+                            ? 'bg-[#EBF1F8] hover:bg-[#DCE6F2] text-[#0B1E38] border-[#CBD5E1] dark:bg-[#16243B] dark:hover:bg-[#1B2B44] dark:text-[#93C5FD] dark:border-[rgba(148,184,232,0.22)]'
+                            : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/25'
+                        }`}
+                        title={`Switch ${member.name} (${memberCode}) to ${isTempMember ? 'Permanent' : 'Temporary'}`}
+                      >
+                        <Sparkles className="w-3 h-3" />
+                        <span>{isTempMember ? 'Set Permanent' : 'Set Temporary'}</span>
+                      </button>
+                    )}
+
                     {/* Credential Action Button ("Generate" for new users, "Update" for existing users) */}
                     {isAdmin && (
                       !credStatus.hasLogin ? (
@@ -1050,10 +1081,10 @@ export function MembersScreen({
               </button>
               <button
                 type="button"
-                disabled={!isPrimaryAdmin || adminUserIds.length >= 2 || isSuryakumar(newName) || isArun(newName)}
+                disabled={!isPrimaryAdmin || adminUserIds.length >= 2 || isSuryakumar(newName)}
                 onClick={() => setNewRole('admin')}
                 className={`py-2 px-3 rounded-full text-xs font-bold border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  !isPrimaryAdmin || adminUserIds.length >= 2 || isSuryakumar(newName) || isArun(newName)
+                  !isPrimaryAdmin || adminUserIds.length >= 2 || isSuryakumar(newName)
                     ? 'opacity-40 cursor-not-allowed bg-[#F5F7FA] dark:bg-[#16243B] text-[#94A3B8] border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]'
                     : newRole === 'admin'
                     ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] border-transparent shadow-xs'
@@ -1062,8 +1093,8 @@ export function MembersScreen({
                 title={
                   !isPrimaryAdmin
                     ? 'Only Primary Administrator (Kavipriyan) can designate admins'
-                    : isSuryakumar(newName) || isArun(newName)
-                    ? 'Standard rotational members cannot be designated as Admin'
+                    : isSuryakumar(newName)
+                    ? 'Suryakumar cannot be designated as Admin'
                     : adminUserIds.length >= 2
                     ? 'Max 2 admins reached'
                     : 'Designate as Co-Admin'
@@ -1205,7 +1236,7 @@ export function MembersScreen({
               <Crown className="w-4 h-4 text-amber-500 fill-current" />
               <span>Primary Administrator (Permanent Role)</span>
             </div>
-          ) : editModal.member && (isSuryakumar(editModal.member) || isArun(editModal.member)) ? (
+          ) : editModal.member && isSuryakumar(editModal.member) ? (
             <div className="p-3 rounded-[14px] bg-[#F5F7FA] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-xs text-[#475569] dark:text-[#94A3B8] font-semibold flex items-center gap-2">
               <User className="w-4 h-4 text-[#0F172A] dark:text-[#F8FAFC]" />
               <span>Standard Member (Permanent in Rotation)</span>

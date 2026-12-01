@@ -21,6 +21,7 @@ import {
   isArunEmail,
   isTestMember,
   isInactiveMember,
+  resolveMemberTenure,
   ARUN_MEMBER_ID,
   getNextMemberSequence,
 } from './logic/authUtils';
@@ -310,13 +311,17 @@ export default function App() {
                 m.full_name &&
                 existing.name.trim().toLowerCase() === m.full_name.trim().toLowerCase())
           );
+          const tenure = resolveMemberTenure(m);
           const mappedMember = {
             id: isArun(m) ? ARUN_MEMBER_ID : m.id,
             name: m.full_name || m.name,
             code: isArun(m) ? 'M6' : (m.code || (matchIndex !== -1 ? prev[matchIndex].code : `M${m.rotation_order || prev.length + 1}`)),
             email: m.email || (matchIndex !== -1 ? prev[matchIndex].email : null),
-            role: isKavipriyan(m) ? 'primary_admin' : ((isSuryakumar(m) || isArun(m)) ? 'member' : (m.role || (matchIndex !== -1 ? prev[matchIndex].role : 'member'))),
+            role: isKavipriyan(m) ? 'primary_admin' : (isSuryakumar(m) ? 'member' : (m.role || (matchIndex !== -1 ? prev[matchIndex].role : 'member'))),
             status: m.is_active !== undefined ? (m.is_active ? 'active' : 'inactive') : (m.status || 'active'),
+            memberType: tenure,
+            tenure_type: tenure,
+            is_temporary: tenure === 'temporary',
             rotation_order: isArun(m) ? 6 : (m.rotation_order || (matchIndex !== -1 ? prev[matchIndex].rotation_order : prev.length + 1)),
             createdAt: m.created_at || new Date().toISOString(),
             updatedAt: m.updated_at || new Date().toISOString(),
@@ -330,6 +335,11 @@ export default function App() {
         });
       } else if (payload.eventType === 'UPDATE') {
         const m = payload.new;
+        const hasRemoteTenure =
+          m.memberType !== undefined ||
+          m.member_type !== undefined ||
+          m.tenure_type !== undefined ||
+          m.is_temporary !== undefined;
         setMembers(prev =>
           supabaseService.deduplicateMembers(
             prev.map(existing => {
@@ -339,17 +349,21 @@ export default function App() {
                   m.full_name &&
                   existing.name.trim().toLowerCase() === m.full_name.trim().toLowerCase());
               if (!isMatch) return existing;
+              const nextTenure = hasRemoteTenure ? resolveMemberTenure(m) : resolveMemberTenure(existing);
               const nextObj = {
                 ...existing,
                 id: isArun(m) ? ARUN_MEMBER_ID : (m.id || existing.id),
                 name: m.full_name || m.name || existing.name,
                 code: isArun(m) ? 'M6' : (m.code || existing.code),
                 email: m.email !== undefined ? m.email : existing.email,
-                role: isKavipriyan(m) ? 'primary_admin' : ((isSuryakumar(m) || isArun(m)) ? 'member' : (m.role || existing.role || 'member')),
+                role: isKavipriyan(m) ? 'primary_admin' : (isSuryakumar(m) ? 'member' : (m.role || existing.role || 'member')),
                 status:
                   m.is_active !== undefined
                     ? (m.is_active ? 'active' : 'inactive')
                     : (m.status || existing.status),
+                memberType: nextTenure,
+                tenure_type: nextTenure,
+                is_temporary: nextTenure === 'temporary',
                 rotation_order: isArun(m) ? 6 : (m.rotation_order || existing.rotation_order),
                 updatedAt: m.updated_at || new Date().toISOString(),
               };
@@ -373,7 +387,7 @@ export default function App() {
       } else if (key === 'initial_queue' && Array.isArray(val)) {
         setInitialQueue(val);
       } else if (key === 'admin_user_ids' && Array.isArray(val)) {
-        const cleanAdmins = ['m1', ...val.filter(id => id !== 'm1' && !isSuryakumar(id) && !isArun(id))].slice(0, 2);
+        const cleanAdmins = ['m1', ...val.filter(id => id !== 'm1' && !isSuryakumar(id))].slice(0, 2);
         setAdminUserIds(cleanAdmins);
         storage.saveAdminUserIds(cleanAdmins);
       } else if (key === 'attendance_logs' && Array.isArray(val)) {
@@ -435,10 +449,10 @@ export default function App() {
         if (remote.success) {
           if (remote.members && remote.members.length > 0) {
             const localMembers = storage.getMembers() || [];
-            const combined = supabaseService.deduplicateMembers([...remote.members, ...localMembers]);
+            const combined = supabaseService.deduplicateMembers([...localMembers, ...remote.members]);
             const normalized = combined.map(m => {
               if (isKavipriyan(m)) return { ...m, role: 'primary_admin' };
-              if (isSuryakumar(m) || isArun(m)) return { ...m, role: 'member' };
+              if (isSuryakumar(m)) return { ...m, role: 'member' };
               return m;
             });
             setMembers(normalized);
@@ -491,7 +505,7 @@ export default function App() {
             setInitialQueue(remote.initialQueue);
           }
           if (remote.adminUserIds && Array.isArray(remote.adminUserIds)) {
-            const cleanAdmins = ['m1', ...remote.adminUserIds.filter(id => id !== 'm1' && !isSuryakumar(id) && !isArun(id))].slice(0, 2);
+            const cleanAdmins = ['m1', ...remote.adminUserIds.filter(id => id !== 'm1' && !isSuryakumar(id))].slice(0, 2);
             setAdminUserIds(cleanAdmins);
             storage.saveAdminUserIds(cleanAdmins);
           }
@@ -561,6 +575,22 @@ export default function App() {
           supabaseService.saveAttendanceLogs(logsToSave).catch(() => {});
         }
 
+        // Ensure Nov 29, 2026 remote attendance_history matches Perumal (m5) & Ponneelan (m4) for Lunch
+        const nov29Hist = (remote.attendanceHistory || []).find(r => r && r.date === '2026-11-29' && (r.meal === 'lunch' || r.meal_type === 'lunch'));
+        const nov29EatersStr = Array.isArray(nov29Hist?.eaters) ? [...nov29Hist.eaters].sort().join(',') : '';
+        if (actualTodayDateStr > '2026-11-29' && nov29EatersStr !== 'm4,m5') {
+          supabaseService.saveAttendanceAndWasherActivity({
+            date: '2026-11-29',
+            meal: 'lunch',
+            isProvided: true,
+            eaters: ['m4', 'm5'],
+            washersCount: 1,
+            assignedSlots: [{ assignedMemberId: 'm5', assignedMemberName: 'Perumal' }],
+            nextWasherId: 'm1',
+            nextWasherName: 'Kavipriyan',
+          }).catch(() => {});
+        }
+
         // Ensure daysConfig harmonizes with verified wash dates and multi-year coverage rules
         setDaysConfig(prev => {
           const logDates = new Set(logsToSave.map(l => `${l.date}_${l.meal}`));
@@ -568,6 +598,9 @@ export default function App() {
           const updated = prev.map(d => {
             const hasLunchLog = logDates.has(`${d.date}_lunch`);
             const hasDinnerLog = logDates.has(`${d.date}_dinner`);
+            if (d.date === '2026-11-29' && Array.isArray(d.lunchEaters) && d.lunchEaters.includes('m2')) {
+              changed = true;
+            }
             if ((hasLunchLog && !d.lunchProvided) || (hasDinnerLog && !d.dinnerProvided)) {
               changed = true;
               return {
@@ -806,12 +839,8 @@ export default function App() {
 
   const isAdmin = useMemo(() => {
     if (!isAdminMode) return false;
-    // Suryakumar (M3) and Arun (M6) are strictly regular members - never admin or primary admin
-    if (
-      isSuryakumar(loggedInMember) ||
-      isArun(loggedInMember) ||
-      (userEmail && (isSuryakumarEmail(userEmail) || isArunEmail(userEmail)))
-    ) {
+    // Suryakumar (M3) is strictly a regular member - never admin or primary admin
+    if (isSuryakumar(loggedInMember) || (userEmail && isSuryakumarEmail(userEmail))) {
       return false;
     }
     if (isPrimaryAdmin) return true;
@@ -973,9 +1002,9 @@ export default function App() {
       return;
     }
 
-    // Suryakumar and Arun are strictly regular Members and can never be promoted to Admin
-    if (isSuryakumar(target) || isArun(target)) {
-      alert(`${target.name || 'This member'} is designated as a standard Member and cannot be promoted to Admin.`);
+    // Suryakumar is strictly a regular Member and can never be promoted to Admin
+    if (isSuryakumar(target)) {
+      alert('Suryakumar is designated as a standard Member and cannot be promoted to Admin.');
       return;
     }
 
@@ -992,8 +1021,8 @@ export default function App() {
       ? (adminUserIds.includes(targetMemberId) ? adminUserIds : [...adminUserIds, targetMemberId])
       : adminUserIds.filter(id => id !== targetMemberId);
 
-    // Sanitize to always guarantee Kavipriyan is present and Suryakumar & Arun are never present
-    const cleanAdminIds = ['m1', ...updatedAdminIds.filter(id => id !== 'm1' && !isSuryakumar(id) && !isArun(id))].slice(0, 2);
+    // Sanitize to always guarantee Kavipriyan is present and Suryakumar is never present
+    const cleanAdminIds = ['m1', ...updatedAdminIds.filter(id => id !== 'm1' && !isSuryakumar(id))].slice(0, 2);
 
     setAdminUserIds(cleanAdminIds);
     storage.saveAdminUserIds(cleanAdminIds);
@@ -1001,7 +1030,7 @@ export default function App() {
     // 1. Update local members state with new role
     const updatedMembers = members.map(m => {
       if (isKavipriyan(m)) return { ...m, role: 'primary_admin' };
-      if (isSuryakumar(m) || isArun(m)) return { ...m, role: 'member' };
+      if (isSuryakumar(m)) return { ...m, role: 'member' };
       return m.id === targetMemberId ? { ...m, role: newRole } : m;
     });
     setMembers(updatedMembers);
@@ -1318,12 +1347,13 @@ export default function App() {
     );
   };
 
-  const handleAddMember = async ({ name, code, status, memberType = 'permanent' }) => {
+  const handleAddMember = async ({ name, code, status, memberType = 'permanent', tenure_type, is_temporary }) => {
     if (!isAdmin) return;
     const seq = getNextMemberSequence(members);
     const assignedCode = code || seq.code;
     const assignedId = seq.id;
     const assignedOrder = seq.rotationOrder || seq.nextNum;
+    const tenure = resolveMemberTenure({ memberType, tenure_type, is_temporary });
 
     const newMember = {
       id: assignedId,
@@ -1331,14 +1361,16 @@ export default function App() {
       name,
       role: 'member',
       status: status || 'active',
-      memberType: memberType || 'permanent',
-      rotation_order: memberType === 'permanent' ? assignedOrder : null,
+      memberType: tenure,
+      tenure_type: tenure,
+      is_temporary: tenure === 'temporary',
+      rotation_order: tenure === 'permanent' ? assignedOrder : null,
       has_login_set: false,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
 
-    const isPermanent = newMember.memberType === 'permanent';
+    const isPermanent = tenure === 'permanent';
     const updatedQueue = isPermanent
       ? insertNewMemberIntoQueue(initialQueue, assignedId, 'permanent')
       : [...initialQueue];
@@ -1360,11 +1392,14 @@ export default function App() {
     setInitialQueue(finalQueue);
     storage.saveInitialQueue(finalQueue);
 
-    const updatedDays = daysConfig.map(day => ({
-      ...day,
-      lunchEaters: day.lunchEaters ? [...day.lunchEaters, finalId] : [finalId],
-      dinnerEaters: day.dinnerEaters ? [...day.dinnerEaters, finalId] : [finalId],
-    }));
+    const updatedDays = daysConfig.map(day => {
+      if (day.date && day.date < actualTodayDateStr) return day;
+      return {
+        ...day,
+        lunchEaters: day.lunchEaters ? [...day.lunchEaters, finalId] : [finalId],
+        dinnerEaters: day.dinnerEaters ? [...day.dinnerEaters, finalId] : [finalId],
+      };
+    });
     setDaysConfig(updatedDays);
     storage.saveDaysConfig(updatedDays);
 
@@ -1390,15 +1425,21 @@ export default function App() {
     const target = members.find(m => m.id === id);
     const oldName = target?.name || id;
 
-    const updatedMembers = members.map(m =>
-      m.id === id ? {
+    const updatedMembers = members.map(m => {
+      if (m.id !== id) return m;
+      const nextTenure = newMemberType
+        ? (newMemberType === 'temporary' ? 'temporary' : 'permanent')
+        : resolveMemberTenure(m);
+      return {
         ...m,
-        name: newName,
-        role: isKavipriyan(m) ? 'primary_admin' : ((isSuryakumar(m) || isArun(m)) ? 'member' : m.role),
-        ...(newMemberType ? { memberType: newMemberType } : {}),
-        updatedAt: new Date().toISOString()
-      } : m
-    );
+        name: newName || m.name,
+        role: isKavipriyan(m) ? 'primary_admin' : (isSuryakumar(m) ? 'member' : m.role),
+        memberType: nextTenure,
+        tenure_type: nextTenure,
+        is_temporary: nextTenure === 'temporary',
+        updatedAt: new Date().toISOString(),
+      };
+    });
     setMembers(updatedMembers);
     storage.saveMembers(updatedMembers);
 

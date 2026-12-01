@@ -708,7 +708,7 @@ function HistoryScreenContent({
         '2026-11-27': { lunch: null, dinner: { id: 'm2', fallback: 'Marudhu', code: 'M2' } },
         '2026-11-28': { lunch: null, dinner: null },
         '2026-11-29': {
-          lunch: { id: 'm5', fallback: 'Perumal', code: 'M5', eaters: ['m2', 'm5'] },
+          lunch: { id: 'm5', fallback: 'Perumal', code: 'M5', eaters: ['m4', 'm5'] },
           dinner: null,
         },
         '2026-11-30': { lunch: null, dinner: { id: 'm1', fallback: 'Kavipriyan', code: 'M1' } },

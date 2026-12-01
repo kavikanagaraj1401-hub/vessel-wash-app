@@ -9,21 +9,65 @@ import {
   isArunEmail,
   isTestMember,
   isInactiveMember,
+  resolveMemberTenure,
   getCanonicalMemberKey,
   ARUN_MEMBER_ID,
   CORE_MEMBER_DEFS,
 } from '../logic/authUtils';
 
 const CANONICAL_CORE_SEED = [
-  { id: 'm1', name: 'Kavipriyan', email: 'kavipriyan@vesselwash.app', role: 'primary_admin', code: 'M1', status: 'active', rotation_order: 1, has_login_set: true, memberType: 'permanent' },
-  { id: 'm2', name: 'Marudhu', email: 'marudhu@vesselwash.app', role: 'member', code: 'M2', status: 'active', rotation_order: 2, has_login_set: true, memberType: 'permanent' },
-  { id: 'm3', name: 'Suryakumar', email: 'suryakumar@vesselwash.app', role: 'member', code: 'M3', status: 'active', rotation_order: 3, has_login_set: true, memberType: 'permanent' },
-  { id: 'm4', name: 'Ponneelan', email: 'ponneelan@vesselwash.app', role: 'member', code: 'M4', status: 'active', rotation_order: 4, has_login_set: true, memberType: 'permanent' },
-  { id: 'm5', name: 'Perumal', email: 'perumal@vesselwash.app', role: 'member', code: 'M5', status: 'active', rotation_order: 5, has_login_set: true, memberType: 'permanent' },
-  { id: ARUN_MEMBER_ID, name: 'Arun', email: 'arun@vesselwash.app', role: 'member', code: 'M6', status: 'active', rotation_order: 6, has_login_set: true, memberType: 'permanent' },
+  { id: 'm1', name: 'Kavipriyan', email: 'kavipriyan@vesselwash.app', role: 'primary_admin', code: 'M1', status: 'active', rotation_order: 1, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
+  { id: 'm2', name: 'Marudhu', email: 'marudhu@vesselwash.app', role: 'member', code: 'M2', status: 'active', rotation_order: 2, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
+  { id: 'm3', name: 'Suryakumar', email: 'suryakumar@vesselwash.app', role: 'member', code: 'M3', status: 'active', rotation_order: 3, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
+  { id: 'm4', name: 'Ponneelan', email: 'ponneelan@vesselwash.app', role: 'member', code: 'M4', status: 'active', rotation_order: 4, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
+  { id: 'm5', name: 'Perumal', email: 'perumal@vesselwash.app', role: 'member', code: 'M5', status: 'active', rotation_order: 5, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
+  { id: ARUN_MEMBER_ID, name: 'Arun', email: 'arun@vesselwash.app', role: 'member', code: 'M6', status: 'active', rotation_order: 6, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
 ];
 
 const CORE_DEF_BY_KEY = new Map(CORE_MEMBER_DEFS.map(d => [d.key, d]));
+
+function hasExplicitTenure(m) {
+  return Boolean(
+    m &&
+      (m.memberType !== undefined ||
+        m.member_type !== undefined ||
+        m.tenure_type !== undefined ||
+        m.is_temporary !== undefined ||
+        m.isTemporary !== undefined)
+  );
+}
+
+/**
+ * Safely writes tenure columns (tenure_type, is_temporary) to Supabase `members` table,
+ * gracefully retrying with reduced columns if a column does not exist on the active schema.
+ */
+async function writeMemberRowWithTenure(action, basePayload, tenure = 'permanent', eqCol = null, eqVal = null) {
+  const isTemp = tenure === 'temporary';
+  const candidates = [
+    { ...basePayload, tenure_type: tenure, is_temporary: isTemp, member_type: tenure },
+    { ...basePayload, tenure_type: tenure, is_temporary: isTemp },
+    { ...basePayload, is_temporary: isTemp },
+    { ...basePayload },
+  ];
+
+  for (const payload of candidates) {
+    let query = action === 'insert'
+      ? supabase.from('members').insert([payload]).select()
+      : supabase.from('members').update(payload).eq(eqCol, eqVal);
+
+    const res = await query;
+    if (!res.error) return res;
+
+    const errMsg = String(res.error?.message || '').toLowerCase();
+    const isMissingColumn =
+      res.error?.code === '42703' ||
+      res.error?.code === 'PGRST204' ||
+      errMsg.includes('does not exist') ||
+      errMsg.includes('could not find');
+    if (!isMissingColumn) return res;
+  }
+  return { error: null, data: null };
+}
 
 function normalizeCoreRoster(rawList = []) {
   // Filter out inactive rows (is_active = false) and Test entries so only valid active household members remain
@@ -45,8 +89,16 @@ function normalizeCoreRoster(rawList = []) {
   return cleaned.map(m => {
     const cKey = getCanonicalMemberKey(m);
     const def = cKey ? CORE_DEF_BY_KEY.get(cKey) : null;
-    if (!def) return m;
-    const assignedRole = isKavipriyan(m) ? 'primary_admin' : ((isSuryakumar(m) || isArun(m)) ? 'member' : (m.role || def.role));
+    const tenure = resolveMemberTenure(m);
+    if (!def) {
+      return {
+        ...m,
+        memberType: tenure,
+        tenure_type: tenure,
+        is_temporary: tenure === 'temporary',
+      };
+    }
+    const assignedRole = isKavipriyan(m) ? 'primary_admin' : (isSuryakumar(m) ? 'member' : (m.role || def.role));
     return {
       ...m,
       id: def.id ? def.id : ((m.id === 'm3' || m.id === 'm5') ? def.key : (m.id || def.key)),
@@ -55,6 +107,9 @@ function normalizeCoreRoster(rawList = []) {
       email: m.email || def.email || null,
       rotation_order: def.rotation_order,
       role: assignedRole,
+      memberType: tenure,
+      tenure_type: tenure,
+      is_temporary: tenure === 'temporary',
       status: 'active',
     };
   });
@@ -116,9 +171,13 @@ export const supabaseService = {
         const mergedObj = { ...prev, ...member };
         const enforcedRole = isKavipriyan(mergedObj)
           ? 'primary_admin'
-          : ((isSuryakumar(mergedObj) || isArun(mergedObj))
+          : (isSuryakumar(mergedObj)
               ? 'member'
               : ((prev.role === 'admin' || member.role === 'admin') ? 'admin' : (prev.role || member.role || 'member')));
+
+        const resolvedTenure = hasExplicitTenure(prev) && !hasExplicitTenure(member)
+          ? resolveMemberTenure(prev)
+          : resolveMemberTenure(mergedObj);
 
         result[foundIndex] = {
           ...mergedObj,
@@ -128,10 +187,19 @@ export const supabaseService = {
           name: prev.name || member.name || prev.full_name || member.full_name,
           rotation_order: prev.rotation_order !== undefined ? prev.rotation_order : member.rotation_order,
           code: isArun(mergedObj) ? 'M6' : (prev.code || member.code),
+          memberType: resolvedTenure,
+          tenure_type: resolvedTenure,
+          is_temporary: resolvedTenure === 'temporary',
           status: (prev.status === 'active' || member.status === 'active') ? 'active' : (prev.status || member.status),
         };
       } else {
-        result.push({ ...member });
+        const tenure = resolveMemberTenure(member);
+        result.push({
+          ...member,
+          memberType: tenure,
+          tenure_type: tenure,
+          is_temporary: tenure === 'temporary',
+        });
       }
     }
 
@@ -209,17 +277,23 @@ export const supabaseService = {
           rawMembers = [...settingsMembers];
         }
       } else if (dbMembers.length > 0) {
-        rawMembers = dbMembers.map((m, idx) => ({
-          id: m.id,
-          name: m.full_name || m.name,
-          email: m.email || null,
-          role: m.role || 'member',
-          code: m.code || `M${m.rotation_order || idx + 1}`,
-          status: m.is_active !== undefined ? (m.is_active ? 'active' : 'inactive') : 'active',
-          rotation_order: m.rotation_order || idx + 1,
-          created_at: m.created_at,
-          updated_at: m.updated_at,
-        }));
+        rawMembers = dbMembers.map((m, idx) => {
+          const tenure = resolveMemberTenure(m);
+          return {
+            id: m.id,
+            name: m.full_name || m.name,
+            email: m.email || null,
+            role: m.role || 'member',
+            code: m.code || `M${m.rotation_order || idx + 1}`,
+            status: m.is_active !== undefined ? (m.is_active ? 'active' : 'inactive') : 'active',
+            rotation_order: m.rotation_order || idx + 1,
+            memberType: tenure,
+            tenure_type: tenure,
+            is_temporary: tenure === 'temporary',
+            created_at: m.created_at,
+            updated_at: m.updated_at,
+          };
+        });
       } else {
         rawMembers = [...CANONICAL_CORE_SEED];
         this.saveMembersList(CANONICAL_CORE_SEED).catch(e => console.warn('Could not auto-seed members_list:', e));
@@ -243,13 +317,14 @@ export const supabaseService = {
           : (m.has_login_set !== undefined ? Boolean(m.has_login_set) : Boolean(email && email.includes('@')));
 
         let assignedRole = m.role || match?.role || 'member';
-        // Enforce Kavipriyan is permanent Primary Admin, and Suryakumar & Arun are strictly standard members
+        // Enforce Kavipriyan is permanent Primary Admin, and Suryakumar is strictly standard member
         if (isKavipriyan(m)) {
           assignedRole = 'primary_admin';
-        } else if (isSuryakumar(m) || isArun(m)) {
+        } else if (isSuryakumar(m)) {
           assignedRole = 'member';
         }
 
+        const tenure = resolveMemberTenure(m);
         return {
           id: m.id || `m${idx + 1}`,
           name: m.name || m.full_name,
@@ -258,7 +333,9 @@ export const supabaseService = {
           code: m.code || `M${m.rotation_order || idx + 1}`,
           status: m.status !== undefined ? m.status : (m.is_active !== undefined ? (m.is_active ? 'active' : 'inactive') : 'active'),
           rotation_order: m.rotation_order || idx + 1,
-          memberType: m.memberType || m.member_type || 'permanent',
+          memberType: tenure,
+          tenure_type: tenure,
+          is_temporary: tenure === 'temporary',
           has_login_set: hasLogin,
           auth_id: match?.id || m.auth_id || null,
           created_at: m.created_at || m.createdAt || new Date().toISOString(),
@@ -418,10 +495,11 @@ export const supabaseService = {
         let assignedRole = m.role || match?.role || 'member';
         if (isKavipriyan(m)) {
           assignedRole = 'primary_admin';
-        } else if (isSuryakumar(m) || isArun(m)) {
+        } else if (isSuryakumar(m)) {
           assignedRole = 'member';
         }
 
+        const tenure = resolveMemberTenure(m);
         return {
           id: m.id || `m${idx + 1}`,
           name: m.full_name || m.name,
@@ -431,7 +509,9 @@ export const supabaseService = {
           code: m.code || `M${m.rotation_order || idx + 1}`,
           status: m.status !== undefined ? m.status : (m.is_active !== undefined ? (m.is_active ? 'active' : 'inactive') : 'active'),
           rotation_order: m.rotation_order || idx + 1,
-          memberType: m.memberType || m.member_type || 'permanent',
+          memberType: tenure,
+          tenure_type: tenure,
+          is_temporary: tenure === 'temporary',
           createdAt: m.created_at || m.createdAt || new Date().toISOString(),
           updatedAt: m.updated_at || m.updatedAt || new Date().toISOString(),
         };
@@ -570,12 +650,13 @@ export const supabaseService = {
           is_active: m.status === 'active',
           rotation_order: order,
         };
+        const tenure = resolveMemberTenure(m);
 
         if (found && found.id) {
-          await supabase.from('members').update(payload).eq('id', found.id);
+          await writeMemberRowWithTenure('update', payload, tenure, 'id', found.id);
         } else {
           // Omit id completely so PostgreSQL generates UUID via gen_random_uuid()
-          await supabase.from('members').insert([payload]);
+          await writeMemberRowWithTenure('insert', payload, tenure);
         }
       }
       console.info(`✓ Successfully synced ${membersList.length} members to Supabase.`);
@@ -704,17 +785,18 @@ export const supabaseService = {
     if (!isSupabaseConfigured || !supabase) return false;
 
     try {
+      const tenure = resolveMemberTenure(newMember);
       const payload = {
         full_name: newMember.name,
         is_active: newMember.status === 'active',
-        rotation_order: rotationOrder || 999,
+        rotation_order: tenure === 'temporary' ? null : (rotationOrder || 999),
         created_at: new Date().toISOString(),
       };
 
-      const { data, error } = await supabase.from('members').insert([payload]).select();
+      const { data, error } = await writeMemberRowWithTenure('insert', payload, tenure);
       if (error) throw error;
 
-      console.info(`✓ Added new member ${newMember.name} to Supabase with UUID:`, data?.[0]?.id);
+      console.info(`✓ Added new member ${newMember.name} (${tenure}) to Supabase with UUID:`, data?.[0]?.id);
       return data?.[0] || true;
     } catch (err) {
       console.error('Failed to insert member to Supabase:', err);
@@ -723,8 +805,8 @@ export const supabaseService = {
   },
 
   /**
-   * Update an existing member's name or status in Supabase.
-   * Conforms strictly to schema: full_name, is_active.
+   * Update an existing member's name, active status, or tenure in Supabase.
+   * Conforms cleanly to schema: full_name, is_active (+ tenure_type / is_temporary when available).
    */
   async updateMemberInDatabase(member) {
     if (!isSupabaseConfigured || !supabase) return false;
@@ -734,19 +816,15 @@ export const supabaseService = {
         typeof member.id === 'string' &&
         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(member.id);
 
+      const tenure = resolveMemberTenure(member);
       const payload = {
         full_name: member.name,
         is_active: member.status === 'active',
       };
 
-      let query = supabase.from('members').update(payload);
-      if (isUuid) {
-        query = query.eq('id', member.id);
-      } else {
-        query = query.eq('full_name', member.name);
-      }
-
-      const { error } = await query;
+      const eqCol = isUuid ? 'id' : 'full_name';
+      const eqVal = isUuid ? member.id : member.name;
+      const { error } = await writeMemberRowWithTenure('update', payload, tenure, eqCol, eqVal);
       if (error) throw error;
       return true;
     } catch (err) {
@@ -854,17 +932,6 @@ export const supabaseService = {
           rotation_order: 3,
         };
       }
-      if (isArunEmail(cleanEmail)) {
-        return {
-          id: ARUN_MEMBER_ID,
-          full_name: 'Arun',
-          email: cleanEmail,
-          role: 'member',
-          code: 'M6',
-          is_active: true,
-          rotation_order: 6,
-        };
-      }
 
       const { data, error } = await supabase
         .from('members')
@@ -874,7 +941,8 @@ export const supabaseService = {
 
       if (!error && data) {
         if (isKavipriyan(data)) data.role = 'primary_admin';
-        else if (isSuryakumar(data) || isArun(data)) data.role = 'member';
+        else if (isSuryakumar(data)) data.role = 'member';
+        else if (isArun(data) && !data.role) data.role = 'member';
         return data;
       }
 
@@ -888,8 +956,21 @@ export const supabaseService = {
 
       if (fallbackData) {
         if (isKavipriyan(fallbackData)) fallbackData.role = 'primary_admin';
-        else if (isSuryakumar(fallbackData) || isArun(fallbackData)) fallbackData.role = 'member';
+        else if (isSuryakumar(fallbackData)) fallbackData.role = 'member';
+        else if (isArun(fallbackData) && !fallbackData.role) fallbackData.role = 'member';
         return fallbackData;
+      }
+
+      if (isArunEmail(cleanEmail)) {
+        return {
+          id: ARUN_MEMBER_ID,
+          full_name: 'Arun',
+          email: cleanEmail,
+          role: 'member',
+          code: 'M6',
+          is_active: true,
+          rotation_order: 6,
+        };
       }
 
       // Safe fallback if members table is experiencing temporary RLS recursion or network timeout

@@ -5,7 +5,7 @@
  * Standard Cycle Order (Alphabetical A-Z including M6 Arun):
  * Arun (M6) -> Kavipriyan (M1) -> Marudhu (M2) -> Perumal (M5) -> Ponneelan (M4) -> Suryakumar (M3)
  */
-import { getCanonicalMemberKey, isTestMember, isInactiveMember } from './authUtils.js';
+import { getCanonicalMemberKey, isTestMember, isInactiveMember, isTemporaryMember } from './authUtils.js';
 
 function resolveTempIds(temporaryMembersOrSet) {
   const tempIds = new Set();
@@ -14,7 +14,7 @@ function resolveTempIds(temporaryMembersOrSet) {
   }
   if (Array.isArray(temporaryMembersOrSet)) {
     temporaryMembersOrSet.forEach(m => {
-      if (m && (m.memberType === 'temporary' || m.member_type === 'temporary' || m.isTemporary === true)) {
+      if (isTemporaryMember(m)) {
         tempIds.add(m.id);
       }
     });
@@ -30,9 +30,7 @@ export function getStandardCycleOrder(members = [], initialQueueOrder = []) {
   const activeMembers = (Array.isArray(members) ? members : []).filter(
     m => m && !isTestMember(m) && !isInactiveMember(m) && m.status === 'active'
   );
-  const permanentMembers = activeMembers.filter(
-    m => !(m.memberType === 'temporary' || m.member_type === 'temporary' || m.isTemporary === true)
-  );
+  const permanentMembers = activeMembers.filter(m => !isTemporaryMember(m));
 
   // Canonical alphabetical rank fallback: Arun (m6), Kavipriyan (m1), Marudhu (m2), Perumal (m5), Ponneelan (m4), Suryakumar (m3)
   const alphabeticalCanonicalRank = { m6: 1, m1: 2, m2: 3, m5: 4, m4: 5, m3: 6 };

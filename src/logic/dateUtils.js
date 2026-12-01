@@ -221,12 +221,12 @@ export function ensureMultiYearCoverage(existingDays = [], targetDateStr) {
     nov28.dinnerEaters = [];
   }
 
-  // Nov 29, 2026: Only 2 members ate (Lunch only, Dinner had no food), and Perumal (M5) washed for Lunch
+  // Nov 29, 2026: Only 2 members ate (Lunch only: Perumal M5 & Ponneelan M4; Dinner had no food), and Perumal (M5) washed for Lunch
   const nov29 = updated.find(d => d.date === '2026-11-29');
   if (nov29 && targetDateStr && targetDateStr > '2026-11-29') {
     nov29.lunchProvided = true;
     nov29.lunchWashers = 1;
-    nov29.lunchEaters = ['m2', 'm5'];
+    nov29.lunchEaters = ['m4', 'm5'];
     nov29.dinnerProvided = false;
     nov29.dinnerEaters = [];
   }

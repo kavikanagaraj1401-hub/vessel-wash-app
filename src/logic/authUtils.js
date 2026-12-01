@@ -298,6 +298,32 @@ export function isInactiveMember(member) {
   return st === 'inactive' || st === 'deleted';
 }
 
+/**
+ * Resolves whether a member has 'temporary' or 'permanent' tenure across all schema variants
+ * (memberType, member_type, tenure_type, isTemporary, is_temporary).
+ *
+ * @param {object} member
+ * @returns {boolean}
+ */
+export function isTemporaryMember(member) {
+  if (!member || typeof member !== 'object') return false;
+  if (member.is_temporary === true || member.isTemporary === true) return true;
+  const raw = String(member.tenure_type || member.memberType || member.member_type || '')
+    .toLowerCase()
+    .trim();
+  return raw === 'temporary' || raw === 'temp';
+}
+
+/**
+ * Returns normalized tenure string ('temporary' | 'permanent').
+ *
+ * @param {object} member
+ * @returns {'temporary' | 'permanent'}
+ */
+export function resolveMemberTenure(member) {
+  return isTemporaryMember(member) ? 'temporary' : 'permanent';
+}
+
 export const CORE_MEMBER_DEFS = [
   { key: 'm1', code: 'M1', name: 'Kavipriyan', email: 'kavipriyan@vesselwash.app', rotation_order: 1, role: 'primary_admin' },
   { key: 'm2', code: 'M2', name: 'Marudhu', email: 'marudhu@vesselwash.app', rotation_order: 2, role: 'member' },

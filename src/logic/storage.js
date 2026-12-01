@@ -8,6 +8,7 @@ import {
   isArun,
   isTestMember,
   isInactiveMember,
+  resolveMemberTenure,
   getCanonicalMemberKey,
   ARUN_MEMBER_ID,
   CORE_MEMBER_DEFS,
@@ -478,8 +479,8 @@ export const storage = {
       const data = localStorage.getItem(STORAGE_KEYS.ADMIN_IDS);
       const parsed = data ? JSON.parse(data) : ['m1'];
       const arr = Array.isArray(parsed) ? parsed : ['m1'];
-      // Enforce Kavipriyan (m1) is permanent Primary Admin; Suryakumar and Arun are strictly standard members
-      const clean = ['m1', ...arr.filter(id => id !== 'm1' && !isSuryakumar(id) && !isArun(id))].slice(0, 2);
+      // Enforce Kavipriyan (m1) is permanent Primary Admin; Suryakumar is strictly standard member
+      const clean = ['m1', ...arr.filter(id => id !== 'm1' && !isSuryakumar(id))].slice(0, 2);
       return clean;
     } catch (e) {
       return ['m1'];
@@ -489,7 +490,7 @@ export const storage = {
     try {
       if (typeof localStorage === 'undefined') return;
       const arr = Array.isArray(adminIds) ? adminIds : ['m1'];
-      const clean = ['m1', ...arr.filter(id => id !== 'm1' && !isSuryakumar(id) && !isArun(id))].slice(0, 2);
+      const clean = ['m1', ...arr.filter(id => id !== 'm1' && !isSuryakumar(id))].slice(0, 2);
       localStorage.setItem(STORAGE_KEYS.ADMIN_IDS, JSON.stringify(clean));
     } catch (e) {
       // ignore
@@ -656,7 +657,8 @@ function normalizeStoredMembers(list) {
       seenKeys.add(cKey);
     }
     const def = cKey ? defByKey.get(cKey) : null;
-    const normalizedRole = isKavipriyan(m) ? 'primary_admin' : ((isSuryakumar(m) || isArun(m)) ? 'member' : m.role);
+    const normalizedRole = isKavipriyan(m) ? 'primary_admin' : (isSuryakumar(m) ? 'member' : (m.role || def?.role || 'member'));
+    const tenure = resolveMemberTenure(m);
     if (def) {
       normalized.push({
         ...m,
@@ -666,10 +668,19 @@ function normalizeStoredMembers(list) {
         email: m.email || def.email || null,
         rotation_order: def.rotation_order,
         role: normalizedRole,
+        memberType: tenure,
+        tenure_type: tenure,
+        is_temporary: tenure === 'temporary',
         status: 'active',
       });
     } else {
-      normalized.push({ ...m, role: normalizedRole });
+      normalized.push({
+        ...m,
+        role: normalizedRole,
+        memberType: tenure,
+        tenure_type: tenure,
+        is_temporary: tenure === 'temporary',
+      });
     }
   }
 
