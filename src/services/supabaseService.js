@@ -1,5 +1,51 @@
 import { supabase, isSupabaseConfigured, getIsolatedAuthClient } from './supabaseClient';
-import { extractNameFromEmail, isKavipriyanEmail, isKavipriyan, isSuryakumar, isSuryakumarEmail } from '../logic/authUtils';
+import {
+  extractNameFromEmail,
+  isKavipriyanEmail,
+  isKavipriyan,
+  isSuryakumar,
+  isSuryakumarEmail,
+  getCanonicalMemberKey,
+  CORE_MEMBER_DEFS,
+} from '../logic/authUtils';
+
+const CANONICAL_CORE_SEED = [
+  { id: 'm1', name: 'Kavipriyan', email: 'kavipriyan@vesselwash.app', role: 'primary_admin', code: 'M1', status: 'active', rotation_order: 1, has_login_set: true },
+  { id: 'm2', name: 'Marudhu', email: 'marudhu@vesselwash.app', role: 'member', code: 'M2', status: 'active', rotation_order: 2, has_login_set: true },
+  { id: 'm3', name: 'Suryakumar', email: 'suryakumar@vesselwash.app', role: 'member', code: 'M3', status: 'active', rotation_order: 3, has_login_set: true },
+  { id: 'm4', name: 'Ponneelan', email: 'ponneelan@vesselwash.app', role: 'member', code: 'M4', status: 'active', rotation_order: 4, has_login_set: true },
+  { id: 'm5', name: 'Perumal', email: 'perumal@vesselwash.app', role: 'member', code: 'M5', status: 'active', rotation_order: 5, has_login_set: true },
+];
+
+const CORE_DEF_BY_KEY = new Map(CORE_MEMBER_DEFS.map(d => [d.key, d]));
+
+function normalizeCoreRoster(rawList = []) {
+  const cleaned = (Array.isArray(rawList) ? rawList : [])
+    .filter(m => m && !(m.id === 'm6' && String(m.email || '').toLowerCase().trim() === 'arun@vesselwash.app'));
+
+  CANONICAL_CORE_SEED.forEach(seedMem => {
+    const exists = cleaned.some(
+      m => ((m.name || m.full_name) && (m.name || m.full_name).toLowerCase().trim() === seedMem.name.toLowerCase().trim()) ||
+           (m.email && seedMem.email && m.email.toLowerCase().trim() === seedMem.email.toLowerCase().trim())
+    );
+    if (!exists) {
+      cleaned.push({ ...seedMem });
+    }
+  });
+
+  return cleaned.map(m => {
+    const cKey = getCanonicalMemberKey(m);
+    const def = cKey ? CORE_DEF_BY_KEY.get(cKey) : null;
+    if (!def) return m;
+    return {
+      ...m,
+      id: (m.id === 'm3' || m.id === 'm5') ? def.key : (m.id || def.key),
+      code: def.code,
+      name: def.name,
+      rotation_order: def.rotation_order,
+    };
+  });
+}
 
 /**
  * Supabase Data & Realtime Service for Vessel Wash App
@@ -133,15 +179,6 @@ export const supabaseService = {
 
       const settingsMembers = settingsMap.get('members_list');
 
-      const canonicalSeed = [
-        { id: 'm1', name: 'Kavipriyan', email: 'kavipriyan@vesselwash.app', role: 'primary_admin', code: 'M1', status: 'active', rotation_order: 1, has_login_set: true },
-        { id: 'm2', name: 'Marudhu', email: 'marudhu@vesselwash.app', role: 'member', code: 'M2', status: 'active', rotation_order: 2, has_login_set: true },
-        { id: 'm3', name: 'Perumal', email: 'perumal@vesselwash.app', role: 'member', code: 'M3', status: 'active', rotation_order: 3, has_login_set: true },
-        { id: 'm4', name: 'Ponneelan', email: 'ponneelan@vesselwash.app', role: 'member', code: 'M4', status: 'active', rotation_order: 4, has_login_set: true },
-        { id: 'm5', name: 'Suryakumar', email: 'suryakumar@vesselwash.app', role: 'member', code: 'M5', status: 'active', rotation_order: 5, has_login_set: true },
-        { id: 'm6', name: 'Arun', email: 'arun@vesselwash.app', role: 'member', code: 'M6', status: 'active', rotation_order: 6, has_login_set: true },
-      ];
-
       // Determine raw members: prioritize application_settings members_list (and merge with dbMembers if present)
       let rawMembers = [];
       if (Array.isArray(settingsMembers) && settingsMembers.length > 0) {
@@ -163,23 +200,11 @@ export const supabaseService = {
           updated_at: m.updated_at,
         }));
       } else {
-        rawMembers = [...canonicalSeed];
-        // Asynchronously initialize members_list in application_settings so it exists permanently
-        this.saveMembersList(canonicalSeed).catch(e => console.warn('Could not auto-seed members_list:', e));
+        rawMembers = [...CANONICAL_CORE_SEED];
+        this.saveMembersList(CANONICAL_CORE_SEED).catch(e => console.warn('Could not auto-seed members_list:', e));
       }
 
-      // Ensure all canonical core members (including M6 Arun) are permanently present in rawMembers
-      canonicalSeed.forEach(seedMem => {
-        const exists = rawMembers.some(
-          m => (m.id && m.id === seedMem.id) ||
-               (m.code && m.code.toUpperCase() === seedMem.code.toUpperCase()) ||
-               ((m.name || m.full_name) && (m.name || m.full_name).toLowerCase().trim() === seedMem.name.toLowerCase().trim()) ||
-               (m.email && seedMem.email && m.email.toLowerCase().trim() === seedMem.email.toLowerCase().trim())
-        );
-        if (!exists) {
-          rawMembers.push(seedMem);
-        }
-      });
+      rawMembers = normalizeCoreRoster(rawMembers);
 
       // Cross-reference with member_login_status view so UI credential indicators are always accurate
       const enrichedMembers = rawMembers.map((m, idx) => {
@@ -353,27 +378,7 @@ export const supabaseService = {
         }));
       }
 
-      // Ensure all canonical core members (M1-M6 Arun) are permanently included in fetchMembers
-      const canonicalSeed = [
-        { id: 'm1', name: 'Kavipriyan', email: 'kavipriyan@vesselwash.app', role: 'primary_admin', code: 'M1', status: 'active', rotation_order: 1, has_login_set: true },
-        { id: 'm2', name: 'Marudhu', email: 'marudhu@vesselwash.app', role: 'member', code: 'M2', status: 'active', rotation_order: 2, has_login_set: true },
-        { id: 'm3', name: 'Perumal', email: 'perumal@vesselwash.app', role: 'member', code: 'M3', status: 'active', rotation_order: 3, has_login_set: true },
-        { id: 'm4', name: 'Ponneelan', email: 'ponneelan@vesselwash.app', role: 'member', code: 'M4', status: 'active', rotation_order: 4, has_login_set: true },
-        { id: 'm5', name: 'Suryakumar', email: 'suryakumar@vesselwash.app', role: 'member', code: 'M5', status: 'active', rotation_order: 5, has_login_set: true },
-        { id: 'm6', name: 'Arun', email: 'arun@vesselwash.app', role: 'member', code: 'M6', status: 'active', rotation_order: 6, has_login_set: true },
-      ];
-
-      canonicalSeed.forEach(seedMem => {
-        const exists = (sourceMembers || []).some(
-          m => (m.id && m.id === seedMem.id) ||
-               (m.code && m.code.toUpperCase() === seedMem.code.toUpperCase()) ||
-               ((m.name || m.full_name) && (m.name || m.full_name).toLowerCase().trim() === seedMem.name.toLowerCase().trim()) ||
-               (m.email && seedMem.email && m.email.toLowerCase().trim() === seedMem.email.toLowerCase().trim())
-        );
-        if (!exists) {
-          sourceMembers.push(seedMem);
-        }
-      });
+      sourceMembers = normalizeCoreRoster(sourceMembers);
 
       const mapped = (sourceMembers || []).map((m, idx) => {
         const cleanName = (m.full_name || m.name || '').toLowerCase().trim();
@@ -820,12 +825,12 @@ export const supabaseService = {
       }
       if (isSuryakumarEmail(cleanEmail)) {
         return {
-          id: 'm5',
+          id: 'm3',
           full_name: 'Suryakumar',
           email: cleanEmail,
           role: 'member',
           is_active: true,
-          rotation_order: 5,
+          rotation_order: 3,
         };
       }
 

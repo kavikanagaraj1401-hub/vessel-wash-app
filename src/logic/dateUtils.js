@@ -165,9 +165,9 @@ export function ensureMultiYearCoverage(existingDays = [], targetDateStr) {
     }
   });
 
-  const allEaters = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'];
+  const allEaters = ['m1', 'm2', 'm3', 'm4', 'm5'];
 
-  // Ensure Nov 23, 2026 (day before yesterday) has dinner marked available
+  // Ensure Nov 23, 2026 has dinner marked available (Perumal M5)
   const nov23 = updated.find(d => d.date === '2026-11-23');
   if (nov23) {
     nov23.dinnerProvided = true;
@@ -185,7 +185,7 @@ export function ensureMultiYearCoverage(existingDays = [], targetDateStr) {
     nov24.dinnerEaters = [];
   }
 
-  // Nov 25, 2026: Ponneelan washed dinner
+  // Nov 25, 2026: Ponneelan (M4) washed dinner
   const nov25 = updated.find(d => d.date === '2026-11-25');
   if (nov25 && targetDateStr && targetDateStr > '2026-11-25') {
     nov25.dinnerProvided = true;
@@ -194,7 +194,7 @@ export function ensureMultiYearCoverage(existingDays = [], targetDateStr) {
     }
   }
 
-  // Nov 26, 2026: Suryakumar washed dinner, completing the prior rotation cycle
+  // Nov 26, 2026: Suryakumar (M3) washed dinner, completing the prior rotation cycle
   const nov26 = updated.find(d => d.date === '2026-11-26');
   if (nov26 && targetDateStr && targetDateStr > '2026-11-26') {
     nov26.dinnerProvided = true;
@@ -203,22 +203,41 @@ export function ensureMultiYearCoverage(existingDays = [], targetDateStr) {
     }
   }
 
-  // Nov 29, 2026: Kavipriyan (m1) and Marudhu (m2) were not available, so Perumal (m3) washed
-  const nov29 = updated.find(d => d.date === '2026-11-29');
-  if (nov29 && targetDateStr && targetDateStr > '2026-11-29') {
-    nov29.dinnerProvided = true;
-    if (!nov29.dinnerEaters || nov29.dinnerEaters.length === 0 || nov29.dinnerEaters.includes('m1') || nov29.dinnerEaters.includes('m2')) {
-      nov29.dinnerEaters = ['m3', 'm4', 'm5', 'm6'];
-    }
+  // Friday, Nov 27, 2026 (Start of Current Cycle): Kavipriyan (M1) unavailable, Marudhu (M2) washed alone
+  const nov27 = updated.find(d => d.date === '2026-11-27');
+  if (nov27 && targetDateStr && targetDateStr > '2026-11-27') {
+    nov27.lunchProvided = false;
+    nov27.lunchEaters = [];
+    nov27.dinnerProvided = true;
+    nov27.dinnerEaters = ['m2', 'm3', 'm4', 'm5'];
   }
 
-  // Nov 30, 2026: Kavipriyan (m1) became available in the current cycle and washed (Marudhu m2 still unavailable)
+  // Nov 28, 2026: No meal provided
+  const nov28 = updated.find(d => d.date === '2026-11-28');
+  if (nov28 && targetDateStr && targetDateStr > '2026-11-28') {
+    nov28.lunchProvided = false;
+    nov28.dinnerProvided = false;
+    nov28.lunchEaters = [];
+    nov28.dinnerEaters = [];
+  }
+
+  // Nov 29, 2026: Only 2 members ate (Lunch only, Dinner had no food), and Perumal (M5) washed for Lunch
+  const nov29 = updated.find(d => d.date === '2026-11-29');
+  if (nov29 && targetDateStr && targetDateStr > '2026-11-29') {
+    nov29.lunchProvided = true;
+    nov29.lunchWashers = 1;
+    nov29.lunchEaters = ['m2', 'm5'];
+    nov29.dinnerProvided = false;
+    nov29.dinnerEaters = [];
+  }
+
+  // Monday, Nov 30, 2026: Kavipriyan (M1) became available and washed in the current cycle
   const nov30 = updated.find(d => d.date === '2026-11-30');
   if (nov30 && targetDateStr && targetDateStr > '2026-11-30') {
+    nov30.lunchProvided = false;
+    nov30.lunchEaters = [];
     nov30.dinnerProvided = true;
-    if (!nov30.dinnerEaters || nov30.dinnerEaters.length === 0 || !nov30.dinnerEaters.includes('m1') || nov30.dinnerEaters.includes('m2')) {
-      nov30.dinnerEaters = ['m1', 'm3', 'm4', 'm5', 'm6'];
-    }
+    nov30.dinnerEaters = ['m1', 'm2', 'm3', 'm4', 'm5'];
   }
 
   updated.sort((a, b) => a.date.localeCompare(b.date));

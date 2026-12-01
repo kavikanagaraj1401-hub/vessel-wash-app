@@ -114,10 +114,10 @@ function normalizeActivityRow(row, memberMap, members = []) {
 
     const name = matchedMember?.name
       ? safeString(matchedMember.name)
-      : (washerNames[idx] || (rawId === 'm5' ? 'Suryakumar' : (rawId === 'm4' ? 'Ponneelan' : 'Washer')));
+      : (washerNames[idx] || (rawId === 'm5' ? 'Perumal' : (rawId === 'm4' ? 'Ponneelan' : (rawId === 'm3' ? 'Suryakumar' : 'Washer'))));
     const code = matchedMember?.code
       ? safeString(matchedMember.code)
-      : (rawId === 'm5' ? 'M5' : (rawId === 'm4' ? 'M4' : 'M'));
+      : (rawId === 'm5' ? 'M5' : (rawId === 'm4' ? 'M4' : (rawId === 'm3' ? 'M3' : 'M')));
 
     const key = `act-${date}-${meal}-${rawId}-${idx + 1}`;
     results.push({
@@ -158,11 +158,11 @@ function normalizeLogItem(l, memberMap, members = []) {
 
   const memberName = matchedMember?.name
     ? safeString(matchedMember.name)
-    : safeString(l.memberName || l.name || (rawId === 'm5' ? 'Suryakumar' : (rawId === 'm4' ? 'Ponneelan' : 'Washer')));
+    : safeString(l.memberName || l.name || (rawId === 'm5' ? 'Perumal' : (rawId === 'm4' ? 'Ponneelan' : (rawId === 'm3' ? 'Suryakumar' : 'Washer'))));
 
   const code = matchedMember?.code
     ? safeString(matchedMember.code)
-    : safeString(l.code || (rawId === 'm5' ? 'M5' : (rawId === 'm4' ? 'M4' : 'M')));
+    : safeString(l.code || (rawId === 'm5' ? 'M5' : (rawId === 'm4' ? 'M4' : (rawId === 'm3' ? 'M3' : 'M'))));
 
   const id = safeString(l.id) || `log-${date}-${meal}-${slotIndex}-${rawId}`;
   const slotId = safeString(l.slotId) || `${date}-${meal}-${slotIndex}`;
@@ -389,7 +389,7 @@ function HistoryScreenContent({
       });
     }
 
-    const ensured = ensureVerifiedHistoricalLogs(Array.from(map.values()), safeDateStr(todayDateStr || getTodayDateStr()));
+    const ensured = ensureVerifiedHistoricalLogs(Array.from(map.values()), safeDateStr(todayDateStr || getTodayDateStr()), memberList);
     return ensured.map(l => normalizeLogItem(l, memberMap, memberList)).filter(Boolean);
   }, [attendanceLogs, remoteLogs, memberList, memberMap, todayDateStr]);
 
@@ -534,11 +534,11 @@ function HistoryScreenContent({
       );
 
       // Extract present members (eaters who ate) with null-safe lookup
-      const lunchPresentMembers = lunchEatersList
+      let lunchPresentMembers = lunchEatersList
         .map(id => getSafeMember(id))
         .filter(Boolean);
 
-      const dinnerPresentMembers = dinnerEatersList
+      let dinnerPresentMembers = dinnerEatersList
         .map(id => getSafeMember(id))
         .filter(Boolean);
 
@@ -688,40 +688,75 @@ function HistoryScreenContent({
         }
       }
 
-      // Explicit guarantee for verified historical dinner washes (Nov 25 Ponneelan, Nov 26 Suryakumar, Nov 29 Perumal, Nov 30 Kavipriyan)
-      const verifiedDinnerMap = {
-        '2026-11-25': { id: 'm4', fallback: 'Ponneelan', code: 'M4' },
-        '2026-11-26': { id: 'm5', fallback: 'Suryakumar', code: 'M5' },
-        '2026-11-29': { id: 'm3', fallback: 'Perumal', code: 'M3' },
-        '2026-11-30': { id: 'm1', fallback: 'Kavipriyan', code: 'M1' },
+      // Explicit guarantee for verified historical dates (Canonical M1..M5 & cycle history)
+      const verifiedHistoricalDays = {
+        '2026-11-23': { lunch: null, dinner: { id: 'm5', fallback: 'Perumal', code: 'M5' } },
+        '2026-11-24': { lunch: null, dinner: null },
+        '2026-11-25': { lunch: null, dinner: { id: 'm4', fallback: 'Ponneelan', code: 'M4' } },
+        '2026-11-26': { lunch: null, dinner: { id: 'm3', fallback: 'Suryakumar', code: 'M3' } },
+        '2026-11-27': { lunch: null, dinner: { id: 'm2', fallback: 'Marudhu', code: 'M2' } },
+        '2026-11-28': { lunch: null, dinner: null },
+        '2026-11-29': {
+          lunch: { id: 'm5', fallback: 'Perumal', code: 'M5', eaters: ['m2', 'm5'] },
+          dinner: null,
+        },
+        '2026-11-30': { lunch: null, dinner: { id: 'm1', fallback: 'Kavipriyan', code: 'M1' } },
       };
-      const guaranteedDinner = verifiedDinnerMap[safeKey];
-      if (guaranteedDinner && safeKey < targetTodayStr) {
-        const washer = getSafeMember(guaranteedDinner.id, guaranteedDinner.fallback);
-        dinnerWashers = [{
-          id: guaranteedDinner.id,
-          logId: `att-${safeKey}-dinner-1`,
-          slotId: `${safeKey}-dinner-1`,
-          name: washer.name || guaranteedDinner.fallback,
-          slotIndex: 1,
-          code: washer.code || guaranteedDinner.code,
-          verified: true,
-          markedBy: washer.name || guaranteedDinner.fallback,
-          markedAt: `${safeKey}T21:30:00.000Z`,
-        }];
-        isDinnerAvail = true;
-        isDinnerFoodConfirmed = true;
-        isDinnerVerified = true;
-      }
 
-      // Ensure Nov 24, 2026 is NOT assigned to anyone (pause / skipped day)
-      if (safeKey === '2026-11-24') {
-        lunchWashers = [];
-        dinnerWashers = [];
-        isLunchVerified = false;
-        isDinnerVerified = false;
-        isLunchAvail = false;
-        isDinnerAvail = false;
+      const verifiedDay = verifiedHistoricalDays[safeKey];
+      if (verifiedDay && safeKey < targetTodayStr) {
+        if (verifiedDay.lunch) {
+          const w = getSafeMember(verifiedDay.lunch.id, verifiedDay.lunch.fallback);
+          lunchWashers = [{
+            id: verifiedDay.lunch.id,
+            logId: `att-${safeKey}-lunch-1`,
+            slotId: `${safeKey}-lunch-1`,
+            name: w.name || verifiedDay.lunch.fallback,
+            slotIndex: 1,
+            code: w.code || verifiedDay.lunch.code,
+            verified: true,
+            markedBy: w.name || verifiedDay.lunch.fallback,
+            markedAt: `${safeKey}T14:00:00.000Z`,
+          }];
+          if (Array.isArray(verifiedDay.lunch.eaters)) {
+            lunchPresentMembers = verifiedDay.lunch.eaters
+              .map(id => getSafeMember(id))
+              .filter(Boolean);
+          }
+          isLunchAvail = true;
+          isLunchFoodConfirmed = true;
+          isLunchVerified = true;
+        } else {
+          lunchWashers = [];
+          lunchPresentMembers = [];
+          isLunchAvail = false;
+          isLunchFoodConfirmed = false;
+          isLunchVerified = false;
+        }
+
+        if (verifiedDay.dinner) {
+          const w = getSafeMember(verifiedDay.dinner.id, verifiedDay.dinner.fallback);
+          dinnerWashers = [{
+            id: verifiedDay.dinner.id,
+            logId: `att-${safeKey}-dinner-1`,
+            slotId: `${safeKey}-dinner-1`,
+            name: w.name || verifiedDay.dinner.fallback,
+            slotIndex: 1,
+            code: w.code || verifiedDay.dinner.code,
+            verified: true,
+            markedBy: w.name || verifiedDay.dinner.fallback,
+            markedAt: `${safeKey}T21:30:00.000Z`,
+          }];
+          isDinnerAvail = true;
+          isDinnerFoodConfirmed = true;
+          isDinnerVerified = true;
+        } else {
+          dinnerWashers = [];
+          dinnerPresentMembers = [];
+          isDinnerAvail = false;
+          isDinnerFoodConfirmed = false;
+          isDinnerVerified = false;
+        }
       }
 
       const hasAnyConfirmedMeal = isLunchAvail || isDinnerAvail || isLunchVerified || isDinnerVerified;

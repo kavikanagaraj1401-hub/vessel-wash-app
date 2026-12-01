@@ -52,7 +52,7 @@ export function extractNameFromEmail(email = '') {
 }
 
 /**
- * Checks whether the email belongs to Suryakumar (Primary Administrator).
+ * Checks whether the email belongs to Kavipriyan (Primary Administrator).
  * 
  * @param {string} email
  * @returns {boolean}
@@ -60,11 +60,11 @@ export function extractNameFromEmail(email = '') {
 export function isPrimaryAdminEmail(email = '') {
   if (!email || typeof email !== 'string') return false;
   const lower = email.toLowerCase().trim();
-  return lower.includes('suryakumar') || lower.startsWith('surya');
+  return lower.includes('kavipriyan') || lower.includes('kavikanagaraj') || lower.startsWith('kavi');
 }
 
 /**
- * Legacy alias kept for backwards compatibility.
+ * Checks whether the email belongs to Kavipriyan (Primary Administrator).
  */
 export function isKavipriyanEmail(email = '') {
   return isPrimaryAdminEmail(email);
@@ -109,7 +109,7 @@ export function isSuryakumarEmail(email = '') {
 }
 
 /**
- * Checks whether the member, id, or email belongs to Suryakumar.
+ * Checks whether the member, id, or email belongs to Suryakumar (M3).
  * 
  * @param {object|string} target
  * @returns {boolean}
@@ -118,21 +118,21 @@ export function isSuryakumar(target) {
   if (!target) return false;
   if (typeof target === 'string') {
     const s = target.toLowerCase().trim();
-    return s === 'm5' || s.includes('suryakumar') || s.includes('surya');
+    return s === 'm3' || s.includes('suryakumar') || s.includes('surya');
   }
   const name = (target.name || target.full_name || '').toLowerCase();
+  if (name.includes('perumal')) return false;
   const email = (target.email || '').toLowerCase();
   const id = (target.id || '').toLowerCase();
   const code = (target.code || '').toLowerCase();
   return (
-    id === 'm5' ||
-    (id === 'm3' && (name.includes('surya') || email.includes('surya'))) ||
     name.includes('suryakumar') ||
     name.includes('surya') ||
     email.includes('suryakumar') ||
     email.includes('surya') ||
-    code === 'm5' ||
-    (code === 'm3' && name.includes('surya'))
+    id === 'm3' ||
+    code === 'm3' ||
+    ((id === 'm5' || code === 'm5') && (name.includes('surya') || email.includes('surya')))
   );
 }
 
@@ -217,5 +217,42 @@ export function getNextMemberSequence(members = []) {
     code: `M${nextNum}`,
     id: `m${nextNum}`,
   };
+}
+
+export const CORE_MEMBER_DEFS = [
+  { key: 'm1', code: 'M1', name: 'Kavipriyan', rotation_order: 1, role: 'primary_admin' },
+  { key: 'm2', code: 'M2', name: 'Marudhu', rotation_order: 2, role: 'member' },
+  { key: 'm3', code: 'M3', name: 'Suryakumar', rotation_order: 3, role: 'member' },
+  { key: 'm4', code: 'M4', name: 'Ponneelan', rotation_order: 4, role: 'member' },
+  { key: 'm5', code: 'M5', name: 'Perumal', rotation_order: 5, role: 'member' },
+];
+
+/**
+ * Resolves a member object to its canonical cycle key ('m1'..'m5') by name first, then code/id.
+ */
+export function getCanonicalMemberKey(member) {
+  if (!member) return null;
+  if (typeof member === 'string') {
+    const s = member.toLowerCase().trim();
+    if (s.includes('kavipriyan') || s.startsWith('kavi')) return 'm1';
+    if (s.includes('marudhu')) return 'm2';
+    if (s.includes('surya')) return 'm3';
+    if (s.includes('ponneelan') || s.includes('ponnelan')) return 'm4';
+    if (s.includes('perumal')) return 'm5';
+    if (['m1', 'm2', 'm3', 'm4', 'm5'].includes(s)) return s;
+    return null;
+  }
+  const name = String(member.name || member.full_name || '').toLowerCase().trim();
+  if (name.includes('kavipriyan') || name.startsWith('kavi')) return 'm1';
+  if (name.includes('marudhu')) return 'm2';
+  if (name.includes('surya')) return 'm3';
+  if (name.includes('ponneelan') || name.includes('ponnelan')) return 'm4';
+  if (name.includes('perumal')) return 'm5';
+
+  const code = String(member.code || '').toLowerCase().trim();
+  if (['m1', 'm2', 'm3', 'm4', 'm5'].includes(code)) return code;
+  const id = String(member.id || '').toLowerCase().trim();
+  if (['m1', 'm2', 'm3', 'm4', 'm5'].includes(id)) return id;
+  return null;
 }
 

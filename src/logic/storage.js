@@ -2,7 +2,7 @@
  * LocalStorage and Data Persistence for Vessel Washing App
  * Seeded with source of truth data from `new_vessel_washing_rotation(Timetable).csv`
  */
-import { isKavipriyan, isSuryakumar } from './authUtils.js';
+import { isKavipriyan, isSuryakumar, getCanonicalMemberKey, CORE_MEMBER_DEFS } from './authUtils.js';
 
 export const INITIAL_MEMBERS = [
   {
@@ -11,6 +11,7 @@ export const INITIAL_MEMBERS = [
     name: 'Kavipriyan',
     email: 'kavipriyan@vesselwash.app',
     role: 'primary_admin',
+    rotation_order: 1,
     has_login_set: true,
     status: 'active',
     memberType: 'permanent',
@@ -23,6 +24,7 @@ export const INITIAL_MEMBERS = [
     name: 'Marudhu',
     email: 'marudhu@vesselwash.app',
     role: 'member',
+    rotation_order: 2,
     has_login_set: true,
     status: 'active',
     memberType: 'permanent',
@@ -32,9 +34,10 @@ export const INITIAL_MEMBERS = [
   {
     id: 'm3',
     code: 'M3',
-    name: 'Perumal',
-    email: 'perumal@vesselwash.app',
+    name: 'Suryakumar',
+    email: 'suryakumar@vesselwash.app',
     role: 'member',
+    rotation_order: 3,
     has_login_set: true,
     status: 'active',
     memberType: 'permanent',
@@ -47,6 +50,7 @@ export const INITIAL_MEMBERS = [
     name: 'Ponneelan',
     email: 'ponneelan@vesselwash.app',
     role: 'member',
+    rotation_order: 4,
     has_login_set: true,
     status: 'active',
     memberType: 'permanent',
@@ -56,21 +60,10 @@ export const INITIAL_MEMBERS = [
   {
     id: 'm5',
     code: 'M5',
-    name: 'Suryakumar',
-    email: 'suryakumar@vesselwash.app',
+    name: 'Perumal',
+    email: 'perumal@vesselwash.app',
     role: 'member',
-    has_login_set: true,
-    status: 'active',
-    memberType: 'permanent',
-    createdAt: '2026-09-01T00:00:00.000Z',
-    updatedAt: '2026-09-01T00:00:00.000Z',
-  },
-  {
-    id: 'm6',
-    code: 'M6',
-    name: 'Arun',
-    email: 'arun@vesselwash.app',
-    role: 'member',
+    rotation_order: 5,
     has_login_set: true,
     status: 'active',
     memberType: 'permanent',
@@ -209,7 +202,7 @@ export const INITIAL_ATTENDANCE_LOGS = [
     date: '2026-09-08',
     meal: 'dinner',
     slotIndex: 1,
-    memberId: 'm3',
+    memberId: 'm5',
     memberName: 'Perumal',
     status: 'present',
     markedAt: '2026-09-08T20:45:00.000Z',
@@ -221,7 +214,7 @@ export const INITIAL_ATTENDANCE_LOGS = [
     date: '2026-09-09',
     meal: 'dinner',
     slotIndex: 1,
-    memberId: 'm5',
+    memberId: 'm3',
     memberName: 'Suryakumar',
     status: 'present',
     markedAt: '2026-09-09T20:50:00.000Z',
@@ -269,7 +262,7 @@ export const INITIAL_ATTENDANCE_LOGS = [
     date: '2026-09-20',
     meal: 'lunch',
     slotIndex: 1,
-    memberId: 'm5',
+    memberId: 'm3',
     memberName: 'Suryakumar',
     status: 'present',
     markedAt: '2026-09-20T13:40:00.000Z',
@@ -281,7 +274,7 @@ export const INITIAL_ATTENDANCE_LOGS = [
     date: '2026-09-21',
     meal: 'dinner',
     slotIndex: 1,
-    memberId: 'm3',
+    memberId: 'm5',
     memberName: 'Perumal',
     status: 'present',
     markedAt: '2026-09-21T20:30:00.000Z',
@@ -331,7 +324,7 @@ export const INITIAL_ATTENDANCE_LOGS = [
     date: '2026-11-23',
     meal: 'dinner',
     slotIndex: 1,
-    memberId: 'm3',
+    memberId: 'm5',
     memberName: 'Perumal',
     status: 'present',
     markedAt: '2026-11-23T21:30:00.000Z',
@@ -357,7 +350,7 @@ export const INITIAL_ATTENDANCE_LOGS = [
     date: '2026-11-26',
     meal: 'dinner',
     slotIndex: 1,
-    memberId: 'm5',
+    memberId: 'm3',
     memberName: 'Suryakumar',
     status: 'present',
     markedAt: '2026-11-26T21:30:00.000Z',
@@ -365,16 +358,29 @@ export const INITIAL_ATTENDANCE_LOGS = [
     markedBy: 'Suryakumar',
   },
   {
-    id: 'att-2026-11-29-dinner-1',
-    slotId: '2026-11-29-dinner-1',
-    date: '2026-11-29',
+    id: 'att-2026-11-27-dinner-1',
+    slotId: '2026-11-27-dinner-1',
+    date: '2026-11-27',
     meal: 'dinner',
     slotIndex: 1,
-    memberId: 'm3',
+    memberId: 'm2',
+    memberName: 'Marudhu',
+    status: 'present',
+    markedAt: '2026-11-27T21:30:00.000Z',
+    remarks: 'Washed by Marudhu (Kavipriyan unavailable at cycle start)',
+    markedBy: 'Marudhu',
+  },
+  {
+    id: 'att-2026-11-29-lunch-1',
+    slotId: '2026-11-29-lunch-1',
+    date: '2026-11-29',
+    meal: 'lunch',
+    slotIndex: 1,
+    memberId: 'm5',
     memberName: 'Perumal',
     status: 'present',
-    markedAt: '2026-11-29T21:30:00.000Z',
-    remarks: 'Washed by Perumal (Kavipriyan & Marudhu unavailable)',
+    markedAt: '2026-11-29T13:30:00.000Z',
+    remarks: 'Washed by Perumal for Lunch (Dinner no food)',
     markedBy: 'Perumal',
   },
   {
@@ -473,12 +479,7 @@ export const storage = {
       if (typeof localStorage === 'undefined') return INITIAL_MEMBERS;
       const data = localStorage.getItem(STORAGE_KEYS.MEMBERS);
       const list = data ? JSON.parse(data) : INITIAL_MEMBERS;
-      if (!Array.isArray(list)) return INITIAL_MEMBERS;
-      return list.map(m => {
-        if (isKavipriyan(m)) return { ...m, role: 'primary_admin' };
-        if (isSuryakumar(m)) return { ...m, role: 'member' };
-        return m;
-      });
+      return normalizeStoredMembers(list);
     } catch (e) {
       return INITIAL_MEMBERS;
     }
@@ -486,13 +487,7 @@ export const storage = {
   saveMembers(members) {
     try {
       if (typeof localStorage === 'undefined') return;
-      const clean = Array.isArray(members)
-        ? members.map(m => {
-            if (isKavipriyan(m)) return { ...m, role: 'primary_admin' };
-            if (isSuryakumar(m)) return { ...m, role: 'member' };
-            return m;
-          })
-        : INITIAL_MEMBERS;
+      const clean = normalizeStoredMembers(members);
       localStorage.setItem(STORAGE_KEYS.MEMBERS, JSON.stringify(clean));
     } catch (e) {
       // ignore
@@ -614,47 +609,101 @@ export function logActivityAction(title, details = '', category = 'general', act
   }
 }
 
-const VERIFIED_HISTORICAL_DINNERS = [
-  { date: '2026-11-18', memberId: 'm1', memberName: 'Kavipriyan', remarks: 'Washed by Kavipriyan' },
-  { date: '2026-11-19', memberId: 'm2', memberName: 'Marudhu', remarks: 'Washed by Marudhu' },
-  { date: '2026-11-23', memberId: 'm3', memberName: 'Perumal', remarks: 'Washed by Perumal' },
-  { date: '2026-11-25', memberId: 'm4', memberName: 'Ponneelan', remarks: 'Washed by Ponneelan' },
-  { date: '2026-11-26', memberId: 'm5', memberName: 'Suryakumar', remarks: 'Washed by Suryakumar (Prior cycle completed)' },
-  { date: '2026-11-29', memberId: 'm3', memberName: 'Perumal', remarks: 'Washed by Perumal (Kavipriyan & Marudhu unavailable)' },
-  { date: '2026-11-30', memberId: 'm1', memberName: 'Kavipriyan', remarks: 'Washed by Kavipriyan (Became available in current cycle)' },
+function normalizeStoredMembers(list) {
+  if (!Array.isArray(list) || list.length === 0) return INITIAL_MEMBERS;
+  const defByKey = new Map(CORE_MEMBER_DEFS.map(d => [d.key, d]));
+
+  return list
+    .filter(m => m && !(m.id === 'm6' && String(m.email || '').toLowerCase() === 'arun@vesselwash.app'))
+    .map(m => {
+      const cKey = getCanonicalMemberKey(m);
+      const def = cKey ? defByKey.get(cKey) : null;
+      const normalizedRole = isKavipriyan(m) ? 'primary_admin' : (isSuryakumar(m) ? 'member' : m.role);
+      if (def) {
+        return {
+          ...m,
+          id: m.id === 'm3' || m.id === 'm5' ? def.key : m.id,
+          code: def.code,
+          name: def.name,
+          rotation_order: def.rotation_order,
+          role: normalizedRole,
+        };
+      }
+      return { ...m, role: normalizedRole };
+    });
+}
+
+const VERIFIED_HISTORICAL_SLOTS = [
+  { date: '2026-11-18', meal: 'dinner', memberKey: 'm1', memberName: 'Kavipriyan', remarks: 'Washed by Kavipriyan' },
+  { date: '2026-11-19', meal: 'dinner', memberKey: 'm2', memberName: 'Marudhu', remarks: 'Washed by Marudhu' },
+  { date: '2026-11-23', meal: 'dinner', memberKey: 'm5', memberName: 'Perumal', remarks: 'Washed by Perumal' },
+  { date: '2026-11-25', meal: 'dinner', memberKey: 'm4', memberName: 'Ponneelan', remarks: 'Washed by Ponneelan' },
+  { date: '2026-11-26', meal: 'dinner', memberKey: 'm3', memberName: 'Suryakumar', remarks: 'Washed by Suryakumar (Prior cycle completed)' },
+  { date: '2026-11-27', meal: 'dinner', memberKey: 'm2', memberName: 'Marudhu', remarks: 'Washed by Marudhu (Kavipriyan unavailable at cycle start)' },
+  { date: '2026-11-29', meal: 'lunch', memberKey: 'm5', memberName: 'Perumal', remarks: 'Washed by Perumal for Lunch (Dinner no food)' },
+  { date: '2026-11-30', meal: 'dinner', memberKey: 'm1', memberName: 'Kavipriyan', remarks: 'Washed by Kavipriyan (Became available in current cycle)' },
 ];
 
-/**
- * Ensures verified historical wash records (including Nov 26 Surya, Nov 29 Perumal, Nov 30 Kavipriyan)
- * are present and aligned without conflicting stale records.
- */
-export function ensureVerifiedHistoricalLogs(logs = [], todayDateStr = '') {
-  let result = (Array.isArray(logs) ? logs : []).filter(l => l && l.date !== '2026-11-24');
+const NO_WASH_SLOTS = new Set([
+  '2026-11-27_lunch',
+  '2026-11-28_lunch',
+  '2026-11-28_dinner',
+  '2026-11-29_dinner',
+  '2026-11-30_lunch',
+]);
 
-  const verifiedDates = new Set(
-    VERIFIED_HISTORICAL_DINNERS.filter(v => !todayDateStr || v.date < todayDateStr).map(v => v.date)
+/**
+ * Ensures verified historical wash records (Nov 26 Suryakumar M3, Nov 27 Marudhu M2 alone,
+ * Nov 29 Lunch Perumal M5, Nov 30 Kavipriyan M1) are present and aligned without stale records.
+ */
+export function ensureVerifiedHistoricalLogs(logs = [], todayDateStr = '', members = []) {
+  const keyToActualId = new Map();
+  if (Array.isArray(members)) {
+    members.forEach(m => {
+      const k = getCanonicalMemberKey(m);
+      if (k && m.id && !keyToActualId.has(k)) keyToActualId.set(k, m.id);
+    });
+  }
+
+  let result = (Array.isArray(logs) ? logs : []).filter(l => {
+    if (!l || l.date === '2026-11-24') return false;
+    if (NO_WASH_SLOTS.has(`${l.date}_${l.meal}`)) return false;
+    return true;
+  });
+
+  const verifiedMap = new Map(
+    VERIFIED_HISTORICAL_SLOTS
+      .filter(v => !todayDateStr || v.date < todayDateStr)
+      .map(v => [`${v.date}_${v.meal}`, v])
   );
 
   result = result.filter(l => {
-    if (l.meal !== 'dinner' || !verifiedDates.has(l.date)) return true;
-    const expected = VERIFIED_HISTORICAL_DINNERS.find(v => v.date === l.date);
-    return !expected || l.memberId === expected.memberId;
+    const expected = verifiedMap.get(`${l.date}_${l.meal}`);
+    if (!expected) return true;
+    const expectedId = keyToActualId.get(expected.memberKey) || expected.memberKey;
+    const logKey = getCanonicalMemberKey({ id: l.memberId, name: l.memberName });
+    return l.memberId === expectedId || logKey === expected.memberKey;
   });
 
-  VERIFIED_HISTORICAL_DINNERS.forEach(entry => {
+  VERIFIED_HISTORICAL_SLOTS.forEach(entry => {
     if (todayDateStr && entry.date >= todayDateStr) return;
-    const exists = result.some(l => l.date === entry.date && l.meal === 'dinner' && l.memberId === entry.memberId);
+    const resolvedId = keyToActualId.get(entry.memberKey) || entry.memberKey;
+    const exists = result.some(l => {
+      if (l.date !== entry.date || l.meal !== entry.meal) return false;
+      const logKey = getCanonicalMemberKey({ id: l.memberId, name: l.memberName });
+      return l.memberId === resolvedId || logKey === entry.memberKey;
+    });
     if (!exists) {
       result.push({
-        id: `att-${entry.date}-dinner-1`,
-        slotId: `${entry.date}-dinner-1`,
+        id: `att-${entry.date}-${entry.meal}-1`,
+        slotId: `${entry.date}-${entry.meal}-1`,
         date: entry.date,
-        meal: 'dinner',
+        meal: entry.meal,
         slotIndex: 1,
-        memberId: entry.memberId,
+        memberId: resolvedId,
         memberName: entry.memberName,
         status: 'present',
-        markedAt: `${entry.date}T21:30:00.000Z`,
+        markedAt: `${entry.date}T${entry.meal === 'lunch' ? '13:30:00.000Z' : '21:30:00.000Z'}`,
         remarks: entry.remarks,
         markedBy: entry.memberName,
       });

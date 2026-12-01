@@ -19,6 +19,7 @@ import {
   insertNewMemberIntoQueue,
   assignSlot,
   assignLunchPair,
+  getStandardCycleOrder,
 } from './logic/rotationEngine';
 import {
   getTodayDateStr,
@@ -163,7 +164,7 @@ export default function App() {
       }
     });
 
-    loaded = ensureVerifiedHistoricalLogs(loaded, actualTodayDateStr);
+    loaded = ensureVerifiedHistoricalLogs(loaded, actualTodayDateStr, storage.getMembers());
     // Never allow an unconfirmed pre-seeded log for today
     loaded = loaded.filter(l => l.date !== actualTodayDateStr || l.manuallyMarked === true);
     storage.saveAttendanceLogs(loaded);
@@ -532,7 +533,7 @@ export default function App() {
           }
         });
 
-        const logsToSave = ensureVerifiedHistoricalLogs(Array.from(logMap.values()), actualTodayDateStr);
+        const logsToSave = ensureVerifiedHistoricalLogs(Array.from(logMap.values()), actualTodayDateStr, storage.getMembers());
 
         setAttendanceLogs(logsToSave);
         storage.saveAttendanceLogs(logsToSave);
@@ -540,7 +541,7 @@ export default function App() {
           supabaseService.saveAttendanceLogs(logsToSave).catch(() => {});
         }
 
-        // Ensure daysConfig harmonizes with all verified wash dates so meal is marked provided
+        // Ensure daysConfig harmonizes with verified wash dates and multi-year coverage rules
         setDaysConfig(prev => {
           const logDates = new Set(logsToSave.map(l => `${l.date}_${l.meal}`));
           let changed = false;
@@ -557,11 +558,12 @@ export default function App() {
             }
             return d;
           });
+          const harmonized = ensureMultiYearCoverage(updated, actualTodayDateStr);
           if (changed) {
-            storage.saveDaysConfig(updated);
-            supabaseService.saveApplicationRules({ daysConfig: updated }).catch(() => {});
+            storage.saveDaysConfig(harmonized);
+            supabaseService.saveApplicationRules({ daysConfig: harmonized }).catch(() => {});
           }
-          return changed ? updated : prev;
+          return harmonized;
         });
 
         // Merge local bills with remote bills so offline/newly-created bills are never lost
@@ -590,7 +592,7 @@ export default function App() {
             await supabaseService.saveApplicationRules({
               daysConfig: storage.getDaysConfig(),
               initialQueue: storage.getInitialQueue(),
-              adminUserIds: ['m5'],
+              adminUserIds: ['m1'],
               rosterRules: { initialSeed: true },
             });
             const refreshed = await supabaseService.fetchInitialData();
@@ -1016,7 +1018,25 @@ export default function App() {
       lastLocalEditTimeRef.current = Date.now();
       const activeDays = nextDaysConfig || daysConfig;
       const compDay = computedDays.find(d => d.date === dateStr);
-      const queueForMeal = compDay?.queueBefore || initialQueue;
+      const dayConfigObj = activeDays.find(d => d.date === dateStr);
+      const standardOrder = compDay?.cycleMode || dateStr >= '2026-11-27'
+        ? (compDay?.standardCycleOrder || getStandardCycleOrder(members, initialQueue))
+        : null;
+
+      let queueForMeal = compDay?.queueBefore || initialQueue;
+      if (meal === 'dinner' && dayConfigObj?.lunchProvided && Array.isArray(dayConfigObj.lunchEaters) && dayConfigObj.lunchEaters.length > 0) {
+        const activeLunchEaters = dayConfigObj.lunchEaters.filter(id => {
+          const m = members.find(mem => mem.id === id);
+          return m && m.status === 'active';
+        });
+        if (activeLunchEaters.length > 0) {
+          if (Number(dayConfigObj.lunchWashers) === 2 && activeLunchEaters.length >= 2) {
+            queueForMeal = assignLunchPair(queueForMeal, activeLunchEaters, members, standardOrder).updatedQueue;
+          } else {
+            queueForMeal = assignSlot(queueForMeal, activeLunchEaters, members, standardOrder).updatedQueue;
+          }
+        }
+      }
 
       const activeEaterList = (eaters || []).filter(id => {
         const m = members.find(mem => mem.id === id);
@@ -1028,7 +1048,7 @@ export default function App() {
 
       if (isProvided && activeEaterList.length > 0) {
         if (meal === 'lunch' && washersCount === 2 && activeEaterList.length >= 2) {
-          const { assigned1, assigned2, updatedQueue } = assignLunchPair(queueForMeal, activeEaterList, members);
+          const { assigned1, assigned2, updatedQueue } = assignLunchPair(queueForMeal, activeEaterList, members, standardOrder);
           assignedSlots = [
             {
               assignedMemberId: assigned1,
@@ -1041,7 +1061,7 @@ export default function App() {
           ];
           nextWasherId = updatedQueue[0] || null;
         } else {
-          const { assignedId, updatedQueue } = assignSlot(queueForMeal, activeEaterList, members);
+          const { assignedId, updatedQueue } = assignSlot(queueForMeal, activeEaterList, members, standardOrder);
           assignedSlots = [
             {
               assignedMemberId: assignedId,

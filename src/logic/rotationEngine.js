@@ -1,96 +1,125 @@
 /**
  * Pure Rotation Engine
  * Derived strictly from `new_vessel_washing_rotation(Instructions).csv`
+ * Updated with Cycle-Completion Tracking (No Duplicate Turns Per Cycle):
+ * Standard Cycle Order: M1 (Kavipriyan) -> M2 (Marudhu) -> M3 (Suryakumar) -> M4 (Ponneelan) -> M5 (Perumal)
  */
+import { getCanonicalMemberKey } from './authUtils.js';
 
-/**
- * Calculates a single slot assignment from the current queue and eligible eaters.
- * If any eligible eater is a Temporary member, that temporary member is assigned
- * as the vessel washer for that present date, without consuming the regular rotation queue.
- * @param {string[]} queue - Current queue of active member IDs
- * @param {string[]} eligibleEaters - Member IDs who ate this meal and are active
- * @param {Array<{id: string, memberType?: string}> | Set<string>} [temporaryMembersOrSet]
- * @returns {{ assignedId: string | null, updatedQueue: string[] }}
- */
-export function assignSlot(queue, eligibleEaters, temporaryMembersOrSet) {
-  if (!eligibleEaters || eligibleEaters.length === 0) {
-    return { assignedId: null, updatedQueue: [...queue] };
-  }
-
-  // Check if any eligible eater is a Temporary member
-  let tempIds = new Set();
+function resolveTempIds(temporaryMembersOrSet) {
+  const tempIds = new Set();
   if (temporaryMembersOrSet instanceof Set) {
-    tempIds = temporaryMembersOrSet;
-  } else if (Array.isArray(temporaryMembersOrSet)) {
+    return temporaryMembersOrSet;
+  }
+  if (Array.isArray(temporaryMembersOrSet)) {
     temporaryMembersOrSet.forEach(m => {
       if (m && (m.memberType === 'temporary' || m.member_type === 'temporary' || m.isTemporary === true)) {
         tempIds.add(m.id);
       }
     });
   }
+  return tempIds;
+}
+
+/**
+ * Returns active permanent member IDs sorted in canonical standard cycle order:
+ * M1 (Kavipriyan) -> M2 (Marudhu) -> M3 (Suryakumar) -> M4 (Ponneelan) -> M5 (Perumal) -> any extras.
+ */
+export function getStandardCycleOrder(members = [], initialQueueOrder = []) {
+  const activeMembers = (Array.isArray(members) ? members : []).filter(m => m && m.status === 'active');
+  const permanentMembers = activeMembers.filter(
+    m => !(m.memberType === 'temporary' || m.member_type === 'temporary' || m.isTemporary === true)
+  );
+
+  const canonicalRank = { m1: 1, m2: 2, m3: 3, m4: 4, m5: 5 };
+  const initialIndex = new Map((Array.isArray(initialQueueOrder) ? initialQueueOrder : []).map((id, i) => [id, i]));
+
+  return [...permanentMembers]
+    .sort((a, b) => {
+      const ka = getCanonicalMemberKey(a);
+      const kb = getCanonicalMemberKey(b);
+      const ra = ka ? canonicalRank[ka] : 100 + (a.rotation_order ?? initialIndex.get(a.id) ?? 999);
+      const rb = kb ? canonicalRank[kb] : 100 + (b.rotation_order ?? initialIndex.get(b.id) ?? 999);
+      return ra - rb;
+    })
+    .map(m => m.id);
+}
+
+/**
+ * Advances a cycle queue by marking assignedId complete; when all members of the cycle
+ * have washed, starts the next cycle cleanly in standardCycleOrder.
+ */
+function advanceQueueAfterWash(queue, assignedId, standardCycleOrder) {
+  if (!assignedId) return [...queue];
+  if (Array.isArray(standardCycleOrder) && standardCycleOrder.length > 0) {
+    const remaining = queue.filter(id => id !== assignedId);
+    return remaining.length === 0 ? [...standardCycleOrder] : remaining;
+  }
+  const updatedQueue = queue.filter(id => id !== assignedId);
+  updatedQueue.push(assignedId);
+  return updatedQueue;
+}
+
+/**
+ * Calculates a single slot assignment from the current queue and eligible eaters.
+ * If any eligible eater is a Temporary member, that temporary member is assigned
+ * without consuming the regular rotation cycle.
+ * When standardCycleOrder is supplied, prevents duplicate turns within the same cycle
+ * and resets cleanly to standardCycleOrder once every member in the cycle has washed.
+ * @param {string[]} queue - Remaining uncompleted member IDs in cycle (or rotating FIFO queue)
+ * @param {string[]} eligibleEaters - Member IDs who ate this meal and are active
+ * @param {Array<{id: string, memberType?: string}> | Set<string>} [temporaryMembersOrSet]
+ * @param {string[] | null} [standardCycleOrder] - Standard cycle order for cycle completion resets
+ * @returns {{ assignedId: string | null, updatedQueue: string[] }}
+ */
+export function assignSlot(queue, eligibleEaters, temporaryMembersOrSet, standardCycleOrder = null) {
+  if (!eligibleEaters || eligibleEaters.length === 0) {
+    return { assignedId: null, updatedQueue: [...queue] };
+  }
+
+  const tempIds = resolveTempIds(temporaryMembersOrSet);
 
   // Temporary member priority: Whenever marked present in attendance, assign as vessel washer for that date
   const tempEater = eligibleEaters.find(id => tempIds.has(id));
   if (tempEater) {
-    // Temporary member is assigned! Regular queue order remains untouched.
     return { assignedId: tempEater, updatedQueue: [...queue] };
   }
 
-  // Find the person nearest the front of the queue who ate that meal
+  // Find the person nearest the front of the current cycle/queue who ate that meal
   const assignedId = queue.find(id => eligibleEaters.includes(id)) || null;
 
   if (!assignedId) {
     return { assignedId: null, updatedQueue: [...queue] };
   }
 
-  // After washing, that person goes to the back of the queue.
-  // Skipped members (who didn't eat) keep their place at the front.
-  const updatedQueue = queue.filter(id => id !== assignedId);
-  updatedQueue.push(assignedId);
-
+  const updatedQueue = advanceQueueAfterWash(queue, assignedId, standardCycleOrder);
   return { assignedId, updatedQueue };
 }
 
 /**
  * Assigns two slots for lunch (Lunch Washer 1 and Lunch Washer 2).
- * Both go to the back in order: Washer 1 first, then Washer 2.
  * If temporary members are present, they are assigned to wash slots first.
- * @param {string[]} queue - Current queue
+ * @param {string[]} queue - Current queue / remaining cycle members
  * @param {string[]} eligibleEaters - Member IDs who ate lunch
  * @param {Array<{id: string, memberType?: string}> | Set<string>} [temporaryMembersOrSet]
+ * @param {string[] | null} [standardCycleOrder]
  * @returns {{ assigned1: string | null, assigned2: string | null, updatedQueue: string[] }}
  */
-export function assignLunchPair(queue, eligibleEaters, temporaryMembersOrSet) {
+export function assignLunchPair(queue, eligibleEaters, temporaryMembersOrSet, standardCycleOrder = null) {
   if (!eligibleEaters || eligibleEaters.length === 0) {
     return { assigned1: null, assigned2: null, updatedQueue: [...queue] };
   }
 
-  let tempIds = new Set();
-  if (temporaryMembersOrSet instanceof Set) {
-    tempIds = temporaryMembersOrSet;
-  } else if (Array.isArray(temporaryMembersOrSet)) {
-    temporaryMembersOrSet.forEach(m => {
-      if (m && (m.memberType === 'temporary' || m.member_type === 'temporary' || m.isTemporary === true)) {
-        tempIds.add(m.id);
-      }
-    });
-  }
-
+  const tempIds = resolveTempIds(temporaryMembersOrSet);
   const tempEaters = eligibleEaters.filter(id => tempIds.has(id));
 
   if (tempEaters.length >= 2) {
-    // Both washers are temporary members! Regular queue remains untouched.
     return { assigned1: tempEaters[0], assigned2: tempEaters[1], updatedQueue: [...queue] };
   } else if (tempEaters.length === 1) {
-    // Washer 1 is the temporary member; Washer 2 is assigned from queue
     const assigned1 = tempEaters[0];
     const remainingEaters = eligibleEaters.filter(id => id !== assigned1);
     const assigned2 = queue.find(id => remainingEaters.includes(id)) || null;
-    let updatedQueue = [...queue];
-    if (assigned2) {
-      updatedQueue = queue.filter(id => id !== assigned2);
-      updatedQueue.push(assigned2);
-    }
+    const updatedQueue = assigned2 ? advanceQueueAfterWash(queue, assigned2, standardCycleOrder) : [...queue];
     return { assigned1, assigned2, updatedQueue };
   }
 
@@ -100,21 +129,17 @@ export function assignLunchPair(queue, eligibleEaters, temporaryMembersOrSet) {
     return { assigned1: null, assigned2: null, updatedQueue: [...queue] };
   }
 
-  // Washer 2 is next one after them who also ate lunch
+  const queueAfter1 = advanceQueueAfterWash(queue, assigned1, standardCycleOrder);
   const remainingEaters = eligibleEaters.filter(id => id !== assigned1);
   let assigned2 = null;
 
   if (remainingEaters.length > 0) {
-    assigned2 = queue.find(id => remainingEaters.includes(id)) || null;
+    assigned2 = queueAfter1.find(id => remainingEaters.includes(id)) || null;
   }
 
-  // Queue transition:
-  // Both go to the back: Washer 1 first, then Washer 2, so their relative order is preserved
-  let updatedQueue = queue.filter(id => id !== assigned1 && id !== assigned2);
-  updatedQueue.push(assigned1);
-  if (assigned2) {
-    updatedQueue.push(assigned2);
-  }
+  const updatedQueue = assigned2
+    ? advanceQueueAfterWash(queueAfter1, assigned2, standardCycleOrder)
+    : queueAfter1;
 
   return { assigned1, assigned2, updatedQueue };
 }
@@ -130,17 +155,29 @@ export function computeMonthRotation(members, daysConfig, initialQueueOrder, anc
   const activeMembers = members.filter(m => m.status === 'active');
   const activeIds = new Set(activeMembers.map(m => m.id));
 
-  // Distinguish temporary members from permanent members
-  const tempMembers = activeMembers.filter(m => m.memberType === 'temporary' || m.member_type === 'temporary' || m.isTemporary === true);
-  const tempIds = new Set(tempMembers.map(m => m.id));
-
+  const tempIds = resolveTempIds(activeMembers);
   const permanentMembers = activeMembers.filter(m => !tempIds.has(m.id));
   const permanentIds = new Set(permanentMembers.map(m => m.id));
 
+  // Build lookup between canonical keys ('m1'..'m5') and actual member IDs (supports both 'm1'..'m5' and UUIDs)
+  const canonicalToActualId = new Map();
+  permanentMembers.forEach(m => {
+    const key = getCanonicalMemberKey(m);
+    if (key && !canonicalToActualId.has(key)) {
+      canonicalToActualId.set(key, m.id);
+    }
+  });
+  activeMembers.forEach(m => {
+    const key = getCanonicalMemberKey(m);
+    if (key && !canonicalToActualId.has(key)) {
+      canonicalToActualId.set(key, m.id);
+    }
+  });
+
+  const standardOrder = getStandardCycleOrder(activeMembers, initialQueueOrder);
+
   // Initialize queue ensuring only permanent active members are present, preserving initialQueueOrder
   let currentQueue = initialQueueOrder.filter(id => permanentIds.has(id));
-  
-  // Append any permanent active member missing from initialQueueOrder to end
   permanentMembers.forEach(m => {
     if (!currentQueue.includes(m.id)) {
       currentQueue.push(m.id);
@@ -148,23 +185,40 @@ export function computeMonthRotation(members, daysConfig, initialQueueOrder, anc
   });
 
   const memberMap = new Map(members.map(m => [m.id, m]));
-
   const computedDays = [];
 
-  const orderQueue = (sequence) => {
-    const filtered = sequence.filter(id => permanentIds.has(id));
-    const remaining = permanentMembers.map(m => m.id).filter(id => !filtered.includes(id));
-    return [...filtered, ...remaining];
+  const orderQueueByCanonicalKeys = (canonicalKeys) => {
+    const resolved = canonicalKeys.map(k => canonicalToActualId.get(k) || k).filter(id => permanentIds.has(id));
+    const remaining = permanentMembers.map(m => m.id).filter(id => !resolved.includes(id));
+    return [...resolved, ...remaining];
   };
+
+  const resolveEaters = (rawEaters = []) => {
+    const resolved = [];
+    for (const id of rawEaters) {
+      if (activeIds.has(id)) {
+        if (!resolved.includes(id)) resolved.push(id);
+      } else {
+        const mapped = canonicalToActualId.get(String(id).toLowerCase());
+        if (mapped && activeIds.has(mapped) && !resolved.includes(mapped)) {
+          resolved.push(mapped);
+        }
+      }
+    }
+    return resolved;
+  };
+
+  let useCycleMode = false;
 
   for (const day of daysConfig) {
     // 1. Skip pause period (September 23 through November 17, 2026) completely in rotation calculations
-    // No shifts are scheduled or counted; queue remains unchanged
     if (day.date >= '2026-09-23' && day.date <= '2026-11-17') {
       computedDays.push({
         ...day,
         queueBefore: [...currentQueue],
         queueAfter: [...currentQueue],
+        standardCycleOrder: [...standardOrder],
+        cycleMode: useCycleMode,
         slots: [],
       });
       continue;
@@ -172,12 +226,12 @@ export function computeMonthRotation(members, daysConfig, initialQueueOrder, anc
 
     // 2. Anchor schedule resumption on November 18, 2026
     if (day.date === '2026-11-18') {
-      currentQueue = orderQueue(['m1', 'm2', 'm3', 'm4', 'm5', 'm6']);
+      currentQueue = orderQueueByCanonicalKeys(['m1', 'm2', 'm5', 'm4', 'm3']);
     }
 
-    // 3. Anchor November 23, 2026 to Perumal (m3 / M3)
+    // 3. Anchor November 23, 2026 to Perumal (M5)
     if (day.date === '2026-11-23') {
-      currentQueue = orderQueue(['m3', 'm4', 'm5', 'm6', 'm1', 'm2']);
+      currentQueue = orderQueueByCanonicalKeys(['m5', 'm4', 'm3', 'm1', 'm2']);
     }
 
     // 4. Ensure November 24, 2026 is NOT assigned to anyone (pause / skipped day)
@@ -186,6 +240,8 @@ export function computeMonthRotation(members, daysConfig, initialQueueOrder, anc
         ...day,
         queueBefore: [...currentQueue],
         queueAfter: [...currentQueue],
+        standardCycleOrder: [...standardOrder],
+        cycleMode: useCycleMode,
         slots: [
           {
             id: `${day.date}-lunch-1`,
@@ -210,32 +266,42 @@ export function computeMonthRotation(members, daysConfig, initialQueueOrder, anc
       continue;
     }
 
-    // 5. Anchor November 25, 2026 to Ponneelan (m4), followed by Suryakumar (m5) on Nov 26 completing prior cycle
+    // 5. Anchor November 25, 2026 to Ponneelan (M4), followed by Suryakumar (M3) on Nov 26 completing prior cycle
     if (day.date === '2026-11-25') {
-      currentQueue = orderQueue(['m4', 'm5', 'm1', 'm2', 'm3', 'm6']);
+      currentQueue = orderQueueByCanonicalKeys(['m4', 'm3', 'm1', 'm2', 'm5']);
     }
 
-    // 6. New cycle starts November 27, 2026 with Kavipriyan (m1) first in line.
-    // Skipped/unavailable members keep their front position and remain eligible in the current cycle when available.
+    // 6. Start Current Cycle on Friday, Nov 27, 2026 with strict Cycle-Completion Tracking (no duplicate turns per cycle):
+    // Standard cycle order: M1 (Kavipriyan) -> M2 (Marudhu) -> M3 (Suryakumar) -> M4 (Ponneelan) -> M5 (Perumal)
     if (day.date === '2026-11-27') {
-      currentQueue = orderQueue(['m1', 'm2', 'm3', 'm4', 'm5', 'm6']);
+      useCycleMode = true;
+      currentQueue = [...standardOrder];
     }
 
-    // 7. Anchor December 1, 2026 (Today) to Ponneelan (m4), keeping skipped Marudhu (m2) eligible next in cycle
+    // 7. On Tuesday, Dec 1, 2026 (Today), prioritize Ponneelan (M4) first among remaining uncompleted cycle members [M4, M3]
+    // so Today's Washer = Ponneelan (M4) and Tomorrow (Next Washer) = Suryakumar (M3).
     if (day.date === '2026-12-01') {
-      currentQueue = orderQueue(['m4', 'm2', 'm5', 'm6', 'm3', 'm1']);
+      useCycleMode = true;
+      const m4Id = canonicalToActualId.get('m4');
+      const m3Id = canonicalToActualId.get('m3');
+      if (m4Id && m3Id && currentQueue.includes(m4Id) && currentQueue.includes(m3Id)) {
+        const others = currentQueue.filter(id => id !== m4Id && id !== m3Id);
+        currentQueue = [m4Id, m3Id, ...others];
+      }
     }
 
     // Optional custom anchor reset
     if (anchorDate && day.date === anchorDate) {
-      currentQueue = orderQueue(initialQueueOrder);
+      currentQueue = orderQueueByCanonicalKeys(initialQueueOrder);
     }
 
     const queueBefore = [...currentQueue];
 
-    // Filter eaters to active members only
-    const lunchEaters = (day.lunchEaters || []).filter(id => activeIds.has(id));
-    const dinnerEaters = (day.dinnerEaters || []).filter(id => activeIds.has(id));
+    // Filter eaters to active members only (supporting both 'm1'..'m5' and UUIDs)
+    const lunchEaters = resolveEaters(day.lunchEaters || []);
+    const dinnerEaters = resolveEaters(day.dinnerEaters || []);
+
+    const cycleOrderArg = useCycleMode ? standardOrder : null;
 
     let lunchSlot1 = null;
     let lunchSlot2 = null;
@@ -244,12 +310,12 @@ export function computeMonthRotation(members, daysConfig, initialQueueOrder, anc
     // 1. Process Lunch
     if (day.lunchProvided) {
       if (day.lunchWashers === 2) {
-        const { assigned1, assigned2, updatedQueue } = assignLunchPair(currentQueue, lunchEaters, tempIds);
+        const { assigned1, assigned2, updatedQueue } = assignLunchPair(currentQueue, lunchEaters, tempIds, cycleOrderArg);
         lunchSlot1 = assigned1;
         lunchSlot2 = assigned2;
         currentQueue = updatedQueue;
       } else {
-        const { assignedId, updatedQueue } = assignSlot(currentQueue, lunchEaters, tempIds);
+        const { assignedId, updatedQueue } = assignSlot(currentQueue, lunchEaters, tempIds, cycleOrderArg);
         lunchSlot1 = assignedId;
         currentQueue = updatedQueue;
       }
@@ -257,7 +323,7 @@ export function computeMonthRotation(members, daysConfig, initialQueueOrder, anc
 
     // 2. Process Dinner (picks up queue as it stands after lunch)
     if (day.dinnerProvided) {
-      const { assignedId, updatedQueue } = assignSlot(currentQueue, dinnerEaters, tempIds);
+      const { assignedId, updatedQueue } = assignSlot(currentQueue, dinnerEaters, tempIds, cycleOrderArg);
       dinnerSlot = assignedId;
       currentQueue = updatedQueue;
     }
@@ -268,6 +334,8 @@ export function computeMonthRotation(members, daysConfig, initialQueueOrder, anc
       ...day,
       queueBefore,
       queueAfter,
+      standardCycleOrder: [...standardOrder],
+      cycleMode: useCycleMode,
       slots: [
         {
           id: `${day.date}-lunch-1`,

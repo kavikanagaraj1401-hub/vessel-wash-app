@@ -9,7 +9,7 @@ import {
   XCircle,
   RotateCcw,
 } from 'lucide-react';
-import { assignSlot, assignLunchPair } from '../logic/rotationEngine';
+import { assignSlot, assignLunchPair, getStandardCycleOrder } from '../logic/rotationEngine';
 import { getTodayDateStr, formatHeaderDate } from '../logic/dateUtils';
 import { ThemeVesselWashingAnimation } from '../components/today/ThemeVesselWashingAnimation';
 import { useTheme } from '../context/ThemeContext';
@@ -286,8 +286,32 @@ export function TodayScreen({
 
   // Compute live assignments strictly following rotation rules dynamically based on attendance
   const { liveAssignedSlots, liveNextWasherId } = useMemo(() => {
+    const activeDateStr = todayConfig?.date || selectedDateStr || currentDateStr;
+    const isCycleTracked = Boolean(computedToday?.cycleMode) || String(activeDateStr) >= '2026-11-27';
+    const standardOrder = isCycleTracked
+      ? (Array.isArray(computedToday?.standardCycleOrder) && computedToday.standardCycleOrder.length > 0
+          ? computedToday.standardCycleOrder
+          : getStandardCycleOrder(allMembers))
+      : null;
+
+    // When inspecting Dinner on a day that also has Lunch provided, advance the queue through Lunch first
+    let queueForSession = Array.isArray(queue) ? [...queue] : [];
+    if (selectedMeal === 'dinner' && sessionMealProvided.lunch) {
+      const lunchActiveEaters = (sessionEaters.lunch || []).filter((id) => {
+        const m = memberMap.get(id);
+        return m && m.status === 'active';
+      });
+      if (lunchActiveEaters.length > 0) {
+        if (userChosenWashers === 2 && lunchActiveEaters.length >= 2) {
+          queueForSession = assignLunchPair(queueForSession, lunchActiveEaters, allMembers, standardOrder).updatedQueue;
+        } else {
+          queueForSession = assignSlot(queueForSession, lunchActiveEaters, allMembers, standardOrder).updatedQueue;
+        }
+      }
+    }
+
     if (!isMealProvided) {
-      return { liveAssignedSlots: [], liveNextWasherId: queue[0] || null };
+      return { liveAssignedSlots: [], liveNextWasherId: queueForSession[0] || null };
     }
 
     const activeEaterList = currentEaters.filter((id) => {
@@ -296,12 +320,17 @@ export function TodayScreen({
     });
 
     if (activeEaterList.length === 0) {
-      return { liveAssignedSlots: [], liveNextWasherId: queue[0] || null };
+      return { liveAssignedSlots: [], liveNextWasherId: queueForSession[0] || null };
     }
 
     // Lunch with 2 washers
     if (selectedMeal === 'lunch' && washersCount === 2 && activeEaterList.length >= 2) {
-      const { assigned1, assigned2, updatedQueue } = assignLunchPair(queue, activeEaterList, allMembers);
+      const { assigned1, assigned2, updatedQueue } = assignLunchPair(
+        queueForSession,
+        activeEaterList,
+        allMembers,
+        standardOrder
+      );
       const slots = [
         {
           id: `${todayConfig?.date || 'today'}-lunch-1`,
@@ -326,7 +355,12 @@ export function TodayScreen({
       };
     } else {
       // Single washer
-      const { assignedId, updatedQueue } = assignSlot(queue, activeEaterList, allMembers);
+      const { assignedId, updatedQueue } = assignSlot(
+        queueForSession,
+        activeEaterList,
+        allMembers,
+        standardOrder
+      );
       const slots = [
         {
           id: `${todayConfig?.date || 'today'}-${selectedMeal}-1`,
@@ -342,7 +376,23 @@ export function TodayScreen({
         liveNextWasherId: updatedQueue[0] || null,
       };
     }
-  }, [selectedMeal, isMealProvided, washersCount, currentEaters, queue, todayConfig?.date, memberMap, allMembers]);
+  }, [
+    selectedMeal,
+    isMealProvided,
+    washersCount,
+    userChosenWashers,
+    currentEaters,
+    sessionMealProvided.lunch,
+    sessionEaters.lunch,
+    queue,
+    todayConfig?.date,
+    selectedDateStr,
+    currentDateStr,
+    computedToday?.cycleMode,
+    computedToday?.standardCycleOrder,
+    memberMap,
+    allMembers,
+  ]);
 
   const nextMember = liveNextWasherId ? memberMap.get(liveNextWasherId) : null;
 
