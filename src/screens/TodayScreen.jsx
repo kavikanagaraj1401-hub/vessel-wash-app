@@ -457,37 +457,41 @@ export function TodayScreen({
         {/* CARD 1: UNIFIED MEAL CONTROLS (CLEAN SOLID/FLAT SURFACE, NO GRADIENTS)    */}
         {/* ========================================================================= */}
         <section className="relative rounded-[26px] bg-white dark:bg-[#111C2E] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] transition-colors duration-300 overflow-hidden divide-y divide-[#E2E8F0]/80 dark:divide-[rgba(148,184,232,0.1)] shadow-[0_6px_20px_rgba(15,23,42,0.05)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)]">
-          {/* Pure CSS Keyframes for Animated Day (Sun/Clouds) & Night (Moon/Stars/Clouds) Scene */}
+          {/* Pure CSS Keyframes for Seamless Day (Sun/Clouds) & Night (Moon/Stars/Clouds) Motion */}
           <style>{`
             @keyframes skySunFloat {
               0%, 100% { transform: translateY(0px) scale(1); }
-              50% { transform: translateY(-2.5px) scale(1.03); }
+              50% { transform: translateY(-4px) scale(1.025); }
             }
             @keyframes skySunPulse {
-              0%, 100% { transform: scale(0.97); opacity: 0.28; }
-              50% { transform: scale(1.06); opacity: 0.44; }
+              0%, 100% { transform: scale(0.96); opacity: 0.35; }
+              50% { transform: scale(1.07); opacity: 0.55; }
             }
             @keyframes skyMoonGlow {
-              0%, 100% { transform: scale(0.98); opacity: 0.16; }
-              50% { transform: scale(1.05); opacity: 0.28; }
+              0%, 100% { transform: scale(0.97); opacity: 0.20; }
+              50% { transform: scale(1.06); opacity: 0.36; }
             }
             @keyframes skyCloudDrift {
-              0%, 100% { transform: translateX(0px); }
-              50% { transform: translateX(10px); }
+              0% { transform: translate3d(-16px, 0px, 0); }
+              25% { transform: translate3d(-2px, -3px, 0); }
+              50% { transform: translate3d(14px, 0px, 0); }
+              75% { transform: translate3d(0px, 3px, 0); }
+              100% { transform: translate3d(-16px, 0px, 0); }
             }
             @keyframes skyCloudSlow {
-              0%, 100% { transform: translateX(0px); }
-              50% { transform: translateX(-8px); }
+              0% { transform: translate3d(14px, 0px, 0); }
+              50% { transform: translate3d(-14px, -2.5px, 0); }
+              100% { transform: translate3d(14px, 0px, 0); }
             }
             @keyframes skyStarTwinkle {
-              0%, 100% { opacity: 0.35; transform: scale(0.9); }
-              50% { opacity: 0.95; transform: scale(1.15); }
+              0%, 100% { opacity: 0.25; transform: scale(0.82); }
+              50% { opacity: 1; transform: scale(1.25); }
             }
             .sky-sun-float { transform-box: fill-box; transform-origin: center; animation: skySunFloat 6s ease-in-out infinite; }
             .sky-sun-pulse { transform-box: fill-box; transform-origin: center; animation: skySunPulse 5.5s ease-in-out infinite; }
             .sky-moon-glow { transform-box: fill-box; transform-origin: center; animation: skyMoonGlow 6.5s ease-in-out infinite; }
-            .sky-cloud-drift { animation: skyCloudDrift 12s ease-in-out infinite; }
-            .sky-cloud-slow { animation: skyCloudSlow 16s ease-in-out infinite; }
+            .sky-cloud-drift { animation: skyCloudDrift 16s linear infinite; }
+            .sky-cloud-slow { animation: skyCloudSlow 20s ease-in-out infinite; }
             .sky-star-1 { transform-box: fill-box; transform-origin: center; animation: skyStarTwinkle 3.2s ease-in-out infinite; }
             .sky-star-2 { transform-box: fill-box; transform-origin: center; animation: skyStarTwinkle 4.4s ease-in-out 0.8s infinite; }
             .sky-star-3 { transform-box: fill-box; transform-origin: center; animation: skyStarTwinkle 3.8s ease-in-out 1.5s infinite; }
@@ -638,41 +642,74 @@ export function TodayScreen({
               )}
             </div>
 
-            {/* Inner Content Box inside "3. WHO ATE?" with Subtle Flat Sky Tone + Animated Scene */}
+            {/* Inner Meal Attendance Container with Full-Bleed Animated Day & Night Sky Scene */}
             <div
-              className={`relative overflow-hidden p-3.5 sm:p-4 rounded-[20px] border transition-colors duration-300 ${
+              className={`relative overflow-hidden p-4 sm:p-5 rounded-[20px] border transition-colors duration-300 ${
                 selectedMeal === 'lunch'
-                  ? 'bg-[#F4F8FD] dark:bg-[#142033] border-[#D8E5F3] dark:border-[rgba(148,184,232,0.16)] shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.45)]'
-                  : 'bg-[#EEF3FA] dark:bg-[#0D1728] border-[#CEDAEF] dark:border-[rgba(148,184,232,0.16)] shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.5)]'
+                  ? 'bg-[#D6EBFE] dark:bg-[#162944] border-[#B4D7FA] dark:border-[rgba(148,184,232,0.20)] shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.45)]'
+                  : 'bg-[#24344D] dark:bg-[#0F1929] border-[#384C6C] dark:border-[rgba(148,184,232,0.18)] shadow-[inset_0_1px_3px_rgba(0,0,0,0.25)] dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.55)]'
               }`}
             >
-              {/* Animated SVG/CSS Day (Sun + Clouds) or Night (Moon + Stars + Clouds) Scene */}
-              <MealSkyScene selectedMeal={selectedMeal} isDark={isDark} variant="backdrop" />
+              {/* Full-Container Animated Day (Sun upper-left + Clouds) or Night (Moon upper-left + Twinkling Stars + Clouds) */}
+              <MealSkyScene selectedMeal={selectedMeal} isDark={isDark} />
 
               <div className="relative z-10">
                 {!isMealProvided ? (
                   <div className="space-y-3">
-                    <div className="py-3 px-3 text-center space-y-1">
-                      <p className="text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">
+                    <div className="py-4 px-3 text-center space-y-1">
+                      <p
+                        className={`text-xs font-bold ${
+                          selectedMeal === 'lunch'
+                            ? 'text-[#0F172A] dark:text-[#F8FAFC]'
+                            : 'text-[#F8FAFC] drop-shadow-[0_1px_2px_rgba(15,23,42,0.65)]'
+                        }`}
+                      >
                         {selectedMeal === 'lunch' ? 'Lunch' : 'Dinner'} is currently marked Food Not Available
                       </p>
-                      <p className="text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                      <p
+                        className={`text-[11px] font-medium ${
+                          selectedMeal === 'lunch'
+                            ? 'text-[#1E293B] dark:text-[#E2E8F0]'
+                            : 'text-[#E2E8F0] drop-shadow-[0_1px_1px_rgba(15,23,42,0.55)]'
+                        }`}
+                      >
                         Tap "Mark Food Available" above to record attending members and assign today's washer.
                       </p>
                     </div>
-                    <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0]/80 dark:border-[rgba(148,184,232,0.12)]">
-                      <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8] flex items-center gap-1.5">
+                    <div
+                      className={`flex items-center justify-between pt-3 border-t ${
+                        selectedMeal === 'lunch'
+                          ? 'border-[#0F172A]/10 dark:border-white/15'
+                          : 'border-white/15'
+                      }`}
+                    >
+                      <span
+                        className={`text-[11px] font-semibold flex items-center gap-1.5 ${
+                          selectedMeal === 'lunch'
+                            ? 'text-[#1E293B] dark:text-[#E2E8F0]'
+                            : 'text-[#E2E8F0] drop-shadow-[0_1px_1px_rgba(15,23,42,0.5)]'
+                        }`}
+                      >
                         <span className="w-1.5 h-1.5 rounded-full bg-current" />
                         {selectedMeal === 'lunch' ? 'Lunch Session (Day)' : 'Dinner Session (Night)'}
                       </span>
-                      <MealSkyScene selectedMeal={selectedMeal} isDark={isDark} variant="badge" />
                     </div>
                   </div>
                 ) : (
                   <div className="space-y-3.5">
-                    <div className="flex items-center justify-between text-xs text-[#475569] dark:text-[#94A3B8]">
+                    <div
+                      className={`flex items-center justify-between text-xs font-medium ${
+                        selectedMeal === 'lunch'
+                          ? 'text-[#1E293B] dark:text-[#E2E8F0]'
+                          : 'text-[#E2E8F0] drop-shadow-[0_1px_1px_rgba(15,23,42,0.55)]'
+                      }`}
+                    >
                       <span>Tap members to toggle participation:</span>
-                      <span className="font-semibold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
+                      <span
+                        className={`font-bold tabular-nums ${
+                          selectedMeal === 'lunch' ? 'text-[#0F172A] dark:text-[#F8FAFC]' : 'text-white'
+                        }`}
+                      >
                         {currentEaters.length} of {activeMembers.length} selected
                       </span>
                     </div>
@@ -690,9 +727,9 @@ export function TodayScreen({
                             className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all duration-150 select-none cursor-pointer active:translate-y-[1px] ${
                               ate
                                 ? selectedMeal === 'lunch'
-                                  ? 'bg-[#F4D57A] dark:bg-[#E2BD59] text-[#3B2A04] border border-[#DFBE62] dark:border-[#C9A443] border-t-[#FFF4CC] dark:border-t-[#F8E29B] shadow-[0_3px_8px_rgba(180,130,30,0.18),_inset_0_1px_0_rgba(255,255,255,0.65)] hover:brightness-[0.98]'
-                                  : 'bg-[#567ED1] dark:bg-[#446BBF] text-white border border-[#466AB8] dark:border-[#5D84D6] border-t-[#8BAEEB] dark:border-t-[#7BA0EB] shadow-[0_3px_8px_rgba(45,82,160,0.22),_inset_0_1px_0_rgba(255,255,255,0.35)] hover:brightness-105'
-                                : 'bg-white dark:bg-[#17253B] hover:bg-[#F8FAFC] dark:hover:bg-[#1D2E48] text-[#334155] dark:text-[#CBD5E1] border border-[#CBD5E1] dark:border-[rgba(148,184,232,0.2)] border-t-white dark:border-t-[rgba(255,255,255,0.14)] shadow-[0_2px_6px_rgba(15,23,42,0.06)] dark:shadow-[0_3px_8px_rgba(0,0,0,0.35)]'
+                                  ? 'bg-[#F4D57A] dark:bg-[#E2BD59] text-[#3B2A04] border border-[#DFBE62] dark:border-[#C9A443] border-t-[#FFF4CC] dark:border-t-[#F8E29B] shadow-[0_3px_8px_rgba(180,130,30,0.22),_inset_0_1px_0_rgba(255,255,255,0.65)] hover:brightness-[0.98]'
+                                  : 'bg-[#567ED1] dark:bg-[#446BBF] text-white border border-[#466AB8] dark:border-[#5D84D6] border-t-[#8BAEEB] dark:border-t-[#7BA0EB] shadow-[0_3px_8px_rgba(15,23,42,0.35),_inset_0_1px_0_rgba(255,255,255,0.35)] hover:brightness-105'
+                                : 'bg-white dark:bg-[#17253B] hover:bg-[#F8FAFC] dark:hover:bg-[#1D2E48] text-[#1E293B] dark:text-[#E2E8F0] border border-[#CBD5E1] dark:border-[rgba(148,184,232,0.22)] border-t-white dark:border-t-[rgba(255,255,255,0.14)] shadow-[0_2px_6px_rgba(15,23,42,0.10)] dark:shadow-[0_3px_8px_rgba(0,0,0,0.4)]'
                             }`}
                           >
                             <span
@@ -701,7 +738,7 @@ export function TodayScreen({
                                   ? selectedMeal === 'lunch'
                                     ? 'bg-[#3B2A04]/12 text-[#3B2A04] border border-[#3B2A04]/15'
                                     : 'bg-white/20 text-white border border-white/25'
-                                  : 'bg-[#E2E8F0]/80 dark:bg-[#080E1A]/80 text-[#334155] dark:text-[#94A3B8] border border-[#CBD5E1]/70 dark:border-[rgba(148,184,232,0.16)]'
+                                  : 'bg-[#E2E8F0]/90 dark:bg-[#080E1A]/85 text-[#1E293B] dark:text-[#CBD5E1] border border-[#CBD5E1]/70 dark:border-[rgba(148,184,232,0.18)]'
                               }`}
                             >
                               {member.code}
@@ -714,26 +751,31 @@ export function TodayScreen({
                                 }`}
                               />
                             ) : (
-                              <span className="w-3.5 h-3.5 rounded-full border-2 border-current opacity-35 shrink-0" />
+                              <span className="w-3.5 h-3.5 rounded-full border-2 border-current opacity-40 shrink-0" />
                             )}
                           </button>
                         );
                       })}
                     </div>
 
-                    {/* Bottom-Right Live Animated Day / Night Sky Scene Badge (replaces static img) */}
-                    <div className="flex items-center justify-between pt-3 border-t border-[#E2E8F0]/80 dark:border-[rgba(148,184,232,0.12)]">
-                      <span className="text-[11px] font-medium text-[#475569] dark:text-[#94A3B8] flex items-center gap-1.5">
+                    {/* Clean Session Footer Label */}
+                    <div
+                      className={`flex items-center justify-between pt-3 border-t ${
+                        selectedMeal === 'lunch'
+                          ? 'border-[#0F172A]/10 dark:border-white/15'
+                          : 'border-white/15'
+                      }`}
+                    >
+                      <span
+                        className={`text-[11px] font-semibold flex items-center gap-1.5 ${
+                          selectedMeal === 'lunch'
+                            ? 'text-[#1E293B] dark:text-[#E2E8F0]'
+                            : 'text-[#E2E8F0] drop-shadow-[0_1px_1px_rgba(15,23,42,0.5)]'
+                        }`}
+                      >
                         <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                        {selectedMeal === 'lunch' ? 'Lunch Session (Day Scenario)' : 'Dinner Session (Night Scenario)'}
+                        {selectedMeal === 'lunch' ? 'Lunch Session (Day)' : 'Dinner Session (Night)'}
                       </span>
-
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
-                          {selectedMeal === 'lunch' ? 'Day' : 'Night'}
-                        </span>
-                        <MealSkyScene selectedMeal={selectedMeal} isDark={isDark} variant="badge" />
-                      </div>
                     </div>
                   </div>
                 )}
