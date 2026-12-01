@@ -2,7 +2,8 @@
  * Pure Rotation Engine
  * Derived strictly from `new_vessel_washing_rotation(Instructions).csv`
  * Updated with Cycle-Completion Tracking (No Duplicate Turns Per Cycle):
- * Standard Cycle Order: M1 (Kavipriyan) -> M2 (Marudhu) -> M3 (Suryakumar) -> M4 (Ponneelan) -> M5 (Perumal)
+ * Standard Cycle Order (Alphabetical A-Z):
+ * Kavipriyan (M1) -> Marudhu (M2) -> Perumal (M5) -> Ponneelan (M4) -> Suryakumar (M3)
  */
 import { getCanonicalMemberKey } from './authUtils.js';
 
@@ -22,8 +23,8 @@ function resolveTempIds(temporaryMembersOrSet) {
 }
 
 /**
- * Returns active permanent member IDs sorted in canonical standard cycle order:
- * M1 (Kavipriyan) -> M2 (Marudhu) -> M3 (Suryakumar) -> M4 (Ponneelan) -> M5 (Perumal) -> any extras.
+ * Returns active permanent member IDs sorted in strict alphabetical order (A-Z by name):
+ * Kavipriyan (M1) -> Marudhu (M2) -> Perumal (M5) -> Ponneelan (M4) -> Suryakumar (M3) -> any extras A-Z.
  */
 export function getStandardCycleOrder(members = [], initialQueueOrder = []) {
   const activeMembers = (Array.isArray(members) ? members : []).filter(m => m && m.status === 'active');
@@ -31,15 +32,22 @@ export function getStandardCycleOrder(members = [], initialQueueOrder = []) {
     m => !(m.memberType === 'temporary' || m.member_type === 'temporary' || m.isTemporary === true)
   );
 
-  const canonicalRank = { m1: 1, m2: 2, m3: 3, m4: 4, m5: 5 };
+  // Canonical alphabetical rank fallback: Kavipriyan (m1), Marudhu (m2), Perumal (m5), Ponneelan (m4), Suryakumar (m3)
+  const alphabeticalCanonicalRank = { m1: 1, m2: 2, m5: 3, m4: 4, m3: 5 };
   const initialIndex = new Map((Array.isArray(initialQueueOrder) ? initialQueueOrder : []).map((id, i) => [id, i]));
 
   return [...permanentMembers]
     .sort((a, b) => {
+      const nameA = String(a.name || '').trim();
+      const nameB = String(b.name || '').trim();
+      if (nameA && nameB) {
+        const cmp = nameA.localeCompare(nameB, 'en', { sensitivity: 'base' });
+        if (cmp !== 0) return cmp;
+      }
       const ka = getCanonicalMemberKey(a);
       const kb = getCanonicalMemberKey(b);
-      const ra = ka ? canonicalRank[ka] : 100 + (a.rotation_order ?? initialIndex.get(a.id) ?? 999);
-      const rb = kb ? canonicalRank[kb] : 100 + (b.rotation_order ?? initialIndex.get(b.id) ?? 999);
+      const ra = ka ? alphabeticalCanonicalRank[ka] : 100 + (a.rotation_order ?? initialIndex.get(a.id) ?? 999);
+      const rb = kb ? alphabeticalCanonicalRank[kb] : 100 + (b.rotation_order ?? initialIndex.get(b.id) ?? 999);
       return ra - rb;
     })
     .map(m => m.id);
@@ -272,7 +280,7 @@ export function computeMonthRotation(members, daysConfig, initialQueueOrder, anc
     }
 
     // 6. Start Current Cycle on Friday, Nov 27, 2026 with strict Cycle-Completion Tracking (no duplicate turns per cycle):
-    // Standard cycle order: M1 (Kavipriyan) -> M2 (Marudhu) -> M3 (Suryakumar) -> M4 (Ponneelan) -> M5 (Perumal)
+    // Standard cycle order (Alphabetical A-Z): Kavipriyan (M1) -> Marudhu (M2) -> Perumal (M5) -> Ponneelan (M4) -> Suryakumar (M3)
     if (day.date === '2026-11-27') {
       useCycleMode = true;
       currentQueue = [...standardOrder];
