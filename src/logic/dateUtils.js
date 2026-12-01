@@ -185,12 +185,39 @@ export function ensureMultiYearCoverage(existingDays = [], targetDateStr) {
     nov24.dinnerEaters = [];
   }
 
-  // Nov 25, 2026: only set as historical anchor if strictly before today
+  // Nov 25, 2026: Ponneelan washed dinner
   const nov25 = updated.find(d => d.date === '2026-11-25');
   if (nov25 && targetDateStr && targetDateStr > '2026-11-25') {
     nov25.dinnerProvided = true;
     if (!nov25.dinnerEaters || nov25.dinnerEaters.length === 0) {
       nov25.dinnerEaters = allEaters;
+    }
+  }
+
+  // Nov 26, 2026: Suryakumar washed dinner, completing the prior rotation cycle
+  const nov26 = updated.find(d => d.date === '2026-11-26');
+  if (nov26 && targetDateStr && targetDateStr > '2026-11-26') {
+    nov26.dinnerProvided = true;
+    if (!nov26.dinnerEaters || nov26.dinnerEaters.length === 0) {
+      nov26.dinnerEaters = allEaters;
+    }
+  }
+
+  // Nov 29, 2026: Kavipriyan (m1) and Marudhu (m2) were not available, so Perumal (m3) washed
+  const nov29 = updated.find(d => d.date === '2026-11-29');
+  if (nov29 && targetDateStr && targetDateStr > '2026-11-29') {
+    nov29.dinnerProvided = true;
+    if (!nov29.dinnerEaters || nov29.dinnerEaters.length === 0 || nov29.dinnerEaters.includes('m1') || nov29.dinnerEaters.includes('m2')) {
+      nov29.dinnerEaters = ['m3', 'm4', 'm5', 'm6'];
+    }
+  }
+
+  // Nov 30, 2026: Kavipriyan (m1) became available in the current cycle and washed (Marudhu m2 still unavailable)
+  const nov30 = updated.find(d => d.date === '2026-11-30');
+  if (nov30 && targetDateStr && targetDateStr > '2026-11-30') {
+    nov30.dinnerProvided = true;
+    if (!nov30.dinnerEaters || nov30.dinnerEaters.length === 0 || !nov30.dinnerEaters.includes('m1') || nov30.dinnerEaters.includes('m2')) {
+      nov30.dinnerEaters = ['m1', 'm3', 'm4', 'm5', 'm6'];
     }
   }
 

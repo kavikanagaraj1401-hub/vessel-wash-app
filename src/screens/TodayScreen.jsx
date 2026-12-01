@@ -723,7 +723,7 @@ export function TodayScreen({
                     </span>
                   </div>
 
-                  {/* Attendance Selection Chips styled with reference status chip aesthetic */}
+                  {/* Attendance Selection Chips matching 3D "Mark Food Available" button style */}
                   <div className="flex flex-wrap gap-2.5 pt-0.5">
                     {activeMembers.map((member) => {
                       const ate = currentEaterSet.has(member.id);
@@ -733,36 +733,34 @@ export function TodayScreen({
                           key={member.id}
                           type="button"
                           onClick={(e) => handleToggleEater(member.id, e)}
-                          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 select-none cursor-pointer active:scale-95 ${
+                          className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold transition-all duration-150 select-none cursor-pointer active:translate-y-[1px] ${
                             ate
                               ? selectedMeal === 'lunch'
-                                ? 'bg-[#FEF3C7] dark:bg-[#78350F]/40 border-2 border-[#F59E0B] text-[#92400E] dark:text-[#FDE68A] shadow-[0_2px_6px_rgba(245,158,11,0.2),_inset_0_1px_0_rgba(255,255,255,0.8)]'
-                                : 'bg-[#DBEAFE] dark:bg-[#1E3A8A]/40 border-2 border-[#3B82F6] dark:border-[#60A5FA] text-[#1E40AF] dark:text-[#BFDBFE] shadow-[0_2px_6px_rgba(59,130,246,0.2),_inset_0_1px_0_rgba(255,255,255,0.8)]'
-                              : 'bg-[#F1F5F9] dark:bg-[#16243B] hover:bg-[#E2E8F0] dark:hover:bg-[#1E293B] text-[#64748B] dark:text-[#94A3B8] border-2 border-[#CBD5E1] dark:border-[rgba(148,184,232,0.2)] shadow-2xs'
+                                ? 'bg-gradient-to-b from-[#F5C042] to-[#C87E10] text-[#111216] border border-[#FAD889]/60 border-t-[#FFF3D1] shadow-[0_4px_12px_rgba(245,192,66,0.35),_inset_0_1px_1px_rgba(255,255,255,0.6)] hover:brightness-105'
+                                : 'bg-gradient-to-b from-[#3B82F6] to-[#1D4ED8] text-white border border-[#60A5FA]/60 border-t-[#BFDBFE] shadow-[0_4px_12px_rgba(59,130,246,0.35),_inset_0_1px_1px_rgba(255,255,255,0.5)] hover:brightness-110'
+                              : 'bg-gradient-to-b from-[#FFFFFF] to-[#EEF2F7] dark:from-[#1B2B44] dark:to-[#111C2E] hover:brightness-[0.98] dark:hover:brightness-110 text-[#334155] dark:text-[#CBD5E1] border border-[#CBD5E1] dark:border-[rgba(148,184,232,0.2)] border-t-white dark:border-t-[rgba(255,255,255,0.16)] shadow-[0_3px_8px_rgba(15,23,42,0.08),_inset_0_1px_1px_rgba(255,255,255,0.9)] dark:shadow-[0_4px_10px_rgba(0,0,0,0.45),_inset_0_1px_1px_rgba(255,255,255,0.12)]'
                           }`}
                         >
                           <span
-                            className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold tabular-nums ${
+                            className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold tabular-nums ${
                               ate
                                 ? selectedMeal === 'lunch'
-                                  ? 'bg-[#F59E0B]/25 text-[#92400E] dark:text-[#FDE68A]'
-                                  : 'bg-[#3B82F6]/25 text-[#1E40AF] dark:text-[#BFDBFE]'
-                                : 'bg-black/5 dark:bg-white/10 text-current'
+                                  ? 'bg-[#111216]/15 text-[#111216] border border-[#111216]/15'
+                                  : 'bg-white/20 text-white border border-white/25'
+                                : 'bg-[#E2E8F0]/80 dark:bg-[#080E1A]/80 text-[#334155] dark:text-[#94A3B8] border border-[#CBD5E1]/70 dark:border-[rgba(148,184,232,0.16)]'
                             }`}
                           >
                             {member.code}
                           </span>
                           <span>{member.name}</span>
                           {ate ? (
-                            <CheckCircle2
-                              className={`w-4 h-4 shrink-0 ${
-                                selectedMeal === 'lunch'
-                                  ? 'text-[#D97706] dark:text-[#FBBF24]'
-                                  : 'text-[#2563EB] dark:text-[#60A5FA]'
+                            <Check
+                              className={`w-3.5 h-3.5 stroke-[2.5] shrink-0 ${
+                                selectedMeal === 'lunch' ? 'text-[#111216]' : 'text-white'
                               }`}
                             />
                           ) : (
-                            <span className="w-3.5 h-3.5 rounded-full border-2 border-current opacity-40 shrink-0" />
+                            <span className="w-3.5 h-3.5 rounded-full border-2 border-current opacity-35 shrink-0" />
                           )}
                         </button>
                       );

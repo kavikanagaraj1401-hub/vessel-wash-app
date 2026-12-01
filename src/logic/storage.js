@@ -361,8 +361,34 @@ export const INITIAL_ATTENDANCE_LOGS = [
     memberName: 'Suryakumar',
     status: 'present',
     markedAt: '2026-11-26T21:30:00.000Z',
-    remarks: 'Washed by Suryakumar',
+    remarks: 'Washed by Suryakumar (Prior cycle completed)',
     markedBy: 'Suryakumar',
+  },
+  {
+    id: 'att-2026-11-29-dinner-1',
+    slotId: '2026-11-29-dinner-1',
+    date: '2026-11-29',
+    meal: 'dinner',
+    slotIndex: 1,
+    memberId: 'm3',
+    memberName: 'Perumal',
+    status: 'present',
+    markedAt: '2026-11-29T21:30:00.000Z',
+    remarks: 'Washed by Perumal (Kavipriyan & Marudhu unavailable)',
+    markedBy: 'Perumal',
+  },
+  {
+    id: 'att-2026-11-30-dinner-1',
+    slotId: '2026-11-30-dinner-1',
+    date: '2026-11-30',
+    meal: 'dinner',
+    slotIndex: 1,
+    memberId: 'm1',
+    memberName: 'Kavipriyan',
+    status: 'present',
+    markedAt: '2026-11-30T21:30:00.000Z',
+    remarks: 'Washed by Kavipriyan (Became available in current cycle)',
+    markedBy: 'Kavipriyan',
   },
 ];
 
@@ -586,5 +612,55 @@ export function logActivityAction(title, details = '', category = 'general', act
     console.warn('[ActivityLogger] Safe activity log failed:', err);
     return null;
   }
+}
+
+const VERIFIED_HISTORICAL_DINNERS = [
+  { date: '2026-11-18', memberId: 'm1', memberName: 'Kavipriyan', remarks: 'Washed by Kavipriyan' },
+  { date: '2026-11-19', memberId: 'm2', memberName: 'Marudhu', remarks: 'Washed by Marudhu' },
+  { date: '2026-11-23', memberId: 'm3', memberName: 'Perumal', remarks: 'Washed by Perumal' },
+  { date: '2026-11-25', memberId: 'm4', memberName: 'Ponneelan', remarks: 'Washed by Ponneelan' },
+  { date: '2026-11-26', memberId: 'm5', memberName: 'Suryakumar', remarks: 'Washed by Suryakumar (Prior cycle completed)' },
+  { date: '2026-11-29', memberId: 'm3', memberName: 'Perumal', remarks: 'Washed by Perumal (Kavipriyan & Marudhu unavailable)' },
+  { date: '2026-11-30', memberId: 'm1', memberName: 'Kavipriyan', remarks: 'Washed by Kavipriyan (Became available in current cycle)' },
+];
+
+/**
+ * Ensures verified historical wash records (including Nov 26 Surya, Nov 29 Perumal, Nov 30 Kavipriyan)
+ * are present and aligned without conflicting stale records.
+ */
+export function ensureVerifiedHistoricalLogs(logs = [], todayDateStr = '') {
+  let result = (Array.isArray(logs) ? logs : []).filter(l => l && l.date !== '2026-11-24');
+
+  const verifiedDates = new Set(
+    VERIFIED_HISTORICAL_DINNERS.filter(v => !todayDateStr || v.date < todayDateStr).map(v => v.date)
+  );
+
+  result = result.filter(l => {
+    if (l.meal !== 'dinner' || !verifiedDates.has(l.date)) return true;
+    const expected = VERIFIED_HISTORICAL_DINNERS.find(v => v.date === l.date);
+    return !expected || l.memberId === expected.memberId;
+  });
+
+  VERIFIED_HISTORICAL_DINNERS.forEach(entry => {
+    if (todayDateStr && entry.date >= todayDateStr) return;
+    const exists = result.some(l => l.date === entry.date && l.meal === 'dinner' && l.memberId === entry.memberId);
+    if (!exists) {
+      result.push({
+        id: `att-${entry.date}-dinner-1`,
+        slotId: `${entry.date}-dinner-1`,
+        date: entry.date,
+        meal: 'dinner',
+        slotIndex: 1,
+        memberId: entry.memberId,
+        memberName: entry.memberName,
+        status: 'present',
+        markedAt: `${entry.date}T21:30:00.000Z`,
+        remarks: entry.remarks,
+        markedBy: entry.memberName,
+      });
+    }
+  });
+
+  return result;
 }
 

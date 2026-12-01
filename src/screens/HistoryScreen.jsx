@@ -21,8 +21,9 @@ import {
   Eye,
   Lock,
 } from 'lucide-react';
-import { getTodayDateStr } from '../logic/dateUtils';
+import { getTodayDateStr, ensureMultiYearCoverage } from '../logic/dateUtils';
 import { assignSlot, assignLunchPair } from '../logic/rotationEngine';
+import { ensureVerifiedHistoricalLogs } from '../logic/storage';
 import { supabase } from '../services/supabaseClient';
 import { supabaseService } from '../services/supabaseService';
 import { useTheme } from '../context/ThemeContext';
@@ -367,43 +368,6 @@ function HistoryScreenContent({
   const effectiveAttendanceLogs = useMemo(() => {
     const map = new Map();
 
-    // Baseline historical logs including Nov 26 (Suryakumar M5) and Nov 25 (Ponneelan M4)
-    const baselineHistorical = [
-      {
-        id: 'att-2026-11-25-dinner-1',
-        slotId: '2026-11-25-dinner-1',
-        date: '2026-11-25',
-        meal: 'dinner',
-        slotIndex: 1,
-        memberId: 'm4',
-        memberName: getSafeMember('m4', 'Ponneelan').name,
-        code: getSafeMember('m4', 'Ponneelan').code || 'M4',
-        status: 'present',
-        markedAt: '2026-11-25T21:30:00.000Z',
-        remarks: 'Washed by Ponneelan',
-        markedBy: 'Ponneelan',
-      },
-      {
-        id: 'att-2026-11-26-dinner-1',
-        slotId: '2026-11-26-dinner-1',
-        date: '2026-11-26',
-        meal: 'dinner',
-        slotIndex: 1,
-        memberId: 'm5',
-        memberName: getSafeMember('m5', 'Suryakumar').name,
-        code: getSafeMember('m5', 'Suryakumar').code || 'M5',
-        status: 'present',
-        markedAt: '2026-11-26T21:30:00.000Z',
-        remarks: 'Washed by Suryakumar',
-        markedBy: 'Suryakumar',
-      },
-    ];
-
-    baselineHistorical.forEach(l => {
-      const norm = normalizeLogItem(l, memberMap, memberList);
-      if (norm) map.set(norm.id, norm);
-    });
-
     // 1. Initial / prop logs
     const propLogs = Array.isArray(attendanceLogs) ? attendanceLogs : [];
     propLogs.forEach(l => {
@@ -424,8 +388,10 @@ function HistoryScreenContent({
         }
       });
     }
-    return Array.from(map.values());
-  }, [attendanceLogs, remoteLogs, memberList, memberMap]);
+
+    const ensured = ensureVerifiedHistoricalLogs(Array.from(map.values()), safeDateStr(todayDateStr || getTodayDateStr()));
+    return ensured.map(l => normalizeLogItem(l, memberMap, memberList)).filter(Boolean);
+  }, [attendanceLogs, remoteLogs, memberList, memberMap, todayDateStr]);
 
   // Combined daysConfig
   const effectiveDaysConfig = useMemo(() => {
@@ -450,8 +416,8 @@ function HistoryScreenContent({
       });
     });
 
-    return Array.from(map.values());
-  }, [daysConfig, remoteDaysConfig]);
+    return ensureMultiYearCoverage(Array.from(map.values()), safeDateStr(todayDateStr || getTodayDateStr()));
+  }, [daysConfig, remoteDaysConfig, todayDateStr]);
 
   // Default to 'logs' (Timeline Logs) as requested
   const [activeSubTab, setActiveSubTab] = useState('logs'); // 'logs' | 'report'
@@ -722,42 +688,30 @@ function HistoryScreenContent({
         }
       }
 
-      // Explicit guarantee for Nov 25, 2026 (Dinner washed by Ponneelan M4)
-      if (safeKey === '2026-11-25' && dinnerWashers.length === 0) {
-        const ponneelan = getSafeMember('m4', 'Ponneelan');
+      // Explicit guarantee for verified historical dinner washes (Nov 25 Ponneelan, Nov 26 Suryakumar, Nov 29 Perumal, Nov 30 Kavipriyan)
+      const verifiedDinnerMap = {
+        '2026-11-25': { id: 'm4', fallback: 'Ponneelan', code: 'M4' },
+        '2026-11-26': { id: 'm5', fallback: 'Suryakumar', code: 'M5' },
+        '2026-11-29': { id: 'm3', fallback: 'Perumal', code: 'M3' },
+        '2026-11-30': { id: 'm1', fallback: 'Kavipriyan', code: 'M1' },
+      };
+      const guaranteedDinner = verifiedDinnerMap[safeKey];
+      if (guaranteedDinner && safeKey < targetTodayStr) {
+        const washer = getSafeMember(guaranteedDinner.id, guaranteedDinner.fallback);
         dinnerWashers = [{
-          id: 'm4',
-          logId: 'att-2026-11-25-dinner-1',
-          slotId: '2026-11-25-dinner-1',
-          name: ponneelan.name || 'Ponneelan',
+          id: guaranteedDinner.id,
+          logId: `att-${safeKey}-dinner-1`,
+          slotId: `${safeKey}-dinner-1`,
+          name: washer.name || guaranteedDinner.fallback,
           slotIndex: 1,
-          code: ponneelan.code || 'M4',
-          verified: !isToday,
-          markedBy: 'Ponneelan',
-          markedAt: '2026-11-25T21:30:00.000Z',
+          code: washer.code || guaranteedDinner.code,
+          verified: true,
+          markedBy: washer.name || guaranteedDinner.fallback,
+          markedAt: `${safeKey}T21:30:00.000Z`,
         }];
         isDinnerAvail = true;
         isDinnerFoodConfirmed = true;
-        isDinnerVerified = !isToday;
-      }
-
-      // Explicit guarantee for Nov 26, 2026 (Dinner washed by Suryakumar M5)
-      if (safeKey === '2026-11-26' && dinnerWashers.length === 0) {
-        const surya = getSafeMember('m5', 'Suryakumar');
-        dinnerWashers = [{
-          id: 'm5',
-          logId: 'att-2026-11-26-dinner-1',
-          slotId: '2026-11-26-dinner-1',
-          name: surya.name || 'Suryakumar',
-          slotIndex: 1,
-          code: surya.code || 'M5',
-          verified: !isToday,
-          markedBy: 'Suryakumar',
-          markedAt: '2026-11-26T21:30:00.000Z',
-        }];
-        isDinnerAvail = true;
-        isDinnerFoodConfirmed = true;
-        isDinnerVerified = !isToday;
+        isDinnerVerified = true;
       }
 
       // Ensure Nov 24, 2026 is NOT assigned to anyone (pause / skipped day)

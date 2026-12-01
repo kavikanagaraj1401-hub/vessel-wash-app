@@ -12,7 +12,7 @@ import { BillScreen } from './screens/BillScreen';
 import { AuthScreen } from './components/auth/AuthScreen';
 import { extractNameFromEmail, extractUsername, isKavipriyanEmail, isKavipriyan, isSuryakumar, isSuryakumarEmail, getNextMemberSequence } from './logic/authUtils';
 
-import { storage, INITIAL_MEMBERS, INITIAL_ATTENDANCE_LOGS } from './logic/storage';
+import { storage, INITIAL_MEMBERS, INITIAL_ATTENDANCE_LOGS, ensureVerifiedHistoricalLogs } from './logic/storage';
 import { logActivityAction as defaultLogActivityAction, safeLogActivity } from './logic/activityLogger';
 import {
   computeMonthRotation,
@@ -152,8 +152,6 @@ export default function App() {
   });
   const [attendanceLogs, setAttendanceLogs] = useState(() => {
     let loaded = storage.getAttendanceLogs() || [];
-    // Skip 2026-11-24 (pause/no meal day)
-    loaded = loaded.filter(l => l.date !== '2026-11-24');
 
     // Ensure all baseline historical wash records from INITIAL_ATTENDANCE_LOGS are present
     const existingKeys = new Set(loaded.map(l => l.id || `${l.date}-${l.meal}-${l.memberId}`));
@@ -165,76 +163,9 @@ export default function App() {
       }
     });
 
-    const hasNov18 = loaded.some(l => l.date === '2026-11-18' && l.meal === 'dinner');
-    if (!hasNov18) {
-      loaded.push({
-        id: 'att-2026-11-18-dinner-1',
-        slotId: '2026-11-18-dinner-1',
-        date: '2026-11-18',
-        meal: 'dinner',
-        slotIndex: 1,
-        memberId: 'm1',
-        memberName: 'Kavipriyan',
-        status: 'present',
-        markedAt: '2026-11-18T21:30:00.000Z',
-        remarks: 'Washed by Kavipriyan',
-        markedBy: 'Kavipriyan',
-      });
-    }
-    const hasNov19 = loaded.some(l => l.date === '2026-11-19' && l.meal === 'dinner');
-    if (!hasNov19) {
-      loaded.push({
-        id: 'att-2026-11-19-dinner-1',
-        slotId: '2026-11-19-dinner-1',
-        date: '2026-11-19',
-        meal: 'dinner',
-        slotIndex: 1,
-        memberId: 'm2',
-        memberName: 'Marudhu',
-        status: 'present',
-        markedAt: '2026-11-19T21:30:00.000Z',
-        remarks: 'Washed by Marudhu',
-        markedBy: 'Marudhu',
-      });
-    }
-    const hasNov23 = loaded.some(l => l.date === '2026-11-23' && l.meal === 'dinner');
-    if (!hasNov23) {
-      loaded.push({
-        id: 'att-2026-11-23-dinner-1',
-        slotId: '2026-11-23-dinner-1',
-        date: '2026-11-23',
-        meal: 'dinner',
-        slotIndex: 1,
-        memberId: 'm3',
-        memberName: 'Perumal',
-        status: 'present',
-        markedAt: '2026-11-23T21:30:00.000Z',
-        remarks: 'Washed by Perumal',
-        markedBy: 'Perumal',
-      });
-    }
-    // Nov 25 wash entry: only seed as historical past record if strictly in past
-    if (actualTodayDateStr > '2026-11-25') {
-      const hasNov25 = loaded.some(l => l.date === '2026-11-25' && l.meal === 'dinner');
-      if (!hasNov25) {
-        loaded.push({
-          id: 'att-2026-11-25-dinner-1',
-          slotId: '2026-11-25-dinner-1',
-          date: '2026-11-25',
-          meal: 'dinner',
-          slotIndex: 1,
-          memberId: 'm4',
-          memberName: 'Ponneelan',
-          status: 'present',
-          markedAt: '2026-11-25T21:30:00.000Z',
-          remarks: 'Washed by Ponneelan',
-          markedBy: 'Ponneelan',
-        });
-      }
-    } else {
-      // Never allow an unconfirmed pre-seeded log for today
-      loaded = loaded.filter(l => l.date !== actualTodayDateStr || l.manuallyMarked === true);
-    }
+    loaded = ensureVerifiedHistoricalLogs(loaded, actualTodayDateStr);
+    // Never allow an unconfirmed pre-seeded log for today
+    loaded = loaded.filter(l => l.date !== actualTodayDateStr || l.manuallyMarked === true);
     storage.saveAttendanceLogs(loaded);
     return loaded;
   });
@@ -530,7 +461,7 @@ export default function App() {
                   });
                 }
 
-                return updated;
+                return ensureMultiYearCoverage(updated, actualTodayDateStr);
               });
             }
           }
@@ -601,92 +532,7 @@ export default function App() {
           }
         });
 
-        const logsToSave = Array.from(logMap.values()).filter(l => l.date !== '2026-11-24');
-
-        const hasNov18 = logsToSave.some(l => l.date === '2026-11-18' && l.meal === 'dinner');
-        if (!hasNov18) {
-          logsToSave.push({
-            id: 'att-2026-11-18-dinner-1',
-            slotId: '2026-11-18-dinner-1',
-            date: '2026-11-18',
-            meal: 'dinner',
-            slotIndex: 1,
-            memberId: 'm1',
-            memberName: 'Kavipriyan',
-            status: 'present',
-            markedAt: '2026-11-18T21:30:00.000Z',
-            remarks: 'Washed by Kavipriyan',
-            markedBy: 'Kavipriyan',
-          });
-        }
-        const hasNov19 = logsToSave.some(l => l.date === '2026-11-19' && l.meal === 'dinner');
-        if (!hasNov19) {
-          logsToSave.push({
-            id: 'att-2026-11-19-dinner-1',
-            slotId: '2026-11-19-dinner-1',
-            date: '2026-11-19',
-            meal: 'dinner',
-            slotIndex: 1,
-            memberId: 'm2',
-            memberName: 'Marudhu',
-            status: 'present',
-            markedAt: '2026-11-19T21:30:00.000Z',
-            remarks: 'Washed by Marudhu',
-            markedBy: 'Marudhu',
-          });
-        }
-        const hasNov23 = logsToSave.some(l => l.date === '2026-11-23' && l.meal === 'dinner');
-        if (!hasNov23) {
-          logsToSave.push({
-            id: 'att-2026-11-23-dinner-1',
-            slotId: '2026-11-23-dinner-1',
-            date: '2026-11-23',
-            meal: 'dinner',
-            slotIndex: 1,
-            memberId: 'm3',
-            memberName: 'Perumal',
-            status: 'present',
-            markedAt: '2026-11-23T21:30:00.000Z',
-            remarks: 'Washed by Perumal',
-            markedBy: 'Perumal',
-          });
-        }
-        if (actualTodayDateStr >= '2026-11-25') {
-          const hasNov25 = logsToSave.some(l => l.date === '2026-11-25' && l.meal === 'dinner');
-          if (!hasNov25) {
-            logsToSave.push({
-              id: 'att-2026-11-25-dinner-1',
-              slotId: '2026-11-25-dinner-1',
-              date: '2026-11-25',
-              meal: 'dinner',
-              slotIndex: 1,
-              memberId: 'm4',
-              memberName: 'Ponneelan',
-              status: 'present',
-              markedAt: '2026-11-25T21:30:00.000Z',
-              remarks: 'Washed by Ponneelan',
-              markedBy: 'Ponneelan',
-            });
-          }
-        }
-        if (actualTodayDateStr >= '2026-11-26') {
-          const hasNov26 = logsToSave.some(l => l.date === '2026-11-26' && l.meal === 'dinner');
-          if (!hasNov26) {
-            logsToSave.push({
-              id: 'att-2026-11-26-dinner-1',
-              slotId: '2026-11-26-dinner-1',
-              date: '2026-11-26',
-              meal: 'dinner',
-              slotIndex: 1,
-              memberId: 'm5',
-              memberName: 'Suryakumar',
-              status: 'present',
-              markedAt: '2026-11-26T21:30:00.000Z',
-              remarks: 'Washed by Suryakumar',
-              markedBy: 'Suryakumar',
-            });
-          }
-        }
+        const logsToSave = ensureVerifiedHistoricalLogs(Array.from(logMap.values()), actualTodayDateStr);
 
         setAttendanceLogs(logsToSave);
         storage.saveAttendanceLogs(logsToSave);

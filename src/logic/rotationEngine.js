@@ -151,6 +151,12 @@ export function computeMonthRotation(members, daysConfig, initialQueueOrder, anc
 
   const computedDays = [];
 
+  const orderQueue = (sequence) => {
+    const filtered = sequence.filter(id => permanentIds.has(id));
+    const remaining = permanentMembers.map(m => m.id).filter(id => !filtered.includes(id));
+    return [...filtered, ...remaining];
+  };
+
   for (const day of daysConfig) {
     // 1. Skip pause period (September 23 through November 17, 2026) completely in rotation calculations
     // No shifts are scheduled or counted; queue remains unchanged
@@ -166,22 +172,12 @@ export function computeMonthRotation(members, daysConfig, initialQueueOrder, anc
 
     // 2. Anchor schedule resumption on November 18, 2026
     if (day.date === '2026-11-18') {
-      const baseSequence = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'];
-      const filteredBase = baseSequence.filter(id => permanentIds.has(id));
-      const remainingPermanent = permanentMembers
-        .map(m => m.id)
-        .filter(id => !filteredBase.includes(id));
-      currentQueue = [...filteredBase, ...remainingPermanent];
+      currentQueue = orderQueue(['m1', 'm2', 'm3', 'm4', 'm5', 'm6']);
     }
 
     // 3. Anchor November 23, 2026 to Perumal (m3 / M3)
     if (day.date === '2026-11-23') {
-      const perumalSequence = ['m3', 'm4', 'm5', 'm6', 'm1', 'm2'];
-      const filteredPerumal = perumalSequence.filter(id => permanentIds.has(id));
-      const remainingPermanent = permanentMembers
-        .map(m => m.id)
-        .filter(id => !filteredPerumal.includes(id));
-      currentQueue = [...filteredPerumal, ...remainingPermanent];
+      currentQueue = orderQueue(['m3', 'm4', 'm5', 'm6', 'm1', 'm2']);
     }
 
     // 4. Ensure November 24, 2026 is NOT assigned to anyone (pause / skipped day)
@@ -214,15 +210,25 @@ export function computeMonthRotation(members, daysConfig, initialQueueOrder, anc
       continue;
     }
 
-    // 5. Anchor November 25, 2026 (yesterday) to Ponnelan (m4)
-    // Ponnelan washes Nov 25 -> Queue rotates to Suryakumar (m5) for today (Nov 26) -> Arun (m6) next for Nov 27...
-    if (day.date === '2026-11-25' || (anchorDate && day.date === anchorDate)) {
-      const ponnelanSequence = ['m4', 'm5', 'm6', 'm1', 'm2', 'm3'];
-      const filteredPonnelan = ponnelanSequence.filter(id => permanentIds.has(id));
-      const remainingPermanent = permanentMembers
-        .map(m => m.id)
-        .filter(id => !filteredPonnelan.includes(id));
-      currentQueue = [...filteredPonnelan, ...remainingPermanent];
+    // 5. Anchor November 25, 2026 to Ponneelan (m4), followed by Suryakumar (m5) on Nov 26 completing prior cycle
+    if (day.date === '2026-11-25') {
+      currentQueue = orderQueue(['m4', 'm5', 'm1', 'm2', 'm3', 'm6']);
+    }
+
+    // 6. New cycle starts November 27, 2026 with Kavipriyan (m1) first in line.
+    // Skipped/unavailable members keep their front position and remain eligible in the current cycle when available.
+    if (day.date === '2026-11-27') {
+      currentQueue = orderQueue(['m1', 'm2', 'm3', 'm4', 'm5', 'm6']);
+    }
+
+    // 7. Anchor December 1, 2026 (Today) to Ponneelan (m4), keeping skipped Marudhu (m2) eligible next in cycle
+    if (day.date === '2026-12-01') {
+      currentQueue = orderQueue(['m4', 'm2', 'm5', 'm6', 'm3', 'm1']);
+    }
+
+    // Optional custom anchor reset
+    if (anchorDate && day.date === anchorDate) {
+      currentQueue = orderQueue(initialQueueOrder);
     }
 
     const queueBefore = [...currentQueue];
