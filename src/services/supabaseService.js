@@ -11,18 +11,147 @@ import {
   isInactiveMember,
   resolveMemberTenure,
   getCanonicalMemberKey,
+  resolveMemberUuid,
+  UUID_REGEX,
   ARUN_MEMBER_ID,
   CORE_MEMBER_DEFS,
 } from '../logic/authUtils';
 
 const CANONICAL_CORE_SEED = [
-  { id: 'm1', name: 'Kavipriyan', email: 'kavipriyan@vesselwash.app', role: 'primary_admin', code: 'M1', status: 'active', rotation_order: 1, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
-  { id: 'm2', name: 'Marudhu', email: 'marudhu@vesselwash.app', role: 'member', code: 'M2', status: 'active', rotation_order: 2, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
-  { id: 'm3', name: 'Suryakumar', email: 'suryakumar@vesselwash.app', role: 'member', code: 'M3', status: 'active', rotation_order: 3, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
-  { id: 'm4', name: 'Ponneelan', email: 'ponneelan@vesselwash.app', role: 'member', code: 'M4', status: 'active', rotation_order: 4, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
-  { id: 'm5', name: 'Perumal', email: 'perumal@vesselwash.app', role: 'member', code: 'M5', status: 'active', rotation_order: 5, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
-  { id: ARUN_MEMBER_ID, name: 'Arun', email: 'arun@vesselwash.app', role: 'member', code: 'M6', status: 'active', rotation_order: 6, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
+  { id: 'm1', auth_id: 'aa92f010-5722-4416-83f2-ec9836d75894', name: 'Kavipriyan', email: 'kavipriyan@vesselwash.app', role: 'primary_admin', code: 'M1', status: 'active', rotation_order: 1, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
+  { id: 'm2', auth_id: '7c3c51c0-dd81-40fe-92cf-1b301742ad42', name: 'Marudhu', email: 'marudhu@vesselwash.app', role: 'member', code: 'M2', status: 'active', rotation_order: 2, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
+  { id: 'm3', auth_id: '8ea086c6-e94d-4a4c-89d1-10a92a0cf6cf', name: 'Suryakumar', email: 'suryakumar@vesselwash.app', role: 'member', code: 'M3', status: 'active', rotation_order: 3, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
+  { id: 'm4', auth_id: 'ff4cbd16-5ca4-496d-b29d-3aa2dfdde3da', name: 'Ponneelan', email: 'ponneelan@vesselwash.app', role: 'member', code: 'M4', status: 'active', rotation_order: 4, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
+  { id: 'm5', auth_id: '58814435-196d-4ceb-925d-062dd1cefa1a', name: 'Perumal', email: 'perumal@vesselwash.app', role: 'member', code: 'M5', status: 'active', rotation_order: 5, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
+  { id: ARUN_MEMBER_ID, auth_id: ARUN_MEMBER_ID, name: 'Arun', email: 'arun@vesselwash.app', role: 'member', code: 'M6', status: 'active', rotation_order: 6, has_login_set: true, memberType: 'permanent', tenure_type: 'permanent', is_temporary: false },
 ];
+
+/**
+ * Extract YYYY-MM-DD bill_date from any date/datetime input.
+ */
+function extractBillDateYmd(value) {
+  if (!value) return new Date().toISOString().split('T')[0];
+  const raw = String(value).trim();
+  const ymdMatch = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+  if (ymdMatch) return ymdMatch[1];
+  const d = new Date(raw);
+  if (!isNaN(d.getTime())) return d.toISOString().split('T')[0];
+  return new Date().toISOString().split('T')[0];
+}
+
+/**
+ * Merges rows from Supabase `public.bills` with rich receipt metadata stored in
+ * `application_settings` (`reimbursement_bills`) so receipts persist cleanly across reloads/devices.
+ */
+export function mergeDatabaseBillsWithMetadata(dbBills = [], metadataBills = [], membersList = []) {
+  const safeDbBills = Array.isArray(dbBills) ? dbBills : [];
+  const safeMeta = Array.isArray(metadataBills) ? metadataBills : [];
+  const safeMembers = Array.isArray(membersList) ? membersList : [];
+
+  const findMember = (identifier) => {
+    if (!identifier) return null;
+    const lower = String(identifier).toLowerCase().trim();
+    const cKey = getCanonicalMemberKey(lower);
+    const byMatch = safeMembers.find((m) => {
+      if (!m) return false;
+      if (m.id && String(m.id).toLowerCase() === lower) return true;
+      if (m.auth_id && String(m.auth_id).toLowerCase() === lower) return true;
+      return Boolean(cKey && getCanonicalMemberKey(m) === cKey);
+    });
+    if (byMatch) return byMatch;
+    if (cKey) {
+      const def = CORE_MEMBER_DEFS.find((d) => d.key === cKey);
+      if (def) return { id: def.id || def.key, auth_id: def.uuid, name: def.name, code: def.code, email: def.email };
+    }
+    return null;
+  };
+
+  const matchedMetaIds = new Set();
+  const metaBySupabaseId = new Map();
+  safeMeta.forEach((m) => {
+    if (!m) return;
+    if (m.supabaseBillId) metaBySupabaseId.set(String(m.supabaseBillId).toLowerCase(), m);
+    if (m.id && UUID_REGEX.test(String(m.id))) metaBySupabaseId.set(String(m.id).toLowerCase(), m);
+  });
+
+  const merged = [];
+
+  // 1. Hydrate every row from public.bills first (authoritative DB source)
+  safeDbBills.forEach((row, idx) => {
+    if (!row || !row.id) return;
+    const rowIdLower = String(row.id).toLowerCase();
+    let meta = metaBySupabaseId.get(rowIdLower) || null;
+
+    if (!meta) {
+      meta = safeMeta.find((m) => {
+        if (!m || (m.id && matchedMetaIds.has(m.id))) return false;
+        const metaUuid = resolveMemberUuid(m.created_by_member_id || m.createdBy || m.paidByMemberId, safeMembers);
+        const rowCreatorUuid = row.created_by_member_id ? String(row.created_by_member_id).toLowerCase() : null;
+        const metaDate = extractBillDateYmd(m.bill_date || m.billDateTime || m.createdAt);
+        const sameAmt = Math.abs(Number(m.totalAmount ?? m.amount ?? 0) - Number(row.amount || 0)) < 0.01;
+        const sameTitle = String(m.title || m.expenseType || '').trim().toLowerCase() === String(row.title || '').trim().toLowerCase();
+        return Boolean(metaUuid && rowCreatorUuid && metaUuid === rowCreatorUuid && metaDate === row.bill_date && sameAmt && sameTitle);
+      }) || null;
+    }
+
+    if (meta?.id) matchedMetaIds.add(meta.id);
+
+    const initiator = findMember(row.created_by_member_id || meta?.createdBy || meta?.paidByMemberId);
+    const amountNum = Number(row.amount ?? meta?.totalAmount ?? 0) || 0;
+    const titleStr = String(row.title || meta?.expenseType || meta?.title || 'General Expense').trim();
+    const fallbackLineItems =
+      Array.isArray(meta?.lineItems) && meta.lineItems.length > 0
+        ? meta.lineItems
+        : [{ id: `item-${row.id}-1`, sNo: 1, particular: titleStr, amount: amountNum }];
+
+    merged.push({
+      ...(meta || {}),
+      id: meta?.id || row.id,
+      supabaseBillId: row.id,
+      receiptId: meta?.receiptId || `#${String(safeDbBills.length - idx).padStart(5, '0')}`,
+      created_by_member_id: row.created_by_member_id || resolveMemberUuid(initiator, safeMembers),
+      title: titleStr,
+      expenseType: meta?.expenseType || titleStr,
+      amount: amountNum,
+      totalAmount: amountNum,
+      bill_date: row.bill_date || extractBillDateYmd(meta?.billDateTime || row.created_at),
+      billDateTime: meta?.billDateTime || (row.bill_date ? `${row.bill_date}T12:00` : row.created_at),
+      paidByMemberId: initiator?.id || meta?.paidByMemberId || row.created_by_member_id,
+      paidByMemberName: initiator?.name || meta?.paidByMemberName || 'Member',
+      paidByMemberCode: initiator?.code || meta?.paidByMemberCode || '',
+      createdBy: initiator?.id || meta?.createdBy || row.created_by_member_id,
+      creatorName: initiator?.name || meta?.creatorName || meta?.paidByMemberName || 'Member',
+      creatorEmail: initiator?.email || meta?.creatorEmail || '',
+      lineItems: fallbackLineItems,
+      splitMembers: Array.isArray(meta?.splitMembers) ? meta.splitMembers : [],
+      createdAt: meta?.createdAt || row.created_at || new Date().toISOString(),
+    });
+  });
+
+  // 2. Preserve legacy metadata bills (from application_settings) that haven't been backfilled into public.bills
+  safeMeta.forEach((meta) => {
+    if (!meta || !meta.id || matchedMetaIds.has(meta.id)) return;
+    const initiator = findMember(meta.created_by_member_id || meta.createdBy || meta.paidByMemberId || meta.creatorEmail);
+    const resolvedUuid = meta.created_by_member_id || resolveMemberUuid(initiator || meta.createdBy || meta.paidByMemberId, safeMembers);
+    merged.push({
+      ...meta,
+      created_by_member_id: resolvedUuid || null,
+      title: meta.title || meta.expenseType || 'General Expense',
+      amount: Number(meta.totalAmount ?? meta.amount ?? 0) || 0,
+      bill_date: meta.bill_date || extractBillDateYmd(meta.billDateTime || meta.createdAt),
+      paidByMemberId: initiator?.id || meta.paidByMemberId,
+      paidByMemberName: initiator?.name || meta.paidByMemberName || 'Member',
+      paidByMemberCode: initiator?.code || meta.paidByMemberCode || '',
+      splitMembers: Array.isArray(meta.splitMembers) ? meta.splitMembers : [],
+    });
+  });
+
+  return merged.sort((a, b) => {
+    const timeA = new Date(a.createdAt || a.billDateTime || a.bill_date).getTime() || 0;
+    const timeB = new Date(b.createdAt || b.billDateTime || b.bill_date).getTime() || 0;
+    return timeB - timeA;
+  });
+}
 
 const CORE_DEF_BY_KEY = new Map(CORE_MEMBER_DEFS.map(d => [d.key, d]));
 
@@ -223,12 +352,14 @@ export const supabaseService = {
         membersRes,
         attendanceRes,
         washerActivityRes,
+        billsRes,
       ] = await Promise.allSettled([
         supabase.from('application_settings').select('*'),
         supabase.from('member_login_status').select('*'),
         supabase.from('members').select('*').order('rotation_order', { ascending: true }),
         supabase.from('attendance_history').select('*'),
         supabase.from('washer_activity').select('*'),
+        supabase.from('bills').select('id, created_by_member_id, title, amount, bill_date, created_at').order('created_at', { ascending: false }),
       ]);
 
       // 1. Application Settings (Rules, days config, queue, members_list)
@@ -301,15 +432,17 @@ export const supabaseService = {
 
       rawMembers = normalizeCoreRoster(rawMembers);
 
-      // Cross-reference with member_login_status view so UI credential indicators are always accurate
+      // Cross-reference with member_login_status view so UI credential indicators and member UUIDs are always accurate
       const enrichedMembers = rawMembers.map((m, idx) => {
         const cleanName = (m.name || m.full_name || '').toLowerCase().trim();
         const cleanEmail = (m.email || '').toLowerCase().trim();
-        const match = loginStatusList.find(r => 
-          (r.id && r.id === m.id) ||
-          (cleanEmail && r.email && r.email.toLowerCase().trim() === cleanEmail) ||
-          (cleanName && r.full_name && r.full_name.toLowerCase().trim() === cleanName)
-        );
+        const cKey = getCanonicalMemberKey(m);
+        const coreDef = cKey ? CORE_DEF_BY_KEY.get(cKey) : null;
+        const match =
+          loginStatusList.find(r => r.id && (r.id === m.id || r.id === m.auth_id)) ||
+          loginStatusList.find(r => cleanEmail && r.email && r.email.toLowerCase().trim() === cleanEmail) ||
+          loginStatusList.find(r => cleanName && r.full_name && r.full_name.toLowerCase().trim() === cleanName && r.has_login_set) ||
+          loginStatusList.find(r => cleanName && r.full_name && r.full_name.toLowerCase().trim() === cleanName);
 
         const email = m.email || match?.email || null;
         const hasLogin = match?.has_login_set !== undefined
@@ -324,6 +457,12 @@ export const supabaseService = {
           assignedRole = 'member';
         }
 
+        const resolvedAuthUuid =
+          coreDef?.uuid ||
+          (UUID_REGEX.test(String(match?.id || '')) ? match.id : null) ||
+          (UUID_REGEX.test(String(m.auth_id || '')) ? m.auth_id : null) ||
+          (UUID_REGEX.test(String(m.id || '')) ? m.id : null);
+
         const tenure = resolveMemberTenure(m);
         return {
           id: m.id || `m${idx + 1}`,
@@ -337,7 +476,7 @@ export const supabaseService = {
           tenure_type: tenure,
           is_temporary: tenure === 'temporary',
           has_login_set: hasLogin,
-          auth_id: match?.id || m.auth_id || null,
+          auth_id: resolvedAuthUuid,
           created_at: m.created_at || m.createdAt || new Date().toISOString(),
           updated_at: m.updated_at || m.updatedAt || new Date().toISOString(),
         };
@@ -367,6 +506,24 @@ export const supabaseService = {
         console.warn('⚠️ Notice querying washer_activity:', washerActivityRes.reason?.message || washerActivityRes.reason);
       }
 
+      // 6. Bills from public.bills merged with rich metadata in application_settings
+      let dbBills = [];
+      if (billsRes.status === 'fulfilled') {
+        const { data: billRows, error: billErr } = billsRes.value;
+        if (!billErr && Array.isArray(billRows)) {
+          dbBills = billRows;
+        }
+      } else {
+        console.warn('⚠️ Notice querying public.bills:', billsRes.reason?.message || billsRes.reason);
+      }
+
+      const rawSettingsBills = settingsMap.get('reimbursement_bills') || null;
+      const mergedRemoteBills = mergeDatabaseBillsWithMetadata(
+        dbBills,
+        Array.isArray(rawSettingsBills) ? rawSettingsBills : [],
+        deduplicatedMembers
+      );
+
       const rawAdmins = settingsMap.get('admin_user_ids');
       const cleanAdminIds = Array.isArray(rawAdmins)
         ? ['m1', ...rawAdmins.filter(id => id !== 'm1' && !isSuryakumar(id))].slice(0, 2)
@@ -382,7 +539,8 @@ export const supabaseService = {
         attendanceHistory: dbAttendance || [],
         washerActivity: dbWasherActivity || [],
         attendanceLogs: settingsMap.get('attendance_logs') || null,
-        reimbursementBills: settingsMap.get('reimbursement_bills') || null,
+        dbBills,
+        reimbursementBills: mergedRemoteBills,
       };
     } catch (err) {
       console.warn('⚠️ Supabase fetchInitialData error:', err.message || err);
@@ -481,11 +639,13 @@ export const supabaseService = {
       const mapped = (sourceMembers || []).map((m, idx) => {
         const cleanName = (m.full_name || m.name || '').toLowerCase().trim();
         const cleanEmail = (m.email || '').toLowerCase().trim();
-        const match = loginStatusList.find(r => 
-          (r.id && r.id === m.id) ||
-          (cleanEmail && r.email && r.email.toLowerCase().trim() === cleanEmail) ||
-          (cleanName && r.full_name && r.full_name.toLowerCase().trim() === cleanName)
-        );
+        const cKey = getCanonicalMemberKey(m);
+        const coreDef = cKey ? CORE_DEF_BY_KEY.get(cKey) : null;
+        const match =
+          loginStatusList.find(r => r.id && (r.id === m.id || r.id === m.auth_id)) ||
+          loginStatusList.find(r => cleanEmail && r.email && r.email.toLowerCase().trim() === cleanEmail) ||
+          loginStatusList.find(r => cleanName && r.full_name && r.full_name.toLowerCase().trim() === cleanName && r.has_login_set) ||
+          loginStatusList.find(r => cleanName && r.full_name && r.full_name.toLowerCase().trim() === cleanName);
 
         const email = m.email || match?.email || null;
         const hasLogin = match?.has_login_set !== undefined 
@@ -499,9 +659,16 @@ export const supabaseService = {
           assignedRole = 'member';
         }
 
+        const resolvedAuthUuid =
+          coreDef?.uuid ||
+          (UUID_REGEX.test(String(match?.id || '')) ? match.id : null) ||
+          (UUID_REGEX.test(String(m.auth_id || '')) ? m.auth_id : null) ||
+          (UUID_REGEX.test(String(m.id || '')) ? m.id : null);
+
         const tenure = resolveMemberTenure(m);
         return {
           id: m.id || `m${idx + 1}`,
+          auth_id: resolvedAuthUuid,
           name: m.full_name || m.name,
           email,
           has_login_set: hasLogin,
@@ -593,6 +760,7 @@ export const supabaseService = {
     try {
       const sanitized = members.map((m, idx) => ({
         id: m.id || `m${idx + 1}`,
+        auth_id: m.auth_id || null,
         name: m.name || m.full_name,
         role: m.role || 'member',
         code: m.code || `M${m.rotation_order || idx + 1}`,
@@ -715,7 +883,109 @@ export const supabaseService = {
   },
 
   /**
-   * Save reimbursement bills array to Supabase application_settings.
+   * Fetch all bills from Supabase `public.bills` merged with receipt metadata in `application_settings`.
+   */
+  async fetchBills(membersList = []) {
+    if (!isSupabaseConfigured || !supabase) return [];
+    try {
+      const [billsRes, settingsRes] = await Promise.allSettled([
+        supabase
+          .from('bills')
+          .select('id, created_by_member_id, title, amount, bill_date, created_at')
+          .order('created_at', { ascending: false }),
+        supabase
+          .from('application_settings')
+          .select('*')
+          .eq('setting_key', 'reimbursement_bills')
+          .maybeSingle(),
+      ]);
+
+      let dbBills = [];
+      if (billsRes.status === 'fulfilled' && !billsRes.value.error && Array.isArray(billsRes.value.data)) {
+        dbBills = billsRes.value.data;
+      }
+
+      let metaBills = [];
+      if (settingsRes.status === 'fulfilled' && !settingsRes.value.error && settingsRes.value.data) {
+        const row = settingsRes.value.data;
+        const val = row.setting_value !== undefined ? row.setting_value : row.value;
+        if (Array.isArray(val)) metaBills = val;
+      }
+
+      return mergeDatabaseBillsWithMetadata(dbBills, metaBills, membersList);
+    } catch (err) {
+      console.warn('⚠️ Failed to fetch bills from Supabase:', err.message || err);
+      return [];
+    }
+  },
+
+  /**
+   * Insert a new bill into Supabase `public.bills` against the initiating member's UUID
+   * (`created_by_member_id`, `title`, `amount`, `bill_date`) and also persist full receipt
+   * metadata (line items, receipt number, split members) in `application_settings`.
+   */
+  async createBillInDatabase(billObj, membersList = []) {
+    if (!billObj) return { success: false, row: null };
+    if (!isSupabaseConfigured || !supabase) {
+      return { success: false, row: null, reason: 'unconfigured' };
+    }
+
+    const creatorUuid = resolveMemberUuid(
+      billObj.created_by_member_id || billObj.createdBy || billObj.paidByMemberId,
+      membersList
+    );
+    const billDateYmd = extractBillDateYmd(billObj.bill_date || billObj.billDateTime || billObj.createdAt);
+    const billTitle = String(billObj.title || billObj.expenseType || 'General Expense').trim();
+    const numericAmount = Number(billObj.totalAmount ?? billObj.amount ?? 0) || 0;
+
+    let insertedRow = null;
+    if (creatorUuid) {
+      try {
+        const { data, error } = await supabase
+          .from('bills')
+          .insert([
+            {
+              created_by_member_id: creatorUuid,
+              title: billTitle,
+              amount: numericAmount,
+              bill_date: billDateYmd,
+            },
+          ])
+          .select('id, created_by_member_id, title, amount, bill_date, created_at')
+          .single();
+
+        if (error) {
+          console.warn('⚠️ Failed to insert into public.bills:', error.message || error);
+        } else if (data) {
+          insertedRow = data;
+          console.info('✓ Inserted bill into Supabase public.bills:', data.id);
+        }
+      } catch (err) {
+        console.warn('⚠️ Exception inserting into public.bills:', err.message || err);
+      }
+    } else {
+      console.warn('⚠️ Could not resolve UUID for bill initiator:', billObj.createdBy || billObj.paidByMemberName);
+    }
+
+    const enrichedMetaBill = {
+      ...billObj,
+      supabaseBillId: insertedRow?.id || billObj.supabaseBillId || null,
+      created_by_member_id: insertedRow?.created_by_member_id || creatorUuid || billObj.created_by_member_id || null,
+      title: billTitle,
+      amount: numericAmount,
+      bill_date: billDateYmd,
+    };
+
+    await this.saveReimbursementBills([enrichedMetaBill]);
+    return {
+      success: Boolean(insertedRow),
+      row: insertedRow,
+      bill: enrichedMetaBill,
+    };
+  },
+
+  /**
+   * Save reimbursement bills array metadata to Supabase application_settings.
    * Merges with existing remote bills so no user's bill is ever lost.
    */
   async saveReimbursementBills(bills = []) {
@@ -752,11 +1022,22 @@ export const supabaseService = {
   },
 
   /**
-   * Delete a single reimbursement bill from Supabase application_settings by ID.
+   * Delete a single reimbursement bill from Supabase `public.bills` and `application_settings`.
    */
-  async deleteReimbursementBill(billId) {
-    if (!isSupabaseConfigured || !supabase || !billId) return false;
+  async deleteReimbursementBill(billId, supabaseBillId = null) {
+    if (!isSupabaseConfigured || !supabase || (!billId && !supabaseBillId)) return false;
     try {
+      const targetDbId = supabaseBillId || (UUID_REGEX.test(String(billId)) ? billId : null);
+      if (targetDbId) {
+        const { error: dbDelErr } = await supabase
+          .from('bills')
+          .delete()
+          .eq('id', targetDbId);
+        if (dbDelErr) {
+          console.warn('⚠️ Failed deleting bill row from public.bills:', dbDelErr.message || dbDelErr);
+        }
+      }
+
       const { data: existingRows } = await supabase
         .from('application_settings')
         .select('*')
@@ -769,7 +1050,9 @@ export const supabaseService = {
         if (Array.isArray(val)) remoteBills = val;
       }
 
-      const remainingBills = remoteBills.filter(b => b.id !== billId);
+      const remainingBills = remoteBills.filter(
+        b => b && b.id !== billId && (!supabaseBillId || b.supabaseBillId !== supabaseBillId)
+      );
       return await this.upsertSetting('reimbursement_bills', remainingBills);
     } catch (err) {
       console.warn('Failed to delete reimbursement bill from Supabase:', err);
@@ -1265,6 +1548,14 @@ export const supabaseService = {
           payload => {
             console.info('📡 [Realtime] application_settings update:', payload.eventType);
             if (onRealtimeChange) onRealtimeChange('application_settings', payload);
+          }
+        )
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'bills' },
+          payload => {
+            console.info('📡 [Realtime] bills update:', payload.eventType);
+            if (onRealtimeChange) onRealtimeChange('bills', payload);
           }
         )
         .subscribe((status, err) => {

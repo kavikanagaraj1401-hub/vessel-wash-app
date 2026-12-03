@@ -22,6 +22,7 @@ import {
   isTestMember,
   isInactiveMember,
   resolveMemberTenure,
+  resolveMemberUuid,
   ARUN_MEMBER_ID,
   getNextMemberSequence,
 } from './logic/authUtils';
@@ -42,7 +43,7 @@ import {
   ensureMultiYearCoverage,
 } from './logic/dateUtils';
 import { notificationService } from './services/notificationService';
-import { supabaseService } from './services/supabaseService';
+import { supabaseService, mergeDatabaseBillsWithMetadata } from './services/supabaseService';
 import { isSupabaseConfigured } from './services/supabaseClient';
 
 const VALID_TABS = ['today', 'members', 'bill', 'history', 'activity'];
@@ -401,13 +402,22 @@ export default function App() {
         });
       } else if (key === 'reimbursement_bills' && Array.isArray(val)) {
         if (Date.now() - lastLocalEditTimeRef.current < 6000) return;
-        const sorted = [...val].sort((a, b) => {
-          const timeA = new Date(a.createdAt || a.billDateTime).getTime();
-          const timeB = new Date(b.createdAt || b.billDateTime).getTime();
-          return timeB - timeA;
+        const currentMembersList = storage.getMembers();
+        setBills(prev => {
+          const existingDbRows = (prev || [])
+            .filter(b => b && b.supabaseBillId)
+            .map(b => ({
+              id: b.supabaseBillId,
+              created_by_member_id: b.created_by_member_id,
+              title: b.title || b.expenseType,
+              amount: b.totalAmount ?? b.amount,
+              bill_date: b.bill_date,
+              created_at: b.createdAt,
+            }));
+          const merged = mergeDatabaseBillsWithMetadata(existingDbRows, val, currentMembersList);
+          storage.saveReimbursementBills(merged);
+          return merged;
         });
-        setBills(sorted);
-        storage.saveReimbursementBills(sorted);
       } else if (key === 'members_list' && Array.isArray(val) && val.length > 0) {
         setMembers(prev => {
           const deduplicated = supabaseService.deduplicateMembers(val);
@@ -415,6 +425,15 @@ export default function App() {
           return deduplicated;
         });
       }
+    } else if (table === 'bills') {
+      if (Date.now() - lastLocalEditTimeRef.current < 6000) return;
+      const currentMembersList = storage.getMembers();
+      supabaseService.fetchBills(currentMembersList).then((freshBills) => {
+        if (Array.isArray(freshBills)) {
+          setBills(freshBills);
+          storage.saveReimbursementBills(freshBills);
+        }
+      }).catch(() => {});
     }
   }, [actualTodayDateStr]);
 
@@ -619,21 +638,27 @@ export default function App() {
           return harmonized;
         });
 
-        // Merge local bills with remote bills so offline/newly-created bills are never lost
+        // Merge local bills with remote bills (from public.bills & application_settings) without creating duplicates
         const localBills = storage.getReimbursementBills() || [];
-        const billMap = new Map();
-        localBills.forEach(b => { if (b && b.id) billMap.set(b.id, b); });
-        if (remote.reimbursementBills && Array.isArray(remote.reimbursementBills)) {
-          remote.reimbursementBills.forEach(b => { if (b && b.id) billMap.set(b.id, b); });
-        }
-        const mergedBills = Array.from(billMap.values()).sort((a, b) => {
-          const timeA = new Date(a.createdAt || a.billDateTime).getTime();
-          const timeB = new Date(b.createdAt || b.billDateTime).getTime();
-          return timeB - timeA;
+        const remoteBills = Array.isArray(remote.reimbursementBills) ? remote.reimbursementBills : [];
+        const activeMembersForBills = remote.members && remote.members.length > 0 ? remote.members : storage.getMembers();
+        const combinedMeta = [];
+        const seenBillKeys = new Set();
+        [...remoteBills, ...localBills].forEach(b => {
+          if (!b) return;
+          const uniqueKey = b.supabaseBillId || b.id;
+          if (uniqueKey && seenBillKeys.has(String(uniqueKey))) return;
+          if (uniqueKey) seenBillKeys.add(String(uniqueKey));
+          combinedMeta.push(b);
         });
+        const mergedBills = mergeDatabaseBillsWithMetadata(
+          Array.isArray(remote.dbBills) ? remote.dbBills : [],
+          combinedMeta,
+          activeMembersForBills
+        );
         setBills(mergedBills);
         storage.saveReimbursementBills(mergedBills);
-        if (localBills.some(lb => !remote.reimbursementBills?.some(rb => rb.id === lb.id))) {
+        if (localBills.some(lb => !remoteBills.some(rb => rb.id === lb.id || (lb.supabaseBillId && rb.supabaseBillId === lb.supabaseBillId)))) {
           supabaseService.saveReimbursementBills(mergedBills).catch(() => {});
         }
 
@@ -850,12 +875,16 @@ export default function App() {
     return false;
   }, [isAdminMode, isPrimaryAdmin, dbUserRole, loggedInMember, adminUserIds, userEmail]);
 
-  // Current logged in member representation for activity attribution
+  // Current logged in member representation for activity & bill attribution
   const currentMember = useMemo(() => {
-    if (loggedInMember) return loggedInMember;
+    if (loggedInMember) {
+      const authUuid = loggedInMember.auth_id || resolveMemberUuid(loggedInMember, members);
+      return authUuid ? { ...loggedInMember, auth_id: authUuid } : loggedInMember;
+    }
     if (userEmail && isArunEmail(userEmail)) {
       return {
         id: ARUN_MEMBER_ID,
+        auth_id: ARUN_MEMBER_ID,
         name: 'Arun',
         code: 'M6',
         email: userEmail.toLowerCase().trim(),
@@ -863,8 +892,10 @@ export default function App() {
       };
     }
     if (isAdmin) {
+      const adminUuid = resolveMemberUuid('m1', members);
       return {
         id: 'm1',
+        auth_id: adminUuid,
         name: userName || 'Kavipriyan',
         code: 'M1',
       };
@@ -874,7 +905,7 @@ export default function App() {
       name: userName || 'Standard Member',
       code: 'MB',
     };
-  }, [loggedInMember, isAdmin, userName, userEmail]);
+  }, [loggedInMember, isAdmin, userName, userEmail, members]);
 
   // Log Out / Sign Out Handler
   const handleSignOut = async () => {
@@ -1623,37 +1654,60 @@ export default function App() {
     });
   };
 
-  // Handle Create Reimbursement Bill
+  // Handle Create Reimbursement Bill (persists to public.bills against initiating member UUID + metadata)
   const handleCreateBill = useCallback(async (billData) => {
     lastLocalEditTimeRef.current = Date.now();
     const existing = storage.getReimbursementBills() || [];
     const nextReceiptId = storage.generateNextReceiptId(existing);
+    const initiatorUuid = resolveMemberUuid(
+      billData.created_by_member_id || currentMember || billData.paidByMemberId,
+      members
+    );
+    const rawDateTime = billData.billDateTime || new Date().toISOString();
+    const billDateYmd = String(billData.bill_date || rawDateTime).slice(0, 10);
+    const billTitle = String(billData.title || billData.expenseType || 'General Expense').trim();
+    const billAmount = Number(billData.totalAmount ?? billData.amount ?? 0) || 0;
+
     const newBill = {
       id: `bill-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+      supabaseBillId: null,
       receiptId: nextReceiptId,
-      billDateTime: billData.billDateTime || new Date().toISOString(),
+      billDateTime: rawDateTime,
+      bill_date: billDateYmd,
+      created_by_member_id: initiatorUuid || currentMember?.auth_id || null,
+      title: billTitle,
+      amount: billAmount,
       paidByMemberId: billData.paidByMemberId || currentMember?.id || 'm1',
       paidByMemberName: billData.paidByMemberName || currentMember?.name || 'Member',
       paidByMemberCode: billData.paidByMemberCode || currentMember?.code || 'M1',
-      expenseType: billData.expenseType || 'General Expense',
+      expenseType: billTitle,
       lineItems: Array.isArray(billData.lineItems) ? billData.lineItems : [],
-      totalAmount: Number(billData.totalAmount) || 0,
+      splitMembers: Array.isArray(billData.splitMembers) ? billData.splitMembers : [],
+      totalAmount: billAmount,
       createdBy: currentMember?.id || 'unknown',
       creatorName: currentMember?.name || 'Member',
       creatorEmail: userEmail || '',
       createdAt: new Date().toISOString(),
     };
 
-    let updatedBills = [];
     setBills(prev => {
       const filtered = (prev || []).filter(b => b.id !== newBill.id);
-      updatedBills = [newBill, ...filtered];
-      storage.saveReimbursementBills(updatedBills);
-      return updatedBills;
+      const nextList = [newBill, ...filtered];
+      storage.saveReimbursementBills(nextList);
+      return nextList;
     });
 
+    let persistedBill = newBill;
     try {
-      await supabaseService.saveReimbursementBills([newBill]);
+      const dbResult = await supabaseService.createBillInDatabase(newBill, members);
+      if (dbResult?.bill) {
+        persistedBill = dbResult.bill;
+        setBills(prev => {
+          const nextList = (prev || []).map(b => (b.id === newBill.id ? persistedBill : b));
+          storage.saveReimbursementBills(nextList);
+          return nextList;
+        });
+      }
     } catch (dbErr) {
       console.warn('[BillScreen] Non-fatal: Supabase sync error for new bill:', dbErr);
     }
@@ -1662,7 +1716,7 @@ export default function App() {
       if (typeof logActivityAction === 'function') {
         await logActivityAction(
           'Bill Created',
-          `Expense receipt ${nextReceiptId} for ₹${newBill.totalAmount.toLocaleString('en-IN')} (${newBill.expenseType}) recorded by ${currentMember?.name || 'User'}.`,
+          `Expense receipt ${nextReceiptId} for ₹${persistedBill.totalAmount.toLocaleString('en-IN')} (${persistedBill.expenseType}) recorded by ${currentMember?.name || 'User'}.`,
           'bill'
         );
       }
@@ -1670,22 +1724,23 @@ export default function App() {
       console.warn('[BillScreen] Non-fatal: Activity log error on bill create:', actErr);
     }
 
-    return newBill;
-  }, [currentMember, userEmail, logActivityAction]);
+    return persistedBill;
+  }, [currentMember, members, userEmail, logActivityAction]);
 
   // Handle Delete Reimbursement Bill
   const handleDeleteBill = useCallback(async (billId) => {
     lastLocalEditTimeRef.current = Date.now();
-    let target = null;
+    const cachedBills = storage.getReimbursementBills() || [];
+    let target = cachedBills.find(b => b.id === billId) || null;
     setBills(prev => {
-      target = (prev || []).find(b => b.id === billId);
+      if (!target) target = (prev || []).find(b => b.id === billId) || null;
       const remaining = (prev || []).filter(b => b.id !== billId);
       storage.saveReimbursementBills(remaining);
       return remaining;
     });
 
     try {
-      await supabaseService.deleteReimbursementBill(billId);
+      await supabaseService.deleteReimbursementBill(billId, target?.supabaseBillId || null);
     } catch (dbErr) {
       console.warn('[BillScreen] Non-fatal: Supabase sync error on bill delete:', dbErr);
     }
@@ -1695,7 +1750,7 @@ export default function App() {
         if (typeof logActivityAction === 'function') {
           await logActivityAction(
             'Bill Deleted',
-            `Receipt ${target.receiptId} (₹${target.totalAmount.toLocaleString('en-IN')}) was removed by ${currentMember?.name || 'User'}.`,
+            `Receipt ${target.receiptId} (₹${Number(target.totalAmount || 0).toLocaleString('en-IN')}) was removed by ${currentMember?.name || 'User'}.`,
             'bill'
           );
         }

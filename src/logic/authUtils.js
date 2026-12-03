@@ -324,22 +324,29 @@ export function resolveMemberTenure(member) {
   return isTemporaryMember(member) ? 'temporary' : 'permanent';
 }
 
+export const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export const CORE_MEMBER_DEFS = [
-  { key: 'm1', code: 'M1', name: 'Kavipriyan', email: 'kavipriyan@vesselwash.app', rotation_order: 1, role: 'primary_admin' },
-  { key: 'm2', code: 'M2', name: 'Marudhu', email: 'marudhu@vesselwash.app', rotation_order: 2, role: 'member' },
-  { key: 'm3', code: 'M3', name: 'Suryakumar', email: 'suryakumar@vesselwash.app', rotation_order: 3, role: 'member' },
-  { key: 'm4', code: 'M4', name: 'Ponneelan', email: 'ponneelan@vesselwash.app', rotation_order: 4, role: 'member' },
-  { key: 'm5', code: 'M5', name: 'Perumal', email: 'perumal@vesselwash.app', rotation_order: 5, role: 'member' },
-  { key: 'm6', id: ARUN_MEMBER_ID, code: 'M6', name: 'Arun', email: 'arun@vesselwash.app', rotation_order: 6, role: 'member' },
+  { key: 'm1', uuid: 'aa92f010-5722-4416-83f2-ec9836d75894', code: 'M1', name: 'Kavipriyan', email: 'kavipriyan@vesselwash.app', rotation_order: 1, role: 'primary_admin' },
+  { key: 'm2', uuid: '7c3c51c0-dd81-40fe-92cf-1b301742ad42', code: 'M2', name: 'Marudhu', email: 'marudhu@vesselwash.app', rotation_order: 2, role: 'member' },
+  { key: 'm3', uuid: '8ea086c6-e94d-4a4c-89d1-10a92a0cf6cf', code: 'M3', name: 'Suryakumar', email: 'suryakumar@vesselwash.app', rotation_order: 3, role: 'member' },
+  { key: 'm4', uuid: 'ff4cbd16-5ca4-496d-b29d-3aa2dfdde3da', code: 'M4', name: 'Ponneelan', email: 'ponneelan@vesselwash.app', rotation_order: 4, role: 'member' },
+  { key: 'm5', uuid: '58814435-196d-4ceb-925d-062dd1cefa1a', code: 'M5', name: 'Perumal', email: 'perumal@vesselwash.app', rotation_order: 5, role: 'member' },
+  { key: 'm6', uuid: ARUN_MEMBER_ID, id: ARUN_MEMBER_ID, code: 'M6', name: 'Arun', email: 'arun@vesselwash.app', rotation_order: 6, role: 'member' },
 ];
 
 /**
- * Resolves a member object to its canonical cycle key ('m1'..'m6') by name/id/email/code.
+ * Resolves a member object to its canonical cycle key ('m1'..'m6') by name/id/email/code/uuid.
  */
 export function getCanonicalMemberKey(member) {
   if (!member) return null;
   if (typeof member === 'string') {
     const s = member.toLowerCase().trim();
+    if (s === 'aa92f010-5722-4416-83f2-ec9836d75894' || s === '8cccc193-1946-4c4a-ad3e-94e5b4abbde7') return 'm1';
+    if (s === '7c3c51c0-dd81-40fe-92cf-1b301742ad42' || s === '270e1d52-5cda-41a8-879f-75e8af2f6ca6') return 'm2';
+    if (s === '8ea086c6-e94d-4a4c-89d1-10a92a0cf6cf' || s === '32ea63ef-11f4-4c5b-9f69-83f2f4d54ae3' || s === 'f102daad-e0e8-4606-a742-06fffb1a0654') return 'm3';
+    if (s === 'ff4cbd16-5ca4-496d-b29d-3aa2dfdde3da' || s === '1b69ad00-d0c4-419d-b8f1-5d97233e77fa') return 'm4';
+    if (s === '58814435-196d-4ceb-925d-062dd1cefa1a' || s === '015c462e-b63a-497d-a472-63f49e98ee1a') return 'm5';
     if (s.includes('kavipriyan') || s.startsWith('kavi')) return 'm1';
     if (s.includes('marudhu')) return 'm2';
     if (s.includes('surya')) return 'm3';
@@ -349,9 +356,13 @@ export function getCanonicalMemberKey(member) {
     if (['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].includes(s)) return s;
     return null;
   }
+  const authId = String(member.auth_id || '').toLowerCase().trim();
+  const id = String(member.id || '').toLowerCase().trim();
+  const keyFromUuid = getCanonicalMemberKey(authId) || getCanonicalMemberKey(id);
+  if (keyFromUuid) return keyFromUuid;
+
   const name = String(member.name || member.full_name || '').toLowerCase().trim();
   const email = String(member.email || '').toLowerCase().trim();
-  const id = String(member.id || '').toLowerCase().trim();
   const code = String(member.code || '').toLowerCase().trim();
 
   if (name.includes('kavipriyan') || name.startsWith('kavi')) return 'm1';
@@ -363,6 +374,50 @@ export function getCanonicalMemberKey(member) {
 
   if (['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].includes(code)) return code;
   if (['m1', 'm2', 'm3', 'm4', 'm5', 'm6'].includes(id)) return id;
+  return null;
+}
+
+/**
+ * Resolves the Supabase UUID (public.members.id) for a member so foreign-keyed
+ * tables such as public.bills.created_by_member_id always store a valid member UUID.
+ */
+export function resolveMemberUuid(target, membersList = []) {
+  if (!target) return null;
+
+  if (typeof target === 'object') {
+    if (typeof target.auth_id === 'string' && UUID_REGEX.test(target.auth_id.trim())) {
+      return target.auth_id.trim().toLowerCase();
+    }
+    if (typeof target.id === 'string' && UUID_REGEX.test(target.id.trim())) {
+      return target.id.trim().toLowerCase();
+    }
+  } else if (typeof target === 'string' && UUID_REGEX.test(target.trim())) {
+    return target.trim().toLowerCase();
+  }
+
+  const cKey = getCanonicalMemberKey(target);
+  if (Array.isArray(membersList) && membersList.length > 0) {
+    const matched = membersList.find((m) => {
+      if (!m) return false;
+      if (typeof target === 'object' && target.id && m.id === target.id) return true;
+      if (typeof target === 'string' && m.id === target) return true;
+      return Boolean(cKey && getCanonicalMemberKey(m) === cKey);
+    });
+    if (matched) {
+      if (typeof matched.auth_id === 'string' && UUID_REGEX.test(matched.auth_id.trim())) {
+        return matched.auth_id.trim().toLowerCase();
+      }
+      if (typeof matched.id === 'string' && UUID_REGEX.test(matched.id.trim())) {
+        return matched.id.trim().toLowerCase();
+      }
+    }
+  }
+
+  if (cKey) {
+    const def = CORE_MEMBER_DEFS.find((d) => d.key === cKey);
+    if (def?.uuid) return def.uuid;
+  }
+
   return null;
 }
 

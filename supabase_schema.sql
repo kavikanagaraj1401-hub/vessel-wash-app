@@ -177,3 +177,30 @@ CREATE POLICY "Allow write access on wash_history"
   ON public.wash_history 
   FOR ALL 
   USING (true);
+
+-- 4. BILLS TABLE (MEMBER-INITIATED EXPENSE BILLS)
+CREATE TABLE IF NOT EXISTS public.bills (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    created_by_member_id UUID NOT NULL,
+    title TEXT NOT NULL,
+    amount NUMERIC NOT NULL,
+    bill_date DATE NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+ALTER TABLE public.bills ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow authenticated read access on bills" ON public.bills;
+CREATE POLICY "Allow authenticated read access on bills"
+  ON public.bills
+  FOR SELECT
+  TO authenticated
+  USING (auth.role() = 'authenticated');
+
+DROP POLICY IF EXISTS "Allow authenticated write access on bills" ON public.bills;
+CREATE POLICY "Allow authenticated write access on bills"
+  ON public.bills
+  FOR ALL
+  TO authenticated
+  USING (auth.role() = 'authenticated')
+  WITH CHECK (auth.role() = 'authenticated');

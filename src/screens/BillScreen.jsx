@@ -18,8 +18,6 @@ import {
   Share2,
 } from 'lucide-react';
 import html2canvas from 'html2canvas';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
 import { Modal } from '../components/common/Modal';
 import { Button } from '../components/common/Button';
 import {
@@ -29,7 +27,14 @@ import {
   isTestMember,
   isInactiveMember,
   getCanonicalMemberKey,
+  resolveMemberUuid,
 } from '../logic/authUtils';
+import {
+  generateConsolidateBillReportPdf,
+  isBillInitiatedByMember,
+  formatDateDDMMYYYY,
+  extractYmdFromBill,
+} from '../logic/billReportPdf';
 
 /**
  * Format date-time for datetime-local input (YYYY-MM-DDTHH:mm)
@@ -114,136 +119,6 @@ function formatMonthTitle(ymKey) {
 }
 
 /**
- * Renders a single receipt onto a jsPDF document page with 100% UI template parity.
- * Matches on-screen receipt:
- *   - Centered EXPENSE RECEIPT title
- *   - RECEIPT NO: #0000X
- *   - Left: Expense Type & Paid By
- *   - Right: Date & Time & Recorded By
- *   - Particulars table
- *   - Total Amount in bold
- *   - Zero "Vessel Wash" branding and zero "Thank you" footer
- */
-function renderSingleReceiptPage(doc, bill, startY = 42) {
-  // 1. Header: EXPENSE RECEIPT
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(16);
-  doc.setTextColor(17, 18, 22);
-  doc.text('EXPENSE RECEIPT', 210, startY, { align: 'center' });
-
-  doc.setFontSize(10);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(132, 93, 8);
-  doc.text(`RECEIPT NO: ${bill.receiptId || '#00001'}`, 210, startY + 18, { align: 'center' });
-
-  // Top Divider
-  doc.setDrawColor(215, 215, 215);
-  doc.setLineWidth(1);
-  doc.line(30, startY + 28, 390, startY + 28);
-
-  // 2. Swapped Layout Columns:
-  // Left Side: Expense Type and Paid By
-  // Right Side: Date & Time and Recorded By
-  doc.setFontSize(8.5);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(100, 100, 100);
-  doc.text('EXPENSE TYPE:', 30, startY + 44);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.5);
-  doc.setTextColor(17, 18, 22);
-  doc.text(String(bill.expenseType || 'General Expense'), 30, startY + 56);
-
-  doc.setFontSize(8.5);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(100, 100, 100);
-  doc.text('PAID BY:', 30, startY + 76);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.5);
-  doc.setTextColor(17, 18, 22);
-  doc.text(
-    `${bill.paidByMemberName || 'Member'} ${bill.paidByMemberCode ? `(${bill.paidByMemberCode})` : ''}`,
-    30,
-    startY + 88
-  );
-
-  // Right Column
-  doc.setFontSize(8.5);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(100, 100, 100);
-  doc.text('DATE & TIME:', 390, startY + 44, { align: 'right' });
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.5);
-  doc.setTextColor(17, 18, 22);
-  doc.text(formatBillDisplayDate(bill.billDateTime), 390, startY + 56, { align: 'right' });
-
-  doc.setFontSize(8.5);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(100, 100, 100);
-  doc.text('RECORDED BY:', 390, startY + 76, { align: 'right' });
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.5);
-  doc.setTextColor(17, 18, 22);
-  doc.text(String(bill.creatorName || bill.paidByMemberName || 'User'), 390, startY + 88, {
-    align: 'right',
-  });
-
-  // Intermediate Divider
-  doc.setDrawColor(230, 230, 230);
-  doc.setLineWidth(0.8);
-  doc.line(30, startY + 98, 390, startY + 98);
-
-  // 3. Particulars Line Items Table
-  const tableData = (bill.lineItems || []).map((it, idx) => [
-    `#${it.sNo || idx + 1}`,
-    it.particular,
-    `INR ${Number(it.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
-  ]);
-
-  autoTable(doc, {
-    startY: startY + 104,
-    head: [['S.No', 'Particular', 'Amount']],
-    body: tableData,
-    theme: 'plain',
-    headStyles: {
-      fillColor: [242, 241, 237],
-      textColor: [17, 18, 22],
-      fontStyle: 'bold',
-      fontSize: 9,
-    },
-    bodyStyles: {
-      fontSize: 8.5,
-      textColor: [17, 18, 22],
-    },
-    columnStyles: {
-      0: { cellWidth: 40 },
-      1: { cellWidth: 'auto' },
-      2: { cellWidth: 95, halign: 'right' },
-    },
-    margin: { left: 30, right: 30 },
-  });
-
-  const finalY = doc.lastAutoTable ? doc.lastAutoTable.finalY : startY + 180;
-
-  // 4. Total Amount in Bold
-  doc.setDrawColor(17, 18, 22);
-  doc.setLineWidth(1.5);
-  doc.line(30, finalY + 12, 390, finalY + 12);
-
-  doc.setFontSize(10.5);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(17, 18, 22);
-  doc.text('TOTAL AMOUNT:', 30, finalY + 30);
-  doc.text(
-    `INR ${Number(bill.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
-    390,
-    finalY + 30,
-    { align: 'right' }
-  );
-
-  return finalY + 35;
-}
-
-/**
  * Convert Date to YYYY-MM-DD for date input
  */
 function toDateInputString(dateObj = new Date()) {
@@ -257,189 +132,6 @@ function toDateInputString(dateObj = new Date()) {
   } catch {
     return '';
   }
-}
-
-/**
- * Generates the official Cover Page for Consolidated Expense Report
- * Features:
- *   - Title: CONSOLIDATED EXPENSE REPORT
- *   - Paid By (User) and Code
- *   - Date Range / Period
- *   - Total Receipts Count and Consolidated Grand Total
- *   - Consolidated Calculation Breakdown Box (e.g. Bill 1 Amount + Bill 2 Amount = Total Sum)
- *   - Receipts Index Table in LIFO order
- */
-function renderReportCoverPage(doc, {
-  bills = [],
-  currentMember = null,
-  dateRangeStr = '',
-  totalAmount = 0,
-  formulaStr = '',
-  detailedFormulaStr = '',
-}) {
-  const totalCount = bills.length;
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-
-  // Document Title
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(16);
-  doc.setTextColor(17, 18, 22);
-  doc.text('CONSOLIDATED EXPENSE REPORT', pageWidth / 2, 42, { align: 'center' });
-
-  doc.setFontSize(9);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(100, 100, 100);
-  doc.text('Official Out-of-Pocket Expense Summary • Multi-Receipt Audit', pageWidth / 2, 56, { align: 'center' });
-
-  // Accent Gold Bar
-  doc.setFillColor(236, 189, 86);
-  doc.rect((pageWidth - 70) / 2, 63, 70, 2, 'F');
-
-  // Summary Metadata Card Box
-  doc.setFillColor(242, 241, 237);
-  doc.setDrawColor(221, 217, 208);
-  doc.roundedRect(26, 72, pageWidth - 52, 66, 5, 5, 'FD');
-
-  // Box Content: Paid By, Date Range, Total Receipts, Total Consolidated Amount
-  doc.setFontSize(7.5);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(132, 93, 8);
-  doc.text('PAID BY (USER):', 38, 86);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(17, 18, 22);
-  doc.text(
-    `${currentMember?.name || 'Member'} ${currentMember?.code ? `(${currentMember.code})` : ''}`,
-    38,
-    98
-  );
-
-  doc.setFontSize(7.5);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(132, 93, 8);
-  doc.text('DATE RANGE / PERIOD:', 220, 86);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(17, 18, 22);
-  doc.text(dateRangeStr || 'All History', 220, 98);
-
-  doc.setFontSize(7.5);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(132, 93, 8);
-  doc.text('TOTAL RECEIPTS:', 38, 116);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9);
-  doc.setTextColor(17, 18, 22);
-  doc.text(`${totalCount} Receipts`, 38, 128);
-
-  doc.setFontSize(7.5);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(132, 93, 8);
-  doc.text('CONSOLIDATED GRAND TOTAL:', 220, 116);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(132, 93, 8);
-  doc.text(
-    `INR ${Number(totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
-    220,
-    128
-  );
-
-  // Consolidated Sum Formula Box (Requirements 2: Total amount paid by user breakdown e.g. Bill 1 Amount + Bill 2 Amount = Total Sum)
-  let nextY = 144;
-  if (formulaStr) {
-    doc.setFillColor(254, 252, 243);
-    doc.setDrawColor(236, 189, 86);
-
-    doc.setFont('courier', 'bold');
-    doc.setFontSize(7.5);
-    const formulaLines = doc.splitTextToSize(formulaStr, pageWidth - 76);
-    const boxHeight = Math.max(30, 14 + formulaLines.length * 9);
-
-    doc.roundedRect(26, nextY, pageWidth - 52, boxHeight, 4, 4, 'FD');
-
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(7);
-    doc.setTextColor(132, 93, 8);
-    doc.text('CONSOLIDATED SUM CALCULATION (USER EXPENSE BREAKDOWN):', 36, nextY + 10);
-
-    doc.setFont('courier', 'bold');
-    doc.setFontSize(7.5);
-    doc.setTextColor(17, 18, 22);
-    doc.text(formulaLines, 36, nextY + 20);
-
-    nextY += boxHeight + 8;
-  }
-
-  // Summary Index Table Header
-  doc.setFontSize(8.5);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(17, 18, 22);
-  doc.text('RECEIPTS INDEX (LIFO ORDER):', 26, nextY + 4);
-
-  // Index Table Body
-  const indexRows = bills.map((b) => [
-    b.receiptId || '#00001',
-    formatShortDate(b.billDateTime),
-    b.expenseType || 'General',
-    `${b.lineItems?.length || 0}`,
-    `INR ${Number(b.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
-  ]);
-
-  autoTable(doc, {
-    startY: nextY + 10,
-    head: [['Receipt No.', 'Date', 'Expense Type', 'Items', 'Amount']],
-    body: indexRows,
-    theme: 'plain',
-    headStyles: {
-      fillColor: [236, 189, 86],
-      textColor: [17, 18, 22],
-      fontStyle: 'bold',
-      fontSize: 8,
-    },
-    bodyStyles: {
-      fontSize: 7.5,
-      textColor: [17, 18, 22],
-    },
-    columnStyles: {
-      0: { cellWidth: 60 },
-      1: { cellWidth: 65 },
-      2: { cellWidth: 'auto' },
-      3: { cellWidth: 35, halign: 'center' },
-      4: { cellWidth: 80, halign: 'right' },
-    },
-    margin: { left: 26, right: 26 },
-  });
-
-  const finalCoverY = doc.lastAutoTable ? doc.lastAutoTable.finalY : nextY + 90;
-
-  // Cover Page Total Row
-  doc.setDrawColor(17, 18, 22);
-  doc.setLineWidth(1.2);
-  doc.line(26, finalCoverY + 6, pageWidth - 26, finalCoverY + 6);
-
-  doc.setFontSize(8.5);
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(17, 18, 22);
-  doc.text('CONSOLIDATED GRAND TOTAL:', 26, finalCoverY + 16);
-  doc.text(
-    `INR ${Number(totalAmount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
-    pageWidth - 26,
-    finalCoverY + 16,
-    { align: 'right' }
-  );
-
-  // Cover Page Footer Notice
-  doc.setFontSize(7.5);
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(120, 120, 120);
-  doc.text(
-    `Generated on ${formatBillDisplayDate(new Date().toISOString())} • Page 1 of ${totalCount + 1}`,
-    pageWidth / 2,
-    pageHeight - 12,
-    { align: 'center' }
-  );
 }
 
 /**
@@ -724,7 +416,7 @@ export function BillScreen({
       .map(m => (isArun(m) ? { ...m, id: ARUN_MEMBER_ID, name: 'Arun', code: 'M6' } : m));
   }, [members]);
 
-  // Resolved logged-in member (guarantees Arun maps to ID 27c7a36b-6ebc-4065-a297-fd6946d35565 and badge M6)
+  // Resolved logged-in member (guarantees UUID auth_id and canonical code like M1/M6 resolve cleanly)
   const resolvedCurrentMember = useMemo(() => {
     const emailLower = (userEmail || currentMember?.email || '').toLowerCase().trim();
     const curKey = getCanonicalMemberKey(currentMember) || (emailLower ? getCanonicalMemberKey(emailLower) : null);
@@ -734,37 +426,48 @@ export function BillScreen({
         (curKey && getCanonicalMemberKey(m) === curKey) ||
         (emailLower && m.email && m.email.toLowerCase() === emailLower)
     );
-    if (matched) return matched;
-    if (isArun(currentMember) || isArunEmail(emailLower)) {
-      return {
-        ...(currentMember || {}),
-        id: ARUN_MEMBER_ID,
-        name: 'Arun',
-        code: 'M6',
-        email: emailLower || 'arun@vesselwash.app',
-      };
-    }
-    return currentMember;
+    const baseMember = matched
+      ? matched
+      : isArun(currentMember) || isArunEmail(emailLower)
+      ? {
+          ...(currentMember || {}),
+          id: ARUN_MEMBER_ID,
+          auth_id: ARUN_MEMBER_ID,
+          name: 'Arun',
+          code: 'M6',
+          email: emailLower || 'arun@vesselwash.app',
+        }
+      : currentMember;
+
+    if (!baseMember) return null;
+    const resolvedUuid = baseMember.auth_id || resolveMemberUuid(baseMember, activeRosterMembers);
+    return resolvedUuid ? { ...baseMember, auth_id: resolvedUuid } : baseMember;
   }, [activeRosterMembers, currentMember, userEmail]);
 
-  // Normalize bill payer metadata against active household roster so M6 badge always resolves cleanly
+  // Normalize bill initiator & payer metadata against active household roster
   const normalizedBills = useMemo(() => {
     return (Array.isArray(bills) ? bills : []).map(bill => {
       if (!bill) return bill;
       const bKey =
+        getCanonicalMemberKey(bill.created_by_member_id) ||
+        getCanonicalMemberKey(bill.createdBy) ||
+        getCanonicalMemberKey(bill.creatorEmail) ||
         getCanonicalMemberKey(bill.paidByMemberId) ||
         getCanonicalMemberKey(bill.paidByMemberCode) ||
-        getCanonicalMemberKey(bill.paidByMemberName) ||
-        getCanonicalMemberKey(bill.creatorEmail) ||
-        getCanonicalMemberKey(bill.createdBy);
+        getCanonicalMemberKey(bill.paidByMemberName);
       const matched = activeRosterMembers.find(
         m =>
+          (bill.created_by_member_id &&
+            ((m.auth_id && String(m.auth_id).toLowerCase() === String(bill.created_by_member_id).toLowerCase()) ||
+              (m.id && String(m.id).toLowerCase() === String(bill.created_by_member_id).toLowerCase()))) ||
           (bill.paidByMemberId && String(m.id).toLowerCase() === String(bill.paidByMemberId).toLowerCase()) ||
           (bKey && getCanonicalMemberKey(m) === bKey)
       );
       if (matched) {
         return {
           ...bill,
+          created_by_member_id:
+            bill.created_by_member_id || matched.auth_id || resolveMemberUuid(matched, activeRosterMembers),
           paidByMemberId: matched.id,
           paidByMemberName: matched.name || bill.paidByMemberName,
           paidByMemberCode: matched.code || bill.paidByMemberCode,
@@ -773,6 +476,7 @@ export function BillScreen({
       if (bKey === 'm6') {
         return {
           ...bill,
+          created_by_member_id: bill.created_by_member_id || ARUN_MEMBER_ID,
           paidByMemberId: ARUN_MEMBER_ID,
           paidByMemberName: 'Arun',
           paidByMemberCode: 'M6',
@@ -782,42 +486,11 @@ export function BillScreen({
     });
   }, [bills, activeRosterMembers]);
 
-  // 1. Creator Scoping & Verification (Only creator can see and delete)
+  // 1. Strict Initiator Scoping (Only bills initiated/created by the current member)
   const isCreator = (bill) => {
     if (!bill) return false;
-    if (!resolvedCurrentMember && !userEmail) return true;
-
-    const curId = resolvedCurrentMember?.id ? String(resolvedCurrentMember.id).toLowerCase().trim() : '';
-    const curName = resolvedCurrentMember?.name ? resolvedCurrentMember.name.toLowerCase().trim() : '';
-    const curEmail = (userEmail || resolvedCurrentMember?.email || '').toLowerCase().trim();
-    const curPrefix = curEmail ? curEmail.split('@')[0] : '';
-    const curCanonical = getCanonicalMemberKey(resolvedCurrentMember) || (curEmail ? getCanonicalMemberKey(curEmail) : null);
-
-    const billCreatedBy = bill.createdBy ? String(bill.createdBy).toLowerCase().trim() : '';
-    const billCreatorEmail = bill.creatorEmail ? bill.creatorEmail.toLowerCase().trim() : '';
-    const billCreatorName = bill.creatorName ? bill.creatorName.toLowerCase().trim() : '';
-    const billPaidById = bill.paidByMemberId ? String(bill.paidByMemberId).toLowerCase().trim() : '';
-    const billPaidByName = bill.paidByMemberName ? bill.paidByMemberName.toLowerCase().trim() : '';
-
-    const curCode = resolvedCurrentMember?.code ? String(resolvedCurrentMember.code).toLowerCase().trim() : '';
-    const billPaidByCode = bill.paidByMemberCode ? String(bill.paidByMemberCode).toLowerCase().trim() : '';
-    const billCanonical =
-      getCanonicalMemberKey(billPaidById) ||
-      getCanonicalMemberKey(billCreatedBy) ||
-      getCanonicalMemberKey(billCreatorEmail) ||
-      getCanonicalMemberKey(billPaidByCode) ||
-      getCanonicalMemberKey(billPaidByName);
-
-    if (curCanonical && billCanonical && curCanonical === billCanonical) return true;
-    if (curId && billCreatedBy && (curId === billCreatedBy || billCreatedBy.includes(curId) || curId.includes(billCreatedBy))) return true;
-    if (curCode && billPaidByCode && curCode === billPaidByCode) return true;
-    if (curEmail && billCreatorEmail && curEmail === billCreatorEmail) return true;
-    if (curPrefix && billCreatorEmail && (curPrefix === billCreatorEmail.split('@')[0] || billCreatorEmail.startsWith(curPrefix))) return true;
-    if (curName && billCreatorName && (curName === billCreatorName || curName.includes(billCreatorName) || billCreatorName.includes(curName))) return true;
-    if (curId && billPaidById && (curId === billPaidById || billPaidById.includes(curId) || curId.includes(billPaidById))) return true;
-    if (curName && billPaidByName && (curName === billPaidByName || curName.includes(billPaidByName) || billPaidByName.includes(curName))) return true;
-
-    return false;
+    if (!resolvedCurrentMember && !userEmail) return false;
+    return isBillInitiatedByMember(bill, resolvedCurrentMember, activeRosterMembers);
   };
 
   // Strictly filter bills created by the logged-in user
@@ -1010,15 +683,24 @@ export function BillScreen({
       }));
 
       const totalAmount = formattedItems.reduce((acc, item) => acc + item.amount, 0);
+      const creatorUuid =
+        resolvedCurrentMember?.auth_id ||
+        resolveMemberUuid(resolvedCurrentMember, activeRosterMembers);
+      const billDateYmd = String(billDateTime).slice(0, 10);
+      const billTitle = expenseType.trim();
 
-      // Auto-bound strictly to current logged-in user
+      // Auto-bound strictly to current logged-in user (saved in public.bills against created_by_member_id)
       if (onSaveBill) {
         await onSaveBill({
           billDateTime,
+          bill_date: billDateYmd,
+          created_by_member_id: creatorUuid,
+          title: billTitle,
+          amount: totalAmount,
           paidByMemberId: resolvedCurrentMember?.id || 'm1',
           paidByMemberName: resolvedCurrentMember?.name || 'Member',
           paidByMemberCode: resolvedCurrentMember?.code || 'M1',
-          expenseType: expenseType.trim(),
+          expenseType: billTitle,
           lineItems: formattedItems,
           totalAmount,
         });
@@ -1045,7 +727,7 @@ export function BillScreen({
   const [exportingPng, setExportingPng] = useState(false);
   const offscreenReceiptRef = useRef(null);
 
-  // Date Range Selector & Consolidated Report State (Requirement 2)
+  // Date Range Selector & Consolidated Report State
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const [activeRangePreset, setActiveRangePreset] = useState('this_month');
   const [exportStartDate, setExportStartDate] = useState(() => {
@@ -1056,33 +738,33 @@ export function BillScreen({
     return toDateInputString(new Date());
   });
   const [reportProgress, setReportProgress] = useState({ current: 0, total: 0 });
-  const [exportingReportBill, setExportingReportBill] = useState(null);
-  const offscreenReportBillRef = useRef(null);
 
-  // Filter bills matching selected date range for consolidated export
+  // Filter bills strictly by initiating member AND selected date range (YYYY-MM-DD)
   const matchingReportBills = useMemo(() => {
-    return userBills
+    return normalizedBills
       .filter(bill => {
-        const bDate = bill.billDateTime || bill.createdAt;
-        if (!bDate) return true;
-        const bDateStr = toDateInputString(new Date(bDate));
+        if (!isBillInitiatedByMember(bill, resolvedCurrentMember, activeRosterMembers)) {
+          return false;
+        }
+        const bDateStr = extractYmdFromBill(bill);
+        if (!bDateStr) return true;
         if (exportStartDate && bDateStr < exportStartDate) return false;
         if (exportEndDate && bDateStr > exportEndDate) return false;
         return true;
       })
       .sort((a, b) => {
-        const timeA = new Date(a.createdAt || a.billDateTime).getTime();
-        const timeB = new Date(b.createdAt || b.billDateTime).getTime();
+        const timeA = new Date(a.createdAt || a.billDateTime || a.bill_date).getTime();
+        const timeB = new Date(b.createdAt || b.billDateTime || b.bill_date).getTime();
         return timeB - timeA; // strict LIFO order
       });
-  }, [userBills, exportStartDate, exportEndDate]);
+  }, [normalizedBills, resolvedCurrentMember, activeRosterMembers, exportStartDate, exportEndDate]);
 
   // Total amount of matching report bills
   const reportTotalSum = useMemo(() => {
     return matchingReportBills.reduce((acc, b) => acc + (Number(b.totalAmount) || 0), 0);
   }, [matchingReportBills]);
 
-  // Consolidated Sum Calculation breakdown string (Requirement 2: e.g. Bill 1 Amount + Bill 2 Amount = Total Sum)
+  // Consolidated Sum Calculation breakdown string
   const consolidatedFormulaStr = useMemo(() => {
     if (matchingReportBills.length === 0) return 'No receipts in selected range';
     if (matchingReportBills.length === 1) {
@@ -1110,18 +792,20 @@ export function BillScreen({
     return `${items} = ${totalStr}`;
   }, [matchingReportBills, reportTotalSum]);
 
-  // Readable date range label
+  // Readable date range label (DD/MM/YYYY - DD/MM/YYYY matching Sample PDF)
   const reportDateRangeLabel = useMemo(() => {
-    if (!exportStartDate && !exportEndDate) return 'All History';
-    if (exportStartDate && exportEndDate) {
-      const s = formatShortDate(exportStartDate);
-      const e = formatShortDate(exportEndDate);
-      return s === e ? s : `${s} – ${e}`;
+    let startYmd = exportStartDate;
+    let endYmd = exportEndDate;
+    if ((!startYmd || !endYmd) && matchingReportBills.length > 0) {
+      const dates = matchingReportBills.map(extractYmdFromBill).filter(Boolean).sort();
+      if (!startYmd) startYmd = dates[0] || '';
+      if (!endYmd) endYmd = dates[dates.length - 1] || startYmd;
     }
-    if (exportStartDate) return `From ${formatShortDate(exportStartDate)}`;
-    if (exportEndDate) return `Up to ${formatShortDate(exportEndDate)}`;
-    return 'Custom Range';
-  }, [exportStartDate, exportEndDate]);
+    const todayYmd = toDateInputString(new Date());
+    const startFormatted = formatDateDDMMYYYY(startYmd || endYmd || todayYmd);
+    const endFormatted = formatDateDDMMYYYY(endYmd || startYmd || todayYmd);
+    return `${startFormatted} - ${endFormatted}`;
+  }, [exportStartDate, exportEndDate, matchingReportBills]);
 
   // Quick preset button handler
   const handleQuickRange = (preset) => {
@@ -1169,7 +853,7 @@ export function BillScreen({
     setIsExportModalOpen(true);
   };
 
-  // Individual Thermal Receipt Download as PNG & Native Share (Requirement 1)
+  // Individual Thermal Receipt Download as PNG & Native Share
   const downloadReceiptAsPng = async (bill) => {
     if (!bill) return;
     setExportingPng(true);
@@ -1239,97 +923,22 @@ export function BillScreen({
 
   const handleDownloadAndShareReceipt = downloadReceiptAsPng;
 
-  // Consolidated Multi-Bill Export with Cover Page (Requirement 2: Date Range, Consolidated Formula & Thermal UI Template)
+  // Consolidated Member-Scoped PDF Export (Strictly single format matching Bill Expense report Sample.pdf)
   const handleGenerateConsolidatedReport = async () => {
     if (matchingReportBills.length === 0) return;
     setExportingReport(true);
-    setReportProgress({ current: 0, total: matchingReportBills.length });
+    setReportProgress({ current: matchingReportBills.length, total: matchingReportBills.length });
 
     try {
-      const doc = new jsPDF({
-        unit: 'pt',
-        format: 'a5',
-      });
-
-      // 1. Cover Page (Page 1) with consolidated sum breakdown formula
-      renderReportCoverPage(doc, {
+      const doc = generateConsolidateBillReportPdf({
         bills: matchingReportBills,
         currentMember: resolvedCurrentMember,
-        dateRangeStr: reportDateRangeLabel,
-        totalAmount: reportTotalSum,
-        formulaStr: consolidatedFormulaStr,
-        detailedFormulaStr: consolidatedDetailedFormulaStr,
+        startDateStr: exportStartDate,
+        endDateStr: exportEndDate,
+        members: activeRosterMembers,
       });
 
-      // 2. Subsequent Pages: Exact Thermal Receipt UI Template
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const pageHeight = doc.internal.pageSize.getHeight();
-
-      for (let i = 0; i < matchingReportBills.length; i++) {
-        const bill = matchingReportBills[i];
-        setReportProgress({ current: i + 1, total: matchingReportBills.length });
-        setExportingReportBill(bill);
-
-        // Allow DOM to update and render thermal receipt offscreen
-        await new Promise(r => setTimeout(r, 90));
-
-        const element = offscreenReportBillRef.current;
-        if (!element) continue;
-
-        const canvas = await html2canvas(element, {
-          scale: 2.5,
-          useCORS: true,
-          backgroundColor: '#FFFFFF',
-          scrollX: 0,
-          scrollY: 0,
-          logging: false,
-        });
-
-        const imgData = canvas.toDataURL('image/png');
-        doc.addPage('a5', 'portrait');
-
-        // Header on receipt page
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8.5);
-        doc.setTextColor(132, 93, 8);
-        doc.text(`EXPENSE RECEIPT • ${bill.receiptId || '#00001'}`, 26, 24);
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(110, 110, 110);
-        doc.text(
-          `${formatShortDate(bill.billDateTime)} • ${i + 1} of ${matchingReportBills.length}`,
-          pageWidth - 26,
-          24,
-          { align: 'right' }
-        );
-
-        // Display thermal receipt image cleanly centered
-        const targetWidth = 260;
-        let finalWidth = targetWidth;
-        let finalHeight = (canvas.height * targetWidth) / canvas.width;
-
-        if (finalHeight > pageHeight - 65) {
-          finalHeight = pageHeight - 65;
-          finalWidth = (canvas.width * finalHeight) / canvas.height;
-        }
-
-        const finalX = (pageWidth - finalWidth) / 2;
-        const finalY = 32;
-
-        doc.addImage(imgData, 'PNG', finalX, finalY, finalWidth, finalHeight);
-
-        // Footer on receipt page
-        doc.setFontSize(7.5);
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(130, 130, 130);
-        doc.text(
-          `Consolidated Expense Report • Receipt ${i + 1} of ${matchingReportBills.length} • Page ${i + 2} of ${matchingReportBills.length + 1}`,
-          pageWidth / 2,
-          pageHeight - 12,
-          { align: 'center' }
-        );
-      }
-
-      const filename = `Consolidated_Expense_Report_${exportStartDate || 'Start'}_to_${exportEndDate || 'End'}.pdf`;
+      const filename = `Consolidate_Bill_Report_${exportStartDate || 'Start'}_to_${exportEndDate || 'End'}.pdf`;
 
       // 1. Direct File Download
       doc.save(filename);
@@ -1339,8 +948,8 @@ export function BillScreen({
         const pdfBlob = doc.output('blob');
         const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
         const shareData = {
-          title: `Consolidated Expense Report (${reportDateRangeLabel})`,
-          text: `Consolidated Expense Report (${reportDateRangeLabel}) • Total: ₹${Number(reportTotalSum).toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${matchingReportBills.length} receipts) - Paid by ${resolvedCurrentMember?.name}`,
+          title: `Consolidate Bill Report (${reportDateRangeLabel})`,
+          text: `Consolidate Bill Report (${reportDateRangeLabel}) • Total: ₹${Number(reportTotalSum).toLocaleString('en-IN', { minimumFractionDigits: 2 })} (${matchingReportBills.length} receipts) - Paid by ${resolvedCurrentMember?.name}${resolvedCurrentMember?.code ? ` (${resolvedCurrentMember.code})` : ''}`,
         };
         if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
           await navigator.share({ ...shareData, files: [pdfFile] });
@@ -1357,7 +966,6 @@ export function BillScreen({
     } catch (err) {
       console.error('[ConsolidatedExport] Failed to generate consolidated report:', err);
     } finally {
-      setExportingReportBill(null);
       setExportingReport(false);
     }
   };
@@ -1395,29 +1003,6 @@ export function BillScreen({
             style={{ width: '360px', boxSizing: 'border-box' }}
           >
             <ThermalReceipt bill={exportingBill} />
-          </div>
-        )}
-      </div>
-
-      {/* Hidden Offscreen Thermal Receipt for Report PDF Generation */}
-      <div
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          width: '360px',
-          zIndex: -9999,
-          opacity: 0,
-          pointerEvents: 'none',
-        }}
-        aria-hidden="true"
-      >
-        {exportingReportBill && (
-          <div
-            ref={offscreenReportBillRef}
-            style={{ width: '360px', boxSizing: 'border-box' }}
-          >
-            <ThermalReceipt bill={exportingReportBill} />
           </div>
         )}
       </div>
