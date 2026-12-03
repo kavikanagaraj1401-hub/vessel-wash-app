@@ -31,8 +31,9 @@ import {
 } from '../logic/authUtils';
 import {
   generateConsolidateBillReportPdf,
+  buildReportViewModel,
+  formatFixedAmount,
   isBillInitiatedByMember,
-  formatDateDDMMYYYY,
   extractYmdFromBill,
 } from '../logic/billReportPdf';
 
@@ -132,6 +133,182 @@ function toDateInputString(dateObj = new Date()) {
   } catch {
     return '';
   }
+}
+
+/**
+ * On-screen Report Preview matching `Bill Expense report Sample.pdf` exact layout & sections.
+ */
+export function ConsolidateBillReportPreview({ model }) {
+  if (!model) return null;
+
+  return (
+    <div className="bg-white text-[#111827] rounded-[14px] border border-[#E5E7EB] shadow-xs p-4 sm:p-6 space-y-4">
+      {/* Header Title & Date Range */}
+      <div className="text-center space-y-1">
+        <h3 className="text-lg sm:text-xl font-bold tracking-tight text-[#111827]">
+          {model.title}
+        </h3>
+        <p className="text-xs text-[#374151] tabular-nums">
+          {model.dateRangeText}
+        </p>
+      </div>
+
+      {/* 3-Column Summary Table */}
+      <div className="grid grid-cols-3 gap-2 pt-2 text-xs">
+        <div>
+          <span className="text-[11px] text-[#6B7280] block">Paid By</span>
+          <span className="font-bold text-[#111827] block mt-0.5 break-words">
+            {model.paidByDisplay}
+          </span>
+        </div>
+        <div className="text-center sm:text-left">
+          <span className="text-[11px] text-[#6B7280] block">Total Receipts</span>
+          <span className="font-bold text-[#111827] block mt-0.5 tabular-nums">
+            {model.totalReceiptsLabel}
+          </span>
+        </div>
+        <div className="text-right">
+          <span className="text-[11px] text-[#6B7280] block">Grand Total</span>
+          <span className="font-bold text-[#111827] block mt-0.5 tabular-nums">
+            ₹{model.grandTotalFixed}
+          </span>
+        </div>
+      </div>
+
+      {/* Consolidated Sum Calculation Breakdown */}
+      <div className="pt-1 space-y-1">
+        <span className="text-[11px] text-[#6B7280] block">
+          {model.breakdownLabel}
+        </span>
+        <p className="text-sm sm:text-base font-bold text-[#111827] break-words tabular-nums">
+          {model.breakdownFormula}
+        </p>
+      </div>
+
+      <div className="border-t border-[#E5E7EB]" />
+
+      {/* Sequential Receipt Blocks */}
+      {model.receipts.length === 0 ? (
+        <div className="py-6 text-center text-xs text-[#6B7280]">
+          No bills initiated by {model.paidByDisplay} found in the selected date range.
+        </div>
+      ) : (
+        <div className="space-y-6">
+          {model.receipts.map((rec, idx) => (
+            <div
+              key={rec.id || rec.seqReceiptNo}
+              className={idx > 0 ? 'pt-5 border-t border-[#E5E7EB] space-y-3' : 'space-y-3'}
+            >
+              <div className="text-xs font-bold text-[#111827] tabular-nums">
+                Receipt {rec.seqIndex}: {rec.seqReceiptNo}
+              </div>
+
+              <div
+                className="mx-auto text-[#111827]"
+                style={{
+                  maxWidth: '280px',
+                  fontFamily: "'Courier New', Courier, monospace",
+                }}
+              >
+                <div className="text-center space-y-0.5 pb-2">
+                  <div className="text-[9px] tracking-widest text-[#6B7280] font-bold overflow-hidden whitespace-nowrap">
+                    . . . . . . . . . . . . . . . . .
+                  </div>
+                  <div className="text-xs font-black tracking-wide text-[#111827]">
+                    * EXPENSE RECEIPT *
+                  </div>
+                  <div className="text-[10px] font-bold text-[#374151]">
+                    RECEIPT NO: {rec.seqReceiptNo}
+                  </div>
+                  <div className="text-[9px] tracking-widest text-[#6B7280] font-bold overflow-hidden whitespace-nowrap">
+                    . . . . . . . . . . . . . . . . .
+                  </div>
+                </div>
+
+                {/* Metadata Grid */}
+                <div className="grid grid-cols-2 gap-2 text-[10px] leading-tight py-2 border-b border-[#E5E7EB]">
+                  <div className="space-y-1.5 min-w-0">
+                    <div>
+                      <span className="text-[8px] uppercase text-[#6B7280] block">EXPENSE TYPE</span>
+                      <span className="font-bold text-[#111827] break-words block">
+                        {rec.expenseTypeDisplay}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[8px] uppercase text-[#6B7280] block">PAID BY</span>
+                      <span className="font-bold text-[#111827] break-words block">
+                        {rec.paidByDisplay}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5 text-right min-w-0">
+                    <div>
+                      <span className="text-[8px] uppercase text-[#6B7280] block">DATE &amp; TIME</span>
+                      <span className="font-bold text-[#111827] block tabular-nums">
+                        {rec.dateTimeDisplay}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[8px] uppercase text-[#6B7280] block">RECORDED BY</span>
+                      <span className="font-bold text-[#111827] break-words block">
+                        {rec.recordedByDisplay}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Line Items Table */}
+                <table className="w-full text-[10px] border-collapse my-2">
+                  <thead>
+                    <tr className="text-[8.5px] font-bold text-[#6B7280] border-b border-[#E5E7EB]">
+                      <th className="py-1 text-left w-10">S.NO</th>
+                      <th className="py-1 text-left">DESCRIPTION</th>
+                      <th className="py-1 text-right w-20">PRICE(INR)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rec.normalizedItems.map((it, i) => (
+                      <tr key={it.id || i} className="align-top">
+                        <td className="py-1 font-bold text-[#6B7280] tabular-nums">
+                          #{it.sNo || i + 1}
+                        </td>
+                        <td className="py-1 font-bold text-[#111827] break-words pr-1">
+                          {it.particular || rec.expenseTypeDisplay}
+                        </td>
+                        <td className="py-1 font-bold text-right text-[#111827] whitespace-nowrap tabular-nums">
+                          {formatFixedAmount(it.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+
+                {/* Summary Rows */}
+                <div className="pt-2 border-t border-[#E5E7EB] space-y-0.5 text-[10px] font-bold">
+                  <div className="flex justify-between text-[#374151]">
+                    <span>ITEMS COUNT:</span>
+                    <span className="text-[#111827] tabular-nums">{rec.normalizedItems.length}</span>
+                  </div>
+                  <div className="flex justify-between text-[#374151]">
+                    <span>SUBTOTAL:</span>
+                    <span className="text-[#111827] tabular-nums">INR {rec.totalFixed}</span>
+                  </div>
+                  <div className="flex justify-between text-[#374151] pb-1">
+                    <span>TAX DEDUCTION (0%):</span>
+                    <span className="text-[#111827] tabular-nums">INR 0.00</span>
+                  </div>
+                  <div className="flex justify-between items-center py-1 border-t border-[#9CA3AF] border-b-2 border-b-[#111827] text-[10.5px] font-black text-[#111827]">
+                    <span>TOTAL AMOUNT:</span>
+                    <span className="tabular-nums">INR {rec.totalFixed}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 /**
@@ -764,48 +941,18 @@ export function BillScreen({
     return matchingReportBills.reduce((acc, b) => acc + (Number(b.totalAmount) || 0), 0);
   }, [matchingReportBills]);
 
-  // Consolidated Sum Calculation breakdown string
-  const consolidatedFormulaStr = useMemo(() => {
-    if (matchingReportBills.length === 0) return 'No receipts in selected range';
-    if (matchingReportBills.length === 1) {
-      const b = matchingReportBills[0];
-      const amt = Number(b.totalAmount || 0).toLocaleString('en-IN', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
-      return `${b.receiptId || '#00001'} (₹${amt}) = ₹${amt}`;
-    }
-    const amountsStr = matchingReportBills
-      .map(b => '₹' + Number(b.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
-      .join(' + ');
-    const totalStr = '₹' + Number(reportTotalSum).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return `${amountsStr} = ${totalStr}`;
-  }, [matchingReportBills, reportTotalSum]);
+  // Unified Report View Model shared strictly between on-screen Report UI Preview & PDF Export
+  const reportViewModel = useMemo(() => {
+    return buildReportViewModel({
+      bills: matchingReportBills,
+      currentMember: resolvedCurrentMember,
+      startDateStr: exportStartDate,
+      endDateStr: exportEndDate,
+      members: activeRosterMembers,
+    });
+  }, [matchingReportBills, resolvedCurrentMember, exportStartDate, exportEndDate, activeRosterMembers]);
 
-  // Detailed breakdown with Receipt IDs
-  const consolidatedDetailedFormulaStr = useMemo(() => {
-    if (matchingReportBills.length <= 1) return '';
-    const items = matchingReportBills
-      .map(b => `${b.receiptId || '#00001'} (₹${Number(b.totalAmount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`)
-      .join(' + ');
-    const totalStr = '₹' + Number(reportTotalSum).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return `${items} = ${totalStr}`;
-  }, [matchingReportBills, reportTotalSum]);
-
-  // Readable date range label (DD/MM/YYYY - DD/MM/YYYY matching Sample PDF)
-  const reportDateRangeLabel = useMemo(() => {
-    let startYmd = exportStartDate;
-    let endYmd = exportEndDate;
-    if ((!startYmd || !endYmd) && matchingReportBills.length > 0) {
-      const dates = matchingReportBills.map(extractYmdFromBill).filter(Boolean).sort();
-      if (!startYmd) startYmd = dates[0] || '';
-      if (!endYmd) endYmd = dates[dates.length - 1] || startYmd;
-    }
-    const todayYmd = toDateInputString(new Date());
-    const startFormatted = formatDateDDMMYYYY(startYmd || endYmd || todayYmd);
-    const endFormatted = formatDateDDMMYYYY(endYmd || startYmd || todayYmd);
-    return `${startFormatted} - ${endFormatted}`;
-  }, [exportStartDate, exportEndDate, matchingReportBills]);
+  const reportDateRangeLabel = reportViewModel.dateRangeValue;
 
   // Quick preset button handler
   const handleQuickRange = (preset) => {
@@ -1590,18 +1737,18 @@ export function BillScreen({
         </div>
       </Modal>
 
-      {/* 9. DATE RANGE SELECTOR & CONSOLIDATED REPORT EXPORT MODAL */}
+      {/* 9. DATE RANGE SELECTOR & CONSOLIDATE BILL REPORT MODAL */}
       <Modal
         isOpen={isExportModalOpen}
         onClose={() => {
           if (!exportingReport) setIsExportModalOpen(false);
         }}
-        title="Export Consolidated Expense Report"
-        subtitle="Prepare multi-receipt report with date range & consolidated formula"
-        className="max-w-lg"
+        title="Consolidate Bill Report"
+        subtitle="Preview & export initiator-scoped report matching sample PDF format"
+        className="max-w-2xl"
       >
         <div className="space-y-4">
-          {/* Quick Preset Buttons (Includes Last 2 Months) */}
+          {/* Quick Preset Buttons */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
               Quick Range Presets
@@ -1667,57 +1814,9 @@ export function BillScreen({
             </div>
           </div>
 
-          {/* Live Preview & Calculation Summary Box */}
-          <div className="p-3.5 rounded-[16px] bg-[#F5F7FA] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0] dark:border-[rgba(148,184,232,0.1)]">
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8] block">
-                  Report Scope
-                </span>
-                <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                  {reportDateRangeLabel}
-                </span>
-              </div>
-              <div className="text-right">
-                <span className="text-[10px] text-[#475569] dark:text-[#94A3B8] block">
-                  Matching Receipts
-                </span>
-                <span className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
-                  {matchingReportBills.length} receipts
-                </span>
-              </div>
-            </div>
-
-            {/* Paid By info */}
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-[#475569] dark:text-[#94A3B8]">Paid By (User):</span>
-              <span className="font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                {resolvedCurrentMember?.name || 'User'} {resolvedCurrentMember?.code ? `(${resolvedCurrentMember.code})` : ''}
-              </span>
-            </div>
-
-            {/* Total Sum */}
-            <div className="flex items-center justify-between text-xs pt-1">
-              <span className="text-[#475569] dark:text-[#94A3B8]">Total Consolidated Amount:</span>
-              <span className="text-base font-black text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
-                ₹{reportTotalSum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-            </div>
-
-            {/* Consolidated Sum Formula Breakdown */}
-            <div className="pt-2 border-t border-[#E2E8F0] dark:border-[rgba(148,184,232,0.1)] space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8] block">
-                Consolidated Calculation Formula:
-              </span>
-              <div className="p-2.5 rounded-[12px] bg-white dark:bg-[#080E1A] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] font-mono text-[11px] leading-relaxed break-words text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
-                {consolidatedFormulaStr}
-              </div>
-              {consolidatedDetailedFormulaStr && (
-                <div className="p-2 rounded-[12px] bg-[#EBF1F8] dark:bg-[#080E1A]/60 text-[10px] text-[#475569] dark:text-[#94A3B8] font-mono break-words tabular-nums">
-                  {consolidatedDetailedFormulaStr}
-                </div>
-              )}
-            </div>
+          {/* Exact On-Screen Report UI Preview matching Bill Expense report Sample.pdf */}
+          <div className="max-h-[420px] overflow-y-auto pr-1 rounded-[16px] bg-[#F5F7FA] dark:bg-[#080E1A] p-2 sm:p-3 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
+            <ConsolidateBillReportPreview model={reportViewModel} />
           </div>
 
           {/* Export Progress Bar */}
@@ -1726,7 +1825,7 @@ export function BillScreen({
               <div className="flex items-center justify-between font-bold text-[#111214] dark:text-[#F5F5F7]">
                 <span className="flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-[#111214] dark:bg-white animate-ping" />
-                  <span>Converting Thermal Receipts to PDF...</span>
+                  <span>Generating Consolidate Bill Report PDF...</span>
                 </span>
                 <span className="tabular-nums">
                   {reportProgress.current} / {reportProgress.total}

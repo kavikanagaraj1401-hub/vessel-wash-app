@@ -178,7 +178,7 @@ export function extractYmdFromBill(bill) {
 /**
  * Formats receipt timestamp matching sample style ("25 Sept 2026, 03:26 pm").
  */
-function formatReceiptDateTime(dateTimeStr) {
+export function formatReceiptDateTime(dateTimeStr) {
   if (!dateTimeStr) return 'N/A';
   try {
     const d = new Date(dateTimeStr);
@@ -306,16 +306,16 @@ function measureReceiptBlockHeight(doc, bill) {
  * Renders one receipt block matching `Bill Expense report Sample.pdf` exact styling.
  */
 function renderSampleReceiptBlock(doc, bill, receiptIndex, topY) {
-  const receiptNo = bill.receiptId || `#${String(receiptIndex + 1).padStart(5, '0')}`;
+  const receiptNo = `#${String(receiptIndex + 1).padStart(5, '0')}`;
   const centerX = A4_PAGE_WIDTH / 2;
   const rx = RECEIPT_X;
   const rw = RECEIPT_WIDTH;
 
-  // Section heading above receipt ("Receipt 1 : #00001")
+  // Section heading above receipt ("Receipt 1: #00001")
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(COLOR_DARK[0], COLOR_DARK[1], COLOR_DARK[2]);
-  doc.text(`Receipt ${receiptIndex + 1} : ${receiptNo}`, 42, topY + 12);
+  doc.text(`Receipt ${receiptIndex + 1}: ${receiptNo}`, 42, topY + 12);
 
   let y = topY + 34;
 
@@ -479,9 +479,9 @@ function renderSampleReceiptBlock(doc, bill, receiptIndex, topY) {
   doc.text(`INR ${totalFixed}`, rx + rw, y, { align: 'right' });
   y += 11;
 
-  // TAX / DEDUCTION (0%)
+  // TAX DEDUCTION (0%)
   doc.setTextColor(COLOR_BODY[0], COLOR_BODY[1], COLOR_BODY[2]);
-  doc.text('TAX / DEDUCTION (0%):', rx, y);
+  doc.text('TAX DEDUCTION (0%):', rx, y);
   doc.setTextColor(COLOR_DARK[0], COLOR_DARK[1], COLOR_DARK[2]);
   doc.text('INR 0.00', rx + rw, y, { align: 'right' });
   y += 8;
@@ -509,6 +509,89 @@ function renderSampleReceiptBlock(doc, bill, receiptIndex, topY) {
 }
 
 /**
+ * Shared view-model for both on-screen Consolidate Bill Report UI preview and PDF export.
+ * Enforces strict initiator scoping and sequential receipt numbering (#00001, #00002, ...).
+ */
+export function buildReportViewModel({
+  bills = [],
+  currentMember = null,
+  startDateStr = '',
+  endDateStr = '',
+  members = [],
+}) {
+  const scopedBills = (Array.isArray(bills) ? bills : []).filter((b) => {
+    if (!isBillInitiatedByMember(b, currentMember, members)) return false;
+    const bYmd = extractYmdFromBill(b);
+    if (!bYmd) return true;
+    if (startDateStr && bYmd < startDateStr) return false;
+    if (endDateStr && bYmd > endDateStr) return false;
+    return true;
+  });
+
+  let effectiveStart = startDateStr;
+  let effectiveEnd = endDateStr;
+  if ((!effectiveStart || !effectiveEnd) && scopedBills.length > 0) {
+    const dates = scopedBills.map(extractYmdFromBill).filter(Boolean).sort();
+    if (!effectiveStart) effectiveStart = dates[0] || '';
+    if (!effectiveEnd) effectiveEnd = dates[dates.length - 1] || effectiveStart;
+  }
+
+  const todayYmd = new Date().toISOString().split('T')[0];
+  const displayStart = formatDateDDMMYYYY(effectiveStart || effectiveEnd || todayYmd);
+  const displayEnd = formatDateDDMMYYYY(effectiveEnd || effectiveStart || todayYmd);
+  const dateRangeText = `Date Range: ${displayStart} - ${displayEnd}`;
+
+  const totalReceipts = scopedBills.length;
+  const grandTotal = scopedBills.reduce((sum, b) => sum + (Number(b.totalAmount ?? b.amount ?? 0) || 0), 0);
+
+  const memberDisplay = `${currentMember?.name || 'Member'}${currentMember?.code ? ` (${currentMember.code})` : ''}`;
+
+  let formulaStr = '\u20B90 = \u20B90';
+  if (scopedBills.length === 1) {
+    const amt = formatCompactAmount(scopedBills[0].totalAmount ?? scopedBills[0].amount ?? 0);
+    formulaStr = `\u20B9${amt} = \u20B9${amt}`;
+  } else if (scopedBills.length > 1) {
+    const terms = scopedBills.map((b) => `\u20B9${formatCompactAmount(b.totalAmount ?? b.amount ?? 0)}`).join(' + ');
+    formulaStr = `${terms} = \u20B9${formatCompactAmount(grandTotal)}`;
+  }
+
+  const receipts = scopedBills.map((bill, idx) => {
+    const seqNo = `#${String(idx + 1).padStart(5, '0')}`;
+    const expType = String(bill.expenseType || bill.title || 'General Expense');
+    const items =
+      Array.isArray(bill.lineItems) && bill.lineItems.length > 0
+        ? bill.lineItems
+        : [{ id: `item-${idx + 1}-1`, sNo: 1, particular: expType, amount: Number(bill.totalAmount ?? bill.amount ?? 0) }];
+    const amountNum = Number(bill.totalAmount ?? bill.amount ?? 0) || 0;
+    return {
+      ...bill,
+      seqIndex: idx + 1,
+      seqReceiptNo: seqNo,
+      expenseTypeDisplay: expType,
+      paidByDisplay: `${bill.paidByMemberName || currentMember?.name || 'Member'}${bill.paidByMemberCode || currentMember?.code ? ` (${bill.paidByMemberCode || currentMember?.code})` : ''}`,
+      recordedByDisplay: String(bill.creatorName || bill.paidByMemberName || currentMember?.name || 'User'),
+      dateTimeDisplay: formatReceiptDateTime(bill.billDateTime || bill.bill_date || bill.createdAt),
+      normalizedItems: items,
+      totalFixed: formatFixedAmount(amountNum),
+    };
+  });
+
+  return {
+    title: 'Consolidate Bill Report',
+    dateRangeValue: `${displayStart} - ${displayEnd}`,
+    dateRangeText,
+    paidByDisplay: memberDisplay,
+    totalReceipts,
+    totalReceiptsLabel: `${totalReceipts} ${totalReceipts === 1 ? 'Receipt' : 'Receipts'}`,
+    grandTotal,
+    grandTotalFixed: formatFixedAmount(grandTotal),
+    breakdownLabel: 'Consolidated Sum calculation (Breakdown)',
+    breakdownFormula: formulaStr,
+    receipts,
+  };
+}
+
+/**
  * Generates the Consolidate Bill Report PDF matching `Bill Expense report Sample.pdf` exact layout.
  * Strictly scopes to `bills` belonging to `currentMember` and selected date range.
  */
@@ -519,26 +602,13 @@ export function generateConsolidateBillReportPdf({
   endDateStr = '',
   members = [],
 }) {
-  // Strictly enforce initiator-only filtering inside PDF generator as an invariant
-  const scopedBills = (Array.isArray(bills) ? bills : []).filter((b) =>
-    isBillInitiatedByMember(b, currentMember, members)
-  );
-
-  // Determine exact DD/MM/YYYY - DD/MM/YYYY date range string
-  let effectiveStart = startDateStr;
-  let effectiveEnd = endDateStr;
-  if ((!effectiveStart || !effectiveEnd) && scopedBills.length > 0) {
-    const dates = scopedBills
-      .map(extractYmdFromBill)
-      .filter(Boolean)
-      .sort();
-    if (!effectiveStart) effectiveStart = dates[0] || '';
-    if (!effectiveEnd) effectiveEnd = dates[dates.length - 1] || effectiveStart;
-  }
-  const todayYmd = new Date().toISOString().split('T')[0];
-  const displayStart = formatDateDDMMYYYY(effectiveStart || effectiveEnd || todayYmd);
-  const displayEnd = formatDateDDMMYYYY(effectiveEnd || effectiveStart || todayYmd);
-  const dateRangeText = `Date Range : ${displayStart} - ${displayEnd}`;
+  const model = buildReportViewModel({
+    bills,
+    currentMember,
+    startDateStr,
+    endDateStr,
+    members,
+  });
 
   const doc = new jsPDF({
     unit: 'pt',
@@ -547,25 +617,22 @@ export function generateConsolidateBillReportPdf({
   });
 
   const centerX = A4_PAGE_WIDTH / 2;
-  const totalReceipts = scopedBills.length;
-  const grandTotal = scopedBills.reduce((sum, b) => sum + (Number(b.totalAmount ?? b.amount ?? 0) || 0), 0);
 
   // 1. Main Title ("Consolidate Bill Report")
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18.5);
   doc.setTextColor(COLOR_DARK[0], COLOR_DARK[1], COLOR_DARK[2]);
-  doc.text('Consolidate Bill Report', centerX, 54, { align: 'center' });
+  doc.text(model.title, centerX, 54, { align: 'center' });
 
-  // 2. Date Range ("Date Range : DD/MM/YYYY - DD/MM/YYYY")
+  // 2. Date Range ("Date Range: DD/MM/YYYY - DD/MM/YYYY")
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10.5);
   doc.setTextColor(COLOR_BODY[0], COLOR_BODY[1], COLOR_BODY[2]);
-  doc.text(dateRangeText, centerX, 78, { align: 'center' });
+  doc.text(model.dateRangeText, centerX, 78, { align: 'center' });
 
   // 3. Three-Column Summary Strip (Paid By | Total Receipts | Grand Total)
   const labelY = 122;
   const valueY = 141;
-  const memberDisplay = `${currentMember?.name || 'Member'}${currentMember?.code ? ` (${currentMember.code})` : ''}`;
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
@@ -577,9 +644,9 @@ export function generateConsolidateBillReportPdf({
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(COLOR_DARK[0], COLOR_DARK[1], COLOR_DARK[2]);
-  doc.text(memberDisplay, PAGE_MARGIN_X, valueY);
-  doc.text(`${totalReceipts} ${totalReceipts === 1 ? 'Receipt' : 'Receipts'}`, 266, valueY);
-  drawMixedText(doc, `\u20B9${formatFixedAmount(grandTotal)}`, A4_PAGE_WIDTH - PAGE_MARGIN_X, valueY, 11, {
+  doc.text(model.paidByDisplay, PAGE_MARGIN_X, valueY);
+  doc.text(model.totalReceiptsLabel, 266, valueY);
+  drawMixedText(doc, `\u20B9${model.grandTotalFixed}`, A4_PAGE_WIDTH - PAGE_MARGIN_X, valueY, 11, {
     bold: true,
     rgb: COLOR_DARK,
     align: 'right',
@@ -590,21 +657,12 @@ export function generateConsolidateBillReportPdf({
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10.5);
   doc.setTextColor(COLOR_MUTED[0], COLOR_MUTED[1], COLOR_MUTED[2]);
-  doc.text('Consolidated Sum calculation (Breakdown)', PAGE_MARGIN_X, breakdownLabelY);
-
-  let formulaStr = '\u20B90 = \u20B90';
-  if (scopedBills.length === 1) {
-    const amt = formatCompactAmount(scopedBills[0].totalAmount ?? scopedBills[0].amount ?? 0);
-    formulaStr = `\u20B9${amt} = \u20B9${amt}`;
-  } else if (scopedBills.length > 1) {
-    const terms = scopedBills.map((b) => `\u20B9${formatCompactAmount(b.totalAmount ?? b.amount ?? 0)}`).join(' + ');
-    formulaStr = `${terms} = \u20B9${formatCompactAmount(grandTotal)}`;
-  }
+  doc.text(model.breakdownLabel, PAGE_MARGIN_X, breakdownLabelY);
 
   // Word-wrap the breakdown formula cleanly across tokens if multi-day exports contain many bills
   const maxFormulaWidth = A4_PAGE_WIDTH - PAGE_MARGIN_X * 2;
   const formulaFontSize = 13.5;
-  const tokens = formulaStr.split(' ');
+  const tokens = model.breakdownFormula.split(' ');
   const wrappedLines = [];
   let currentLine = '';
 
@@ -640,12 +698,12 @@ export function generateConsolidateBillReportPdf({
   const bottomLimit = A4_PAGE_HEIGHT - 36;
   let slotsOnCurrentPage = 0;
 
-  scopedBills.forEach((bill, idx) => {
+  model.receipts.forEach((bill, idx) => {
     const neededHeight = measureReceiptBlockHeight(doc, bill);
     const isPageOne = idx === 0;
     const fitsHere = cursorY + neededHeight <= bottomLimit;
 
-    if (!isPageOne && (!fitsHere || (slotsOnCurrentPage >= 2))) {
+    if (!isPageOne && (!fitsHere || slotsOnCurrentPage >= 2)) {
       doc.addPage('a4', 'portrait');
       cursorY = 46;
       slotsOnCurrentPage = 0;
