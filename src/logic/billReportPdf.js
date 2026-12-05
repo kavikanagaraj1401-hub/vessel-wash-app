@@ -311,11 +311,11 @@ function renderSampleReceiptBlock(doc, bill, receiptIndex, topY) {
   const rx = RECEIPT_X;
   const rw = RECEIPT_WIDTH;
 
-  // Section heading above receipt ("Receipt 1: #00001")
+  // Section heading above receipt ("Receipt 1 : #00001")
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(COLOR_DARK[0], COLOR_DARK[1], COLOR_DARK[2]);
-  doc.text(`Receipt ${receiptIndex + 1}: ${receiptNo}`, 42, topY + 12);
+  doc.text(`Receipt ${receiptIndex + 1} : ${receiptNo}`, 42, topY + 12);
 
   let y = topY + 34;
 
@@ -323,7 +323,7 @@ function renderSampleReceiptBlock(doc, bill, receiptIndex, topY) {
   doc.setFont('courier', 'bold');
   doc.setFontSize(7.5);
   doc.setTextColor(COLOR_MUTED[0], COLOR_MUTED[1], COLOR_MUTED[2]);
-  doc.text('.  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .', centerX, y, { align: 'center' });
+  doc.text('\u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7', centerX, y, { align: 'center' });
   y += 14;
 
   // * EXPENSE RECEIPT *
@@ -344,7 +344,7 @@ function renderSampleReceiptBlock(doc, bill, receiptIndex, topY) {
   doc.setFont('courier', 'bold');
   doc.setFontSize(7.5);
   doc.setTextColor(COLOR_MUTED[0], COLOR_MUTED[1], COLOR_MUTED[2]);
-  doc.text('.  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .  .', centerX, y, { align: 'center' });
+  doc.text('\u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7 \u00B7', centerX, y, { align: 'center' });
   y += 14;
 
   // Metadata 2 columns
@@ -410,10 +410,12 @@ function renderSampleReceiptBlock(doc, bill, receiptIndex, topY) {
 
   y = Math.max(leftY, rightY) + 8;
 
-  // Subtle horizontal divider above items table
+  // Subtle dashed horizontal separator above items table
   doc.setDrawColor(COLOR_BORDER[0], COLOR_BORDER[1], COLOR_BORDER[2]);
   doc.setLineWidth(0.6);
+  doc.setLineDashPattern([1.8, 2.2], 0);
   doc.line(rx, y, rx + rw, y);
+  doc.setLineDashPattern([], 0);
   y += 12;
 
   // Line Items Table Header
@@ -453,11 +455,13 @@ function renderSampleReceiptBlock(doc, bill, receiptIndex, topY) {
     y += Math.max(1, descLines.length) * 9.5 + 4;
   });
 
-  // Subtle divider above totals
+  // Subtle dashed separator above totals
   y += 2;
   doc.setDrawColor(COLOR_BORDER[0], COLOR_BORDER[1], COLOR_BORDER[2]);
   doc.setLineWidth(0.6);
+  doc.setLineDashPattern([1.8, 2.2], 0);
   doc.line(rx, y, rx + rw, y);
+  doc.setLineDashPattern([], 0);
   y += 12;
 
   const totalAmount = Number(bill.totalAmount ?? bill.amount ?? 0) || 0;
@@ -479,9 +483,9 @@ function renderSampleReceiptBlock(doc, bill, receiptIndex, topY) {
   doc.text(`INR ${totalFixed}`, rx + rw, y, { align: 'right' });
   y += 11;
 
-  // TAX DEDUCTION (0%)
+  // TAX / DEDUCTION (0%)
   doc.setTextColor(COLOR_BODY[0], COLOR_BODY[1], COLOR_BODY[2]);
-  doc.text('TAX DEDUCTION (0%):', rx, y);
+  doc.text('TAX / DEDUCTION (0%):', rx, y);
   doc.setTextColor(COLOR_DARK[0], COLOR_DARK[1], COLOR_DARK[2]);
   doc.text('INR 0.00', rx + rw, y, { align: 'right' });
   y += 8;
@@ -539,20 +543,20 @@ export function buildReportViewModel({
   const todayYmd = new Date().toISOString().split('T')[0];
   const displayStart = formatDateDDMMYYYY(effectiveStart || effectiveEnd || todayYmd);
   const displayEnd = formatDateDDMMYYYY(effectiveEnd || effectiveStart || todayYmd);
-  const dateRangeText = `Date Range: ${displayStart} - ${displayEnd}`;
+  const dateRangeText = `Date Range : ${displayStart} - ${displayEnd}`;
 
   const totalReceipts = scopedBills.length;
   const grandTotal = scopedBills.reduce((sum, b) => sum + (Number(b.totalAmount ?? b.amount ?? 0) || 0), 0);
 
-  const memberDisplay = `${currentMember?.name || 'Member'}${currentMember?.code ? ` (${currentMember.code})` : ''}`;
+  const memberNameOnly = String(currentMember?.name || 'Member').trim();
 
-  let formulaStr = '\u20B90 = \u20B90';
+  let formulaStr = '\u20B90 = 0';
   if (scopedBills.length === 1) {
     const amt = formatCompactAmount(scopedBills[0].totalAmount ?? scopedBills[0].amount ?? 0);
-    formulaStr = `\u20B9${amt} = \u20B9${amt}`;
+    formulaStr = `\u20B9${amt} = ${amt}`;
   } else if (scopedBills.length > 1) {
     const terms = scopedBills.map((b) => `\u20B9${formatCompactAmount(b.totalAmount ?? b.amount ?? 0)}`).join(' + ');
-    formulaStr = `${terms} = \u20B9${formatCompactAmount(grandTotal)}`;
+    formulaStr = `${terms} = ${formatCompactAmount(grandTotal)}`;
   }
 
   const receipts = scopedBills.map((bill, idx) => {
@@ -580,7 +584,7 @@ export function buildReportViewModel({
     title: 'Consolidate Bill Report',
     dateRangeValue: `${displayStart} - ${displayEnd}`,
     dateRangeText,
-    paidByDisplay: memberDisplay,
+    paidByDisplay: memberNameOnly,
     totalReceipts,
     totalReceiptsLabel: `${totalReceipts} ${totalReceipts === 1 ? 'Receipt' : 'Receipts'}`,
     grandTotal,
@@ -592,7 +596,8 @@ export function buildReportViewModel({
 }
 
 /**
- * Generates the Consolidate Bill Report PDF matching `Bill Expense report Sample.pdf` exact layout.
+ * Generates the Consolidate Bill Report PDF matching `Bill Expense report Sample image.png`
+ * and `Bill Expense report Sample image 2.png` exact layout.
  * Strictly scopes to `bills` belonging to `currentMember` and selected date range.
  */
 export function generateConsolidateBillReportPdf({
@@ -624,13 +629,13 @@ export function generateConsolidateBillReportPdf({
   doc.setTextColor(COLOR_DARK[0], COLOR_DARK[1], COLOR_DARK[2]);
   doc.text(model.title, centerX, 54, { align: 'center' });
 
-  // 2. Date Range ("Date Range: DD/MM/YYYY - DD/MM/YYYY")
+  // 2. Date Range ("Date Range : DD/MM/YYYY - DD/MM/YYYY")
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10.5);
   doc.setTextColor(COLOR_BODY[0], COLOR_BODY[1], COLOR_BODY[2]);
   doc.text(model.dateRangeText, centerX, 78, { align: 'center' });
 
-  // 3. Three-Column Summary Strip (Paid By | Total Receipts | Grand Total)
+  // 3. Three-Column Summary Row (Paid By left | Total Receipts centered | Grand Total right)
   const labelY = 122;
   const valueY = 141;
 
@@ -638,14 +643,14 @@ export function generateConsolidateBillReportPdf({
   doc.setFontSize(9.5);
   doc.setTextColor(COLOR_MUTED[0], COLOR_MUTED[1], COLOR_MUTED[2]);
   doc.text('Paid By', PAGE_MARGIN_X, labelY);
-  doc.text('Total Receipts', 266, labelY);
+  doc.text('Total Receipts', centerX, labelY, { align: 'center' });
   doc.text('Grand Total', A4_PAGE_WIDTH - PAGE_MARGIN_X, labelY, { align: 'right' });
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(COLOR_DARK[0], COLOR_DARK[1], COLOR_DARK[2]);
   doc.text(model.paidByDisplay, PAGE_MARGIN_X, valueY);
-  doc.text(model.totalReceiptsLabel, 266, valueY);
+  doc.text(model.totalReceiptsLabel, centerX, valueY, { align: 'center' });
   drawMixedText(doc, `\u20B9${model.grandTotalFixed}`, A4_PAGE_WIDTH - PAGE_MARGIN_X, valueY, 11, {
     bold: true,
     rgb: COLOR_DARK,
@@ -705,10 +710,13 @@ export function generateConsolidateBillReportPdf({
 
     if (!isPageOne && (!fitsHere || slotsOnCurrentPage >= 2)) {
       doc.addPage('a4', 'portrait');
-      cursorY = 46;
+      doc.setDrawColor(COLOR_BORDER[0], COLOR_BORDER[1], COLOR_BORDER[2]);
+      doc.setLineWidth(0.7);
+      doc.line(PAGE_MARGIN_X, 34, A4_PAGE_WIDTH - PAGE_MARGIN_X, 34);
+      cursorY = 52;
       slotsOnCurrentPage = 0;
     } else if (!isPageOne && slotsOnCurrentPage === 1) {
-      // Mid-page subtle divider between first and second receipt on page (Page 2/3 sample style)
+      // Mid-page subtle divider between first and second receipt on page (Sample Image 2 style)
       const midDividerY = Math.max(cursorY + 10, 412);
       if (midDividerY + 20 + neededHeight <= bottomLimit) {
         doc.setDrawColor(COLOR_BORDER[0], COLOR_BORDER[1], COLOR_BORDER[2]);
@@ -717,7 +725,10 @@ export function generateConsolidateBillReportPdf({
         cursorY = midDividerY + 24;
       } else {
         doc.addPage('a4', 'portrait');
-        cursorY = 46;
+        doc.setDrawColor(COLOR_BORDER[0], COLOR_BORDER[1], COLOR_BORDER[2]);
+        doc.setLineWidth(0.7);
+        doc.line(PAGE_MARGIN_X, 34, A4_PAGE_WIDTH - PAGE_MARGIN_X, 34);
+        cursorY = 52;
         slotsOnCurrentPage = 0;
       }
     }

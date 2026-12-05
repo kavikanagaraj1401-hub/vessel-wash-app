@@ -136,7 +136,8 @@ function toDateInputString(dateObj = new Date()) {
 }
 
 /**
- * On-screen Report Preview matching `Bill Expense report Sample.pdf` exact layout & sections.
+ * On-screen Report Preview matching `Bill Expense report Sample image.png`
+ * and `Bill Expense report Sample image 2.png` exact layout & sections.
  */
 export function ConsolidateBillReportPreview({ model }) {
   if (!model) return null;
@@ -153,7 +154,7 @@ export function ConsolidateBillReportPreview({ model }) {
         </p>
       </div>
 
-      {/* 3-Column Summary Table */}
+      {/* 3-Column Summary Row (Paid By left | Total Receipts centered | Grand Total right) */}
       <div className="grid grid-cols-3 gap-2 pt-2 text-xs">
         <div>
           <span className="text-[11px] text-[#6B7280] block">Paid By</span>
@@ -161,7 +162,7 @@ export function ConsolidateBillReportPreview({ model }) {
             {model.paidByDisplay}
           </span>
         </div>
-        <div className="text-center sm:text-left">
+        <div className="text-center">
           <span className="text-[11px] text-[#6B7280] block">Total Receipts</span>
           <span className="font-bold text-[#111827] block mt-0.5 tabular-nums">
             {model.totalReceiptsLabel}
@@ -200,19 +201,19 @@ export function ConsolidateBillReportPreview({ model }) {
               className={idx > 0 ? 'pt-5 border-t border-[#E5E7EB] space-y-3' : 'space-y-3'}
             >
               <div className="text-xs font-bold text-[#111827] tabular-nums">
-                Receipt {rec.seqIndex}: {rec.seqReceiptNo}
+                Receipt {rec.seqIndex} : {rec.seqReceiptNo}
               </div>
 
               <div
                 className="mx-auto text-[#111827]"
                 style={{
                   maxWidth: '280px',
-                  fontFamily: "'Courier New', Courier, monospace",
+                  fontFamily: "'JetBrains Mono', 'Courier New', Courier, monospace",
                 }}
               >
                 <div className="text-center space-y-0.5 pb-2">
                   <div className="text-[9px] tracking-widest text-[#6B7280] font-bold overflow-hidden whitespace-nowrap">
-                    . . . . . . . . . . . . . . . . .
+                    &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot;
                   </div>
                   <div className="text-xs font-black tracking-wide text-[#111827]">
                     * EXPENSE RECEIPT *
@@ -221,12 +222,12 @@ export function ConsolidateBillReportPreview({ model }) {
                     RECEIPT NO: {rec.seqReceiptNo}
                   </div>
                   <div className="text-[9px] tracking-widest text-[#6B7280] font-bold overflow-hidden whitespace-nowrap">
-                    . . . . . . . . . . . . . . . . .
+                    &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot; &middot;
                   </div>
                 </div>
 
                 {/* Metadata Grid */}
-                <div className="grid grid-cols-2 gap-2 text-[10px] leading-tight py-2 border-b border-[#E5E7EB]">
+                <div className="grid grid-cols-2 gap-2 text-[10px] leading-tight py-2 border-b border-dashed border-[#D1D5DB]">
                   <div className="space-y-1.5 min-w-0">
                     <div>
                       <span className="text-[8px] uppercase text-[#6B7280] block">EXPENSE TYPE</span>
@@ -284,7 +285,7 @@ export function ConsolidateBillReportPreview({ model }) {
                 </table>
 
                 {/* Summary Rows */}
-                <div className="pt-2 border-t border-[#E5E7EB] space-y-0.5 text-[10px] font-bold">
+                <div className="pt-2 border-t border-dashed border-[#D1D5DB] space-y-0.5 text-[10px] font-bold">
                   <div className="flex justify-between text-[#374151]">
                     <span>ITEMS COUNT:</span>
                     <span className="text-[#111827] tabular-nums">{rec.normalizedItems.length}</span>
@@ -294,7 +295,7 @@ export function ConsolidateBillReportPreview({ model }) {
                     <span className="text-[#111827] tabular-nums">INR {rec.totalFixed}</span>
                   </div>
                   <div className="flex justify-between text-[#374151] pb-1">
-                    <span>TAX DEDUCTION (0%):</span>
+                    <span>TAX / DEDUCTION (0%):</span>
                     <span className="text-[#111827] tabular-nums">INR 0.00</span>
                   </div>
                   <div className="flex justify-between items-center py-1 border-t border-[#9CA3AF] border-b-2 border-b-[#111827] text-[10.5px] font-black text-[#111827]">
