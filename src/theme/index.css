@@ -47,24 +47,31 @@
 }
 
 @layer utilities {
-  /* Exact Light Mode Design Tokens (:root) - Deep Navy & Ice-White */
+  /* Exact Light Mode Design Tokens (:root) - Cyan to Electric Blue Primary Palette */
   :root {
     --bg-paper: #F5F7FA;
     --surface-card: #FFFFFF;
     --surface-secondary: #EBF1F8;
     --pill-track: #EBF1F8;
-    --pill-active: #0B1E38;
+    --pill-active: #007BFF;
     --text-primary: #0F172A;
     --text-secondary: #475569;
     --text-tertiary: #94A3B8;
-    --accent-navy: #0B1E38;
-    --accent-navy-hover: #102A4C;
-    --accent-navy-active: #081528;
+    --primary-cyan: #00E5FF;
+    --primary-accent: #00C8FF;
+    --primary-color: #007BFF;
+    --primary-vivid: #0066FF;
+    --primary-azure: #0284C7;
+    --primary-gradient: linear-gradient(135deg, #00C8FF 0%, #007BFF 50%, #0066FF 100%);
+    --primary-foreground: #FFFFFF;
+    --accent-navy: #007BFF;
+    --accent-navy-hover: #0066FF;
+    --accent-navy-active: #0284C7;
     --accent-navy-text: #FFFFFF;
     --semantic-ok: #059669;
     --semantic-warn: #D97706;
     --semantic-error: #DC2626;
-    --semantic-info: #2563EB;
+    --semantic-info: #007BFF;
     --border-hairline: #E2E8F0;
     --border-strong: #CBD5E1;
 
@@ -73,34 +80,41 @@
     --mono-card: #FFFFFF;
     --mono-card-elevated: #EBF1F8;
     --mono-pill-track: #EBF1F8;
-    --mono-pill-active: #0B1E38;
+    --mono-pill-active: #007BFF;
     --mono-border: #E2E8F0;
     --mono-border-strong: #CBD5E1;
     --mono-text-primary: #0F172A;
     --mono-text-secondary: #475569;
     --mono-text-tertiary: #94A3B8;
-    --mono-active-dock: #0B1E38;
+    --mono-active-dock: #007BFF;
     --mono-active-dock-text: #FFFFFF;
   }
 
-  /* Exact Deep Navy & Ice-Slate Dark Mode Tokens (html.dark) */
+  /* Exact Deep Navy & Electric Cyan-Blue Dark Mode Tokens (html.dark) */
   html.dark {
     --bg-paper: #080E1A;
     --surface-card: #111C2E;
     --surface-secondary: #16243B;
     --pill-track: #1B2B44;
-    --pill-active: #F1F5F9;
+    --pill-active: #00C8FF;
     --text-primary: #F8FAFC;
     --text-secondary: #94A3B8;
     --text-tertiary: #64748B;
-    --accent-navy: #3B82F6;
-    --accent-navy-hover: #60A5FA;
-    --accent-navy-active: #2563EB;
-    --accent-navy-text: #0B1E38;
+    --primary-cyan: #00E5FF;
+    --primary-accent: #00C8FF;
+    --primary-color: #007BFF;
+    --primary-vivid: #0066FF;
+    --primary-azure: #0284C7;
+    --primary-gradient: linear-gradient(135deg, #00C8FF 0%, #007BFF 50%, #0066FF 100%);
+    --primary-foreground: #FFFFFF;
+    --accent-navy: #00C8FF;
+    --accent-navy-hover: #00E5FF;
+    --accent-navy-active: #007BFF;
+    --accent-navy-text: #FFFFFF;
     --semantic-ok: #34D399;
     --semantic-warn: #FBBF24;
     --semantic-error: #F87171;
-    --semantic-info: #60A5FA;
+    --semantic-info: #00C8FF;
     --border-hairline: rgba(148, 184, 232, 0.14);
     --border-strong: rgba(148, 184, 232, 0.28);
 
@@ -109,14 +123,19 @@
     --mono-card: #111C2E;
     --mono-card-elevated: #16243B;
     --mono-pill-track: #1B2B44;
-    --mono-pill-active: #F1F5F9;
+    --mono-pill-active: #00C8FF;
     --mono-border: rgba(148, 184, 232, 0.14);
     --mono-border-strong: rgba(148, 184, 232, 0.28);
     --mono-text-primary: #F8FAFC;
     --mono-text-secondary: #94A3B8;
     --mono-text-tertiary: #64748B;
-    --mono-active-dock: #F1F5F9;
-    --mono-active-dock-text: #0B1E38;
+    --mono-active-dock: #007BFF;
+    --mono-active-dock-text: #FFFFFF;
+  }
+
+  .primary-gradient {
+    background: linear-gradient(135deg, #00C8FF 0%, #007BFF 50%, #0066FF 100%);
+    color: #FFFFFF;
   }
 
   /* Admin & Priority Gradient Utility: Gold (#ECBD56) blended with Deep Ink (#111216) */

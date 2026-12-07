@@ -40,7 +40,7 @@ export function BottomNav({ activeTab, onTabChange }) {
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-full text-xs transition-all duration-200 select-none active-scale cursor-pointer ${
                   isActive
-                    ? 'bg-[#0B1E38] text-white font-bold border-t border-white/20 shadow-[0_3px_8px_rgba(11,30,56,0.25)] dark:bg-[#F1F5F9] dark:text-[#0B1E38] dark:border-t dark:border-white dark:shadow-[0_3px_12px_rgba(241,245,249,0.3)]'
+                    ? 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white font-bold border border-[#00E5FF]/35 shadow-[0_4px_12px_rgba(0,123,255,0.35)]'
                     : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#EBF1F8] dark:hover:bg-[#16243B]'
                 }`}
               >

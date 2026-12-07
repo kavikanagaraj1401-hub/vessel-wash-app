@@ -136,7 +136,7 @@ export function DateSelectorBar({
           <button
             type="button"
             onClick={() => onSelectDate && onSelectDate(todayDateStr)}
-            className="flex items-center gap-1 text-[11px] font-bold text-white dark:text-[#0B0C0E] px-3 py-1 rounded-xl bg-[#111214] dark:bg-white shadow-sm hover:opacity-90 active-scale transition-all cursor-pointer"
+            className="flex items-center gap-1 text-[11px] font-bold text-white px-3 py-1 rounded-xl bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] shadow-[0_2px_8px_rgba(0,123,255,0.28)] hover:brightness-105 active-scale transition-all cursor-pointer"
             title={`Return to today (${formatDayMonth(todayDateStr)})`}
           >
             <RotateCcw className="w-3 h-3" strokeWidth={2.4} />
@@ -158,20 +158,20 @@ export function DateSelectorBar({
               onClick={() => onSelectDate && onSelectDate(day.date)}
               className={`flex flex-col items-center py-1.5 px-0.5 rounded-xl text-xs transition-all active-scale select-none cursor-pointer ${
                 isSelected
-                  ? 'bg-[#111214] text-white dark:bg-white dark:text-[#0B0C0E] shadow-sm font-bold ring-1 ring-black/10 dark:ring-white/20'
+                  ? 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white shadow-[0_3px_10px_rgba(0,123,255,0.3)] font-bold ring-1 ring-[#00E5FF]/40'
                   : isThisToday
-                  ? 'bg-black/5 dark:bg-white/10 text-[#111214] dark:text-[#F5F5F7] border border-black/15 dark:border-white/20 font-bold'
+                  ? 'bg-[#00C8FF]/10 dark:bg-[#00C8FF]/15 text-[#0284C7] dark:text-[#00E5FF] border border-[#007BFF]/25 dark:border-[#00C8FF]/30 font-bold'
                   : 'bg-black/[0.03] dark:bg-white/[0.04] text-[#6E6E73] dark:text-[#8E8E93] hover:bg-black/[0.06] dark:hover:bg-white/[0.08] border border-transparent'
               }`}
             >
-              <span className={`text-[9px] leading-tight ${isSelected ? 'text-white/90 dark:text-[#0B0C0E]/90 font-bold' : isThisToday ? 'text-[#111214] dark:text-[#F5F5F7] font-bold' : 'text-[#8E8E93] dark:text-[#636366]'}`}>
+              <span className={`text-[9px] leading-tight ${isSelected ? 'text-white/95 font-bold' : isThisToday ? 'text-[#0284C7] dark:text-[#00E5FF] font-bold' : 'text-[#8E8E93] dark:text-[#636366]'}`}>
                 {day.dayOfWeek ? day.dayOfWeek.slice(0, 3) : ''}
               </span>
-              <span className={`text-[11px] leading-tight mt-0.5 font-bold tabular-nums ${isSelected ? 'text-white dark:text-[#0B0C0E]' : ''}`}>
+              <span className={`text-[11px] leading-tight mt-0.5 font-bold tabular-nums ${isSelected ? 'text-white' : ''}`}>
                 {day.dayNumber}
               </span>
               {isThisToday && !isSelected && (
-                <span className="w-1 h-1 rounded-full bg-[#111214] dark:bg-white mt-0.5" />
+                <span className="w-1 h-1 rounded-full bg-[#007BFF] dark:bg-[#00C8FF] mt-0.5" />
               )}
             </button>
           );

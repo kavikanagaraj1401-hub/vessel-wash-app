@@ -1034,7 +1034,7 @@ function HistoryScreenContent({
           onClick={() => setActiveSubTab('logs')}
           className={`flex-1 basis-0 min-w-0 flex items-center justify-center gap-1.5 py-2 px-3 text-xs rounded-full transition-all select-none cursor-pointer ${
             activeSubTab === 'logs'
-              ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] font-bold shadow-xs'
+              ? 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border border-[#00E5FF]/35 font-bold shadow-[0_3px_10px_rgba(0,123,255,0.3)]'
               : 'text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] font-semibold'
           }`}
         >
@@ -1047,7 +1047,7 @@ function HistoryScreenContent({
           onClick={() => setActiveSubTab('report')}
           className={`flex-1 basis-0 min-w-0 flex items-center justify-center gap-1.5 py-2 px-3 text-xs rounded-full transition-all select-none cursor-pointer ${
             activeSubTab === 'report'
-              ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] font-bold shadow-xs'
+              ? 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border border-[#00E5FF]/35 font-bold shadow-[0_3px_10px_rgba(0,123,255,0.3)]'
               : 'text-[#475569] hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:text-[#F8FAFC] font-semibold'
           }`}
         >
@@ -1092,7 +1092,7 @@ function HistoryScreenContent({
                   onClick={() => setDateFilter(f.id)}
                   className={`flex-1 basis-0 min-w-0 py-2 px-1 text-[11px] sm:text-xs font-bold rounded-full transition-all select-none truncate cursor-pointer text-center ${
                     isSelected
-                      ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] shadow-xs'
+                      ? 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border border-[#00E5FF]/35 shadow-[0_3px_10px_rgba(0,123,255,0.3)]'
                       : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] font-semibold'
                   }`}
                 >
@@ -1169,7 +1169,7 @@ function HistoryScreenContent({
                                 {fullDateStr}
                               </span>
                               {isToday && (
-                                <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#EBF1F8] border border-[#DCE6F2] text-[#0B1E38] dark:bg-[#1B2B44] dark:border-[rgba(148,184,232,0.2)] dark:text-[#60A5FA]">
+                                <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#E0F7FF] border border-[#00C8FF]/40 text-[#0284C7] dark:bg-[#00C8FF]/15 dark:border-[#00C8FF]/30 dark:text-[#00C8FF]">
                                   Today
                                 </span>
                               )}
@@ -1200,7 +1200,7 @@ function HistoryScreenContent({
                     key={date}
                     padding="none"
                     className={`overflow-hidden rounded-[20px] bg-white dark:bg-[#111C2E] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-[0_4px_16px_rgba(11,30,56,0.04)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.05),_0_4px_16px_rgba(0,0,0,0.4)] ${
-                      isToday ? 'ring-1 ring-[#0B1E38]/30 dark:ring-[#60A5FA]/40' : ''
+                      isToday ? 'ring-1 ring-[#007BFF]/40 dark:ring-[#00C8FF]/45' : ''
                     }`}
                   >
                     {/* Date Card Header */}
@@ -1221,13 +1221,13 @@ function HistoryScreenContent({
                               {fullDateStr}
                             </h4>
                             {isToday && (
-                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#EBF1F8] border border-[#DCE6F2] text-[#0B1E38] dark:bg-[#1B2B44] dark:border-[rgba(148,184,232,0.2)] dark:text-[#60A5FA]">
+                              <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#E0F7FF] border border-[#00C8FF]/40 text-[#0284C7] dark:bg-[#00C8FF]/15 dark:border-[#00C8FF]/30 dark:text-[#00C8FF]">
                                 Today
                               </span>
                             )}
                             {isToday ? (
                               hasAnyConfirmedMeal ? (
-                                <span className="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] shadow-xs">
+                                <span className="text-[9px] font-bold px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border border-[#00E5FF]/35 shadow-[0_2px_8px_rgba(0,123,255,0.3)]">
                                   Current Washer
                                 </span>
                               ) : (
@@ -1274,7 +1274,7 @@ function HistoryScreenContent({
                                 Lunch
                               </span>
                             </div>
-                            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#EBF1F8] dark:bg-[#1B2B44] text-[#0B1E38] dark:text-[#60A5FA] border border-[#DCE6F2] dark:border-[rgba(148,184,232,0.2)] tabular-nums">
+                            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E0F7FF] dark:bg-[#00C8FF]/15 text-[#0284C7] dark:text-[#00C8FF] border border-[#00C8FF]/35 dark:border-[#00C8FF]/30 tabular-nums">
                               Available ({(lunchWashers || []).length} {(lunchWashers || []).length === 1 ? 'Washer' : 'Washers'})
                             </span>
                           </div>
@@ -1282,7 +1282,7 @@ function HistoryScreenContent({
                           {/* Washer Row */}
                           <div className="p-2.5 rounded-[12px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] bg-[#F5F7FA] dark:bg-[#111C2E] flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] shadow-xs">
+                              <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold bg-gradient-to-br from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white shadow-[0_2px_8px_rgba(0,123,255,0.3)]">
                                 🧼
                               </div>
                               <div>
@@ -1328,13 +1328,13 @@ function HistoryScreenContent({
                                       key={member.id}
                                       className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] transition-all ${
                                         isWasher
-                                          ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] font-bold shadow-xs'
+                                          ? 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border border-[#00E5FF]/35 font-bold shadow-[0_2px_8px_rgba(0,123,255,0.28)]'
                                           : 'bg-white dark:bg-[#111C2E] text-[#0F172A] dark:text-[#F8FAFC] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] font-medium'
                                       }`}
                                     >
                                       <span>{member.name}</span>
                                       {isWasher && (
-                                        <span className="text-[9px] font-bold px-1 rounded-full bg-white/20 text-white dark:bg-[#0B1E38]/20 dark:text-[#0B1E38] ml-0.5">
+                                        <span className="text-[9px] font-bold px-1 rounded-full bg-white/25 text-white ml-0.5">
                                           Washer
                                         </span>
                                       )}
@@ -1369,7 +1369,7 @@ function HistoryScreenContent({
                                 Dinner
                               </span>
                             </div>
-                            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#EBF1F8] dark:bg-[#1B2B44] text-[#0B1E38] dark:text-[#60A5FA] border border-[#DCE6F2] dark:border-[rgba(148,184,232,0.2)] tabular-nums">
+                            <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E0F7FF] dark:bg-[#00C8FF]/15 text-[#0284C7] dark:text-[#00C8FF] border border-[#00C8FF]/35 dark:border-[#00C8FF]/30 tabular-nums">
                               Available ({(dinnerWashers || []).length} {(dinnerWashers || []).length === 1 ? 'Washer' : 'Washers'})
                             </span>
                           </div>
@@ -1377,7 +1377,7 @@ function HistoryScreenContent({
                           {/* Washer Row */}
                           <div className="p-2.5 rounded-[12px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] bg-[#F5F7FA] dark:bg-[#111C2E] flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] shadow-xs">
+                              <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold bg-gradient-to-br from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white shadow-[0_2px_8px_rgba(0,123,255,0.3)]">
                                 🧼
                               </div>
                               <div>
@@ -1423,13 +1423,13 @@ function HistoryScreenContent({
                                       key={member.id}
                                       className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] transition-all ${
                                         isWasher
-                                          ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] font-bold shadow-xs'
+                                          ? 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border border-[#00E5FF]/35 font-bold shadow-[0_2px_8px_rgba(0,123,255,0.28)]'
                                           : 'bg-white dark:bg-[#111C2E] text-[#0F172A] dark:text-[#F8FAFC] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] font-medium'
                                       }`}
                                     >
                                       <span>{member.name}</span>
                                       {isWasher && (
-                                        <span className="text-[9px] font-bold px-1 rounded-full bg-white/20 text-white dark:bg-[#0B1E38]/20 dark:text-[#0B1E38] ml-0.5">
+                                        <span className="text-[9px] font-bold px-1 rounded-full bg-white/25 text-white ml-0.5">
                                           Washer
                                         </span>
                                       )}
@@ -1500,7 +1500,7 @@ function HistoryScreenContent({
                       className="p-3.5 flex items-center justify-between cursor-pointer hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors select-none"
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="w-9 h-9 rounded-[12px] bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] font-bold text-xs flex items-center justify-center shadow-xs tabular-nums">
+                        <div className="w-9 h-9 rounded-[12px] bg-gradient-to-br from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white font-bold text-xs flex items-center justify-center shadow-[0_3px_10px_rgba(0,123,255,0.3)] tabular-nums">
                           {member.code || 'M'}
                         </div>
                         <div>
@@ -1627,7 +1627,7 @@ class HistoryErrorBoundary extends React.Component {
         <div className="p-4 space-y-4 max-w-full">
           <div className="p-4 rounded-[20px] bg-white dark:bg-[#111C2E] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-xs text-[#0F172A] dark:text-[#F8FAFC]">
             <div className="flex items-center gap-2 font-bold text-sm">
-              <History className="w-4 h-4 text-[#0B1E38] dark:text-[#60A5FA]" />
+              <History className="w-4 h-4 text-[#0284C7] dark:text-[#00C8FF]" />
               <span>Unable to display wash history</span>
             </div>
             <p className="text-xs text-[#475569] dark:text-[#94A3B8] mt-1.5 leading-relaxed">
@@ -1642,7 +1642,7 @@ class HistoryErrorBoundary extends React.Component {
               <button
                 type="button"
                 onClick={() => this.setState({ hasError: false, error: null, errorInfo: null })}
-                className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#0B1E38] hover:bg-[#102A4C] text-white dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] shadow-xs cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] hover:brightness-105 text-white border border-[#00E5FF]/40 shadow-[0_3px_10px_rgba(0,123,255,0.3)] cursor-pointer transition-all"
               >
                 Retry Loading
               </button>

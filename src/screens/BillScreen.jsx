@@ -1190,7 +1190,7 @@ export function BillScreen({
             <button
               type="button"
               onClick={handleOpenNewBill}
-              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0B1E38] hover:bg-[#102A4C] text-white border-t border-white/20 shadow-[0_3px_8px_rgba(11,30,56,0.25)] dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] dark:border-t dark:border-white dark:shadow-[0_3px_12px_rgba(241,245,249,0.3)] text-xs font-bold active-scale transition-all cursor-pointer select-none"
+              className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] hover:brightness-105 text-white border border-[#00E5FF]/40 shadow-[0_4px_14px_rgba(0,123,255,0.32)] text-xs font-bold active-scale transition-all cursor-pointer select-none"
               title="Create Expense Bill"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -1209,7 +1209,7 @@ export function BillScreen({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search receipts by ID, particular, or expense type..."
-              className="w-full h-10 pl-9 pr-9 text-xs bg-[#F5F7FA] dark:bg-[#080E1A] rounded-full border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#475569] dark:placeholder-[#94A3B8] focus:outline-none focus:bg-white dark:focus:bg-[#111C2E] focus:border-[#0B1E38] dark:focus:border-[#60A5FA] focus:ring-1 focus:ring-[#0B1E38]/20 shadow-2xs transition-all"
+              className="w-full h-10 pl-9 pr-9 text-xs bg-[#F5F7FA] dark:bg-[#080E1A] rounded-full border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#475569] dark:placeholder-[#94A3B8] focus:outline-none focus:bg-white dark:focus:bg-[#111C2E] focus:border-[#007BFF] dark:focus:border-[#00C8FF] focus:ring-1 focus:ring-[#007BFF]/25 dark:focus:ring-[#00C8FF]/25 shadow-2xs transition-all"
             />
             {searchQuery && (
               <button
@@ -1222,14 +1222,14 @@ export function BillScreen({
             )}
           </div>
 
-          {/* Month Filter Pills: Deep Navy & Ice-Slate Tabs */}
+          {/* Month Filter Pills */}
           <div className="flex items-center gap-1 bg-[#EBF1F8] dark:bg-[#080E1A] p-1 rounded-full border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] overflow-x-auto scrollbar-none shadow-[inset_0_1px_3px_rgba(0,0,0,0.06)] dark:shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)]">
             <button
               type="button"
               onClick={() => setSelectedMonth('all')}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                 selectedMonth === 'all'
-                  ? 'bg-[#0B1E38] text-white border-t border-white/20 shadow-[0_2px_6px_rgba(11,30,56,0.25)] dark:bg-[#F1F5F9] dark:text-[#0B1E38] dark:shadow-[0_2px_6px_rgba(241,245,249,0.25)]'
+                  ? 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border border-[#00E5FF]/35 shadow-[0_3px_10px_rgba(0,123,255,0.3)]'
                   : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]'
               }`}
             >
@@ -1242,7 +1242,7 @@ export function BillScreen({
                 onClick={() => setSelectedMonth(ym)}
                 className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                   selectedMonth === ym
-                    ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] shadow-xs'
+                    ? 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border border-[#00E5FF]/35 shadow-[0_3px_10px_rgba(0,123,255,0.3)]'
                     : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]'
                 }`}
               >
@@ -1321,7 +1321,7 @@ export function BillScreen({
             <button
               type="button"
               onClick={handleOpenNewBill}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0B1E38] hover:bg-[#102A4C] text-white border-t border-white/20 shadow-[0_3px_8px_rgba(11,30,56,0.25)] dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] dark:border-t dark:border-white dark:shadow-[0_3px_12px_rgba(241,245,249,0.3)] text-xs font-bold active-scale transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] hover:brightness-105 text-white border border-[#00E5FF]/40 shadow-[0_4px_14px_rgba(0,123,255,0.32)] text-xs font-bold active-scale transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Record First Expense</span>
@@ -1347,7 +1347,7 @@ export function BillScreen({
                       <h3 className="font-display text-base sm:text-lg font-bold tracking-tight text-[#0F172A] dark:text-[#F8FAFC] tabular-nums">
                         {bill.receiptId || '#00001'}
                       </h3>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#EBF1F8] dark:bg-[#16243B] text-[#0B1E38] dark:text-[#94A3B8] text-[11px] font-medium border border-[#DCE6F2] dark:border-[rgba(148,184,232,0.14)]">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#E0F7FF] dark:bg-[#00C8FF]/15 text-[#0284C7] dark:text-[#00C8FF] text-[11px] font-medium border border-[#00C8FF]/35 dark:border-[#00C8FF]/30">
                         {bill.expenseType || 'General Expense'}
                       </span>
                     </div>
@@ -1391,7 +1391,7 @@ export function BillScreen({
 
                     <button
                       type="button"
-                      className="text-xs font-semibold text-[#0B1E38] dark:text-[#60A5FA] hover:underline flex items-center gap-1 shrink-0 cursor-pointer"
+                      className="text-xs font-semibold text-[#0284C7] dark:text-[#00C8FF] hover:underline flex items-center gap-1 shrink-0 cursor-pointer"
                     >
                       <span>{isExpanded ? 'Hide' : `View (${bill.lineItems?.length || 0})`}</span>
                       {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -1466,7 +1466,7 @@ export function BillScreen({
                       type="button"
                       onClick={() => downloadReceiptAsPng(bill)}
                       disabled={exportingPng}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#0B1E38] hover:bg-[#102A4C] text-white border-t border-white/20 shadow-[0_2px_8px_rgba(11,30,56,0.25)] dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] dark:border-t dark:border-white dark:shadow-[0_2px_8px_rgba(241,245,249,0.3)] text-xs font-bold active-scale transition-all cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] hover:brightness-105 text-white border border-[#00E5FF]/40 shadow-[0_4px_12px_rgba(0,123,255,0.3)] text-xs font-bold active-scale transition-all cursor-pointer"
                       title="Download Expense Receipt PNG"
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -1485,7 +1485,7 @@ export function BillScreen({
         <button
           type="button"
           onClick={handleOpenNewBill}
-          className="flex items-center gap-2 px-4 py-3 rounded-full bg-[#0B1E38] hover:bg-[#102A4C] text-white border-t border-white/20 shadow-[0_4px_16px_rgba(11,30,56,0.35)] dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] dark:border-t dark:border-white dark:shadow-[0_4px_16px_rgba(241,245,249,0.35)] text-xs font-bold active:scale-95 transition-all cursor-pointer select-none"
+          className="flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] hover:brightness-105 text-white border border-[#00E5FF]/45 shadow-[0_4px_16px_rgba(0,123,255,0.38)] text-xs font-bold active:scale-95 transition-all cursor-pointer select-none"
           title="Create Expense Bill"
         >
           <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -1513,7 +1513,7 @@ export function BillScreen({
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#0B1E38] dark:text-[#60A5FA]" />
+                <Calendar className="w-3.5 h-3.5 text-[#0284C7] dark:text-[#00C8FF]" />
                 <span>Bill Date &amp; Time</span>
               </span>
               <span className="text-[10px] text-[#475569] dark:text-[#94A3B8] font-normal">
@@ -1525,21 +1525,21 @@ export function BillScreen({
               required
               value={billDateTime}
               onChange={(e) => setBillDateTime(e.target.value)}
-              className="w-full h-10 px-3.5 text-xs bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-[14px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#0B1E38] dark:focus:border-[#60A5FA] focus:ring-1 focus:ring-[#0B1E38]/20 dark:focus:ring-[#60A5FA]/30 transition-all tabular-nums"
+              className="w-full h-10 px-3.5 text-xs bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-[14px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#007BFF] dark:focus:border-[#00C8FF] focus:ring-1 focus:ring-[#007BFF]/25 dark:focus:ring-[#00C8FF]/25 transition-all tabular-nums"
             />
           </div>
 
           {/* Paid By - RESTRICTED & AUTO-BOUND TO CURRENT LOGGED-IN USER */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-[#0B1E38] dark:text-[#60A5FA]" />
+              <User className="w-3.5 h-3.5 text-[#0284C7] dark:text-[#00C8FF]" />
               <span>Paid By</span>
             </label>
             <div className="w-full h-10 px-3.5 flex items-center justify-between text-xs bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-[14px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
               <span className="font-bold">
                 {resolvedCurrentMember?.name || 'Member'} {resolvedCurrentMember?.code ? `(${resolvedCurrentMember.code})` : ''}
               </span>
-              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#EBF1F8] dark:bg-[#16243B] text-[#0B1E38] dark:text-[#F8FAFC] border border-[#DCE6F2] dark:border-[rgba(148,184,232,0.2)]">
+              <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#E0F7FF] dark:bg-[#00C8FF]/15 text-[#0284C7] dark:text-[#00C8FF] border border-[#00C8FF]/35 dark:border-[#00C8FF]/30">
                 Logged In User
               </span>
             </div>
@@ -1548,7 +1548,7 @@ export function BillScreen({
           {/* Expense Type - STRICTLY CLEAN TEXT INPUT */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-1.5">
-              <Tag className="w-3.5 h-3.5 text-[#0B1E38] dark:text-[#60A5FA]" />
+              <Tag className="w-3.5 h-3.5 text-[#0284C7] dark:text-[#00C8FF]" />
               <span>Expense Type</span>
             </label>
             <input
@@ -1557,7 +1557,7 @@ export function BillScreen({
               value={expenseType}
               onChange={(e) => setExpenseType(e.target.value)}
               placeholder="Enter expense type (e.g. Vegetables, Grocery, Gas Refill)"
-              className="w-full h-10 px-3.5 text-xs bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-[14px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#0B1E38] dark:focus:border-[#60A5FA] focus:ring-1 focus:ring-[#0B1E38]/20 dark:focus:ring-[#60A5FA]/30 transition-all placeholder-[#475569] dark:placeholder-[#94A3B8]"
+              className="w-full h-10 px-3.5 text-xs bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-[14px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#007BFF] dark:focus:border-[#00C8FF] focus:ring-1 focus:ring-[#007BFF]/25 dark:focus:ring-[#00C8FF]/25 transition-all placeholder-[#475569] dark:placeholder-[#94A3B8]"
             />
           </div>
 
@@ -1570,7 +1570,7 @@ export function BillScreen({
               <button
                 type="button"
                 onClick={handleAddLineItem}
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0B1E38] dark:text-[#60A5FA] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0284C7] dark:text-[#00C8FF] hover:underline cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Item</span>
@@ -1601,7 +1601,7 @@ export function BillScreen({
                             value={item.particular}
                             onChange={(e) => handleLineItemChange(idx, 'particular', e.target.value)}
                             placeholder="Particular description"
-                            className="w-full h-8 px-2.5 text-xs bg-white dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-lg border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#0B1E38] dark:focus:border-[#60A5FA] focus:ring-1 focus:ring-[#0B1E38]/20"
+                            className="w-full h-8 px-2.5 text-xs bg-white dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-lg border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#007BFF] dark:focus:border-[#00C8FF] focus:ring-1 focus:ring-[#007BFF]/25"
                           />
                         </td>
                         <td className="py-1 px-2 border-r border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
@@ -1613,7 +1613,7 @@ export function BillScreen({
                             value={item.amount}
                             onChange={(e) => handleLineItemChange(idx, 'amount', e.target.value)}
                             placeholder="0.00"
-                            className="w-full h-8 px-2.5 text-xs text-right bg-white dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] font-bold rounded-lg border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#0B1E38] dark:focus:border-[#60A5FA] focus:ring-1 focus:ring-[#0B1E38]/20 tabular-nums"
+                            className="w-full h-8 px-2.5 text-xs text-right bg-white dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] font-bold rounded-lg border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#007BFF] dark:focus:border-[#00C8FF] focus:ring-1 focus:ring-[#007BFF]/25 tabular-nums"
                           />
                         </td>
                         <td className="py-1 px-1 text-center">
@@ -1769,7 +1769,7 @@ export function BillScreen({
                   disabled={exportingReport}
                   className={`px-2 py-2 text-xs font-bold rounded-xl border transition-all cursor-pointer whitespace-nowrap text-center ${
                     activeRangePreset === preset.id
-                      ? 'bg-[#0B1E38] text-white border-white/20 shadow-[0_2px_6px_rgba(11,30,56,0.25)] dark:bg-[#F1F5F9] dark:text-[#0B1E38] dark:shadow-[0_2px_6px_rgba(241,245,249,0.25)]'
+                      ? 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border-[#00E5FF]/40 shadow-[0_3px_10px_rgba(0,123,255,0.3)]'
                       : 'bg-[#EBF1F8] dark:bg-[#16243B] text-[#475569] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] hover:bg-[#DCE6F2] dark:hover:bg-[#1B2B44]'
                   }`}
                 >
@@ -1783,7 +1783,7 @@ export function BillScreen({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] flex items-center gap-1">
-                <Calendar className="w-3 h-3 text-[#0B1E38] dark:text-[#60A5FA]" />
+                <Calendar className="w-3 h-3 text-[#0284C7] dark:text-[#00C8FF]" />
                 <span>Start Date</span>
               </label>
               <input
@@ -1794,12 +1794,12 @@ export function BillScreen({
                   setActiveRangePreset('custom');
                 }}
                 disabled={exportingReport}
-                className="w-full h-10 px-3 text-xs bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-[14px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#0B1E38] dark:focus:border-[#60A5FA] tabular-nums"
+                className="w-full h-10 px-3 text-xs bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-[14px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#007BFF] dark:focus:border-[#00C8FF] tabular-nums"
               />
             </div>
             <div className="space-y-1">
               <label className="text-[11px] font-bold text-[#475569] dark:text-[#94A3B8] flex items-center gap-1">
-                <Calendar className="w-3 h-3 text-[#0B1E38] dark:text-[#60A5FA]" />
+                <Calendar className="w-3 h-3 text-[#0284C7] dark:text-[#00C8FF]" />
                 <span>End Date</span>
               </label>
               <input
@@ -1810,7 +1810,7 @@ export function BillScreen({
                   setActiveRangePreset('custom');
                 }}
                 disabled={exportingReport}
-                className="w-full h-10 px-3 text-xs bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-[14px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#0B1E38] dark:focus:border-[#60A5FA] tabular-nums"
+                className="w-full h-10 px-3 text-xs bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC] rounded-[14px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] outline-none focus:border-[#007BFF] dark:focus:border-[#00C8FF] tabular-nums"
               />
             </div>
           </div>

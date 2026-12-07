@@ -587,8 +587,8 @@ $$;`;
                     className="w-full flex items-center justify-between p-3.5 hover:bg-[#F5F7FA] dark:hover:bg-[#16243B]/60 active:bg-[#EBF1F8] dark:active:bg-[#16243B] transition-colors text-left cursor-pointer group"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[#EBF1F8] dark:bg-[#16243B] text-[#0B1E38] dark:text-[#60A5FA] flex items-center justify-center shrink-0 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] group-hover:scale-105 transition-transform">
-                        <Users className="w-5 h-5 text-[#0B1E38] dark:text-[#60A5FA]" />
+                      <div className="w-10 h-10 rounded-xl bg-[#E0F7FF] dark:bg-[#00C8FF]/15 text-[#0284C7] dark:text-[#00C8FF] flex items-center justify-center shrink-0 border border-[#00C8FF]/35 dark:border-[#00C8FF]/30 group-hover:scale-105 transition-transform">
+                        <Users className="w-5 h-5 text-[#0284C7] dark:text-[#00C8FF]" />
                       </div>
                       <div className="min-w-0">
                         <span className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-tight block">
@@ -599,7 +599,7 @@ $$;`;
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0B1E38] dark:group-hover:text-[#60A5FA] shrink-0 ml-2" />
+                    <ChevronRight className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0284C7] dark:group-hover:text-[#00C8FF] shrink-0 ml-2" />
                   </button>
 
                   {/* 2. Activity */}
@@ -609,8 +609,8 @@ $$;`;
                     className="w-full flex items-center justify-between p-3.5 hover:bg-[#F5F7FA] dark:hover:bg-[#16243B]/60 active:bg-[#EBF1F8] dark:active:bg-[#16243B] transition-colors text-left cursor-pointer group"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[#EBF1F8] dark:bg-[#16243B] text-[#0B1E38] dark:text-[#60A5FA] flex items-center justify-center shrink-0 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] group-hover:scale-105 transition-transform">
-                        <Activity className="w-5 h-5 text-[#0B1E38] dark:text-[#60A5FA]" />
+                      <div className="w-10 h-10 rounded-xl bg-[#E0F7FF] dark:bg-[#00C8FF]/15 text-[#0284C7] dark:text-[#00C8FF] flex items-center justify-center shrink-0 border border-[#00C8FF]/35 dark:border-[#00C8FF]/30 group-hover:scale-105 transition-transform">
+                        <Activity className="w-5 h-5 text-[#0284C7] dark:text-[#00C8FF]" />
                       </div>
                       <div className="min-w-0">
                         <span className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-tight block">
@@ -621,7 +621,7 @@ $$;`;
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0B1E38] dark:group-hover:text-[#60A5FA] shrink-0 ml-2" />
+                    <ChevronRight className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0284C7] dark:group-hover:text-[#00C8FF] shrink-0 ml-2" />
                   </button>
 
                   {/* 3. Wash History */}
@@ -634,8 +634,8 @@ $$;`;
                     className="w-full flex items-center justify-between p-3.5 hover:bg-[#F5F7FA] dark:hover:bg-[#16243B]/60 active:bg-[#EBF1F8] dark:active:bg-[#16243B] transition-colors text-left cursor-pointer group"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[#EBF1F8] dark:bg-[#16243B] text-[#0B1E38] dark:text-[#60A5FA] flex items-center justify-center shrink-0 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] group-hover:scale-105 transition-transform">
-                        <History className="w-5 h-5 text-[#0B1E38] dark:text-[#60A5FA]" />
+                      <div className="w-10 h-10 rounded-xl bg-[#E0F7FF] dark:bg-[#00C8FF]/15 text-[#0284C7] dark:text-[#00C8FF] flex items-center justify-center shrink-0 border border-[#00C8FF]/35 dark:border-[#00C8FF]/30 group-hover:scale-105 transition-transform">
+                        <History className="w-5 h-5 text-[#0284C7] dark:text-[#00C8FF]" />
                       </div>
                       <div className="min-w-0">
                         <span className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-tight block">
@@ -646,7 +646,7 @@ $$;`;
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0B1E38] dark:group-hover:text-[#60A5FA] shrink-0 ml-2" />
+                    <ChevronRight className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0284C7] dark:group-hover:text-[#00C8FF] shrink-0 ml-2" />
                   </button>
 
                   {/* 4. Rotation rules */}
@@ -656,8 +656,8 @@ $$;`;
                     className="w-full flex items-center justify-between p-3.5 hover:bg-[#F5F7FA] dark:hover:bg-[#16243B]/60 active:bg-[#EBF1F8] dark:active:bg-[#16243B] transition-colors text-left cursor-pointer group"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[#EBF1F8] dark:bg-[#16243B] text-[#0B1E38] dark:text-[#60A5FA] flex items-center justify-center shrink-0 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] group-hover:scale-105 transition-transform">
-                        <Repeat className="w-5 h-5 text-[#0B1E38] dark:text-[#60A5FA]" />
+                      <div className="w-10 h-10 rounded-xl bg-[#E0F7FF] dark:bg-[#00C8FF]/15 text-[#0284C7] dark:text-[#00C8FF] flex items-center justify-center shrink-0 border border-[#00C8FF]/35 dark:border-[#00C8FF]/30 group-hover:scale-105 transition-transform">
+                        <Repeat className="w-5 h-5 text-[#0284C7] dark:text-[#00C8FF]" />
                       </div>
                       <div className="min-w-0">
                         <span className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-tight block">
@@ -668,7 +668,7 @@ $$;`;
                         </p>
                       </div>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0B1E38] dark:group-hover:text-[#60A5FA] shrink-0 ml-2" />
+                    <ChevronRight className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0284C7] dark:group-hover:text-[#00C8FF] shrink-0 ml-2" />
                   </button>
 
                   {/* 5. Excel sync (RBAC restricted to Admin) */}
@@ -685,8 +685,8 @@ $$;`;
                     }`}
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[#EBF1F8] dark:bg-[#16243B] text-[#0B1E38] dark:text-[#60A5FA] flex items-center justify-center shrink-0 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] group-hover:scale-105 transition-transform">
-                        <FileSpreadsheet className="w-5 h-5 text-[#0B1E38] dark:text-[#60A5FA]" />
+                      <div className="w-10 h-10 rounded-xl bg-[#E0F7FF] dark:bg-[#00C8FF]/15 text-[#0284C7] dark:text-[#00C8FF] flex items-center justify-center shrink-0 border border-[#00C8FF]/35 dark:border-[#00C8FF]/30 group-hover:scale-105 transition-transform">
+                        <FileSpreadsheet className="w-5 h-5 text-[#0284C7] dark:text-[#00C8FF]" />
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
@@ -707,7 +707,7 @@ $$;`;
                     </div>
                     <div className="shrink-0 ml-2">
                       {isAdmin ? (
-                        <ChevronRight className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0B1E38] dark:group-hover:text-[#60A5FA]" />
+                        <ChevronRight className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] group-hover:text-[#0284C7] dark:group-hover:text-[#00C8FF]" />
                       ) : (
                         <Lock className="w-4 h-4 text-[#475569] dark:text-[#94A3B8]" />
                       )}
@@ -720,8 +720,8 @@ $$;`;
                     className="w-full flex items-center justify-between p-3.5 hover:bg-[#F5F7FA] dark:hover:bg-[#16243B]/60 active:bg-[#EBF1F8] dark:active:bg-[#16243B] transition-colors text-left cursor-pointer group"
                   >
                     <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-[#EBF1F8] dark:bg-[#16243B] text-[#0B1E38] dark:text-[#60A5FA] flex items-center justify-center shrink-0 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] group-hover:scale-105 transition-transform">
-                        {isDark ? <Sun className="w-5 h-5 text-[#ECBD56]" /> : <Moon className="w-5 h-5 text-[#0B1E38]" />}
+                      <div className="w-10 h-10 rounded-xl bg-[#E0F7FF] dark:bg-[#00C8FF]/15 text-[#0284C7] dark:text-[#00C8FF] flex items-center justify-center shrink-0 border border-[#00C8FF]/35 dark:border-[#00C8FF]/30 group-hover:scale-105 transition-transform">
+                        {isDark ? <Sun className="w-5 h-5 text-[#ECBD56]" /> : <Moon className="w-5 h-5 text-[#0284C7]" />}
                       </div>
                       <div className="min-w-0">
                         <span className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-tight block">
@@ -732,7 +732,7 @@ $$;`;
                         </p>
                       </div>
                     </div>
-                    <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] shadow-2xs">
+                    <span className="px-2.5 py-1 text-xs font-bold rounded-full bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border border-[#00E5FF]/35 shadow-[0_2px_8px_rgba(0,123,255,0.28)]">
                       {isDark ? 'Dark' : 'Light'}
                     </span>
                   </div>
@@ -741,8 +741,8 @@ $$;`;
                   <div className="w-full p-3.5 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-[#EBF1F8] dark:bg-[#16243B] text-[#0B1E38] dark:text-[#60A5FA] flex items-center justify-center shrink-0 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
-                          <Bell className="w-5 h-5 text-[#0B1E38] dark:text-[#60A5FA]" />
+                        <div className="w-10 h-10 rounded-xl bg-[#E0F7FF] dark:bg-[#00C8FF]/15 text-[#0284C7] dark:text-[#00C8FF] flex items-center justify-center shrink-0 border border-[#00C8FF]/35 dark:border-[#00C8FF]/30">
+                          <Bell className="w-5 h-5 text-[#0284C7] dark:text-[#00C8FF]" />
                         </div>
                         <div className="min-w-0">
                           <span className="text-sm font-bold text-[#0F172A] dark:text-[#F8FAFC] leading-tight block">
@@ -765,7 +765,7 @@ $$;`;
                               const res = await notificationService.requestPermission();
                               setNotifPermission(res);
                             }}
-                            className="px-2.5 py-1 text-xs font-bold rounded-full bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] shadow-2xs cursor-pointer"
+                            className="px-2.5 py-1 text-xs font-bold rounded-full bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border border-[#00E5FF]/35 shadow-[0_2px_8px_rgba(0,123,255,0.28)] cursor-pointer"
                           >
                             Enable
                           </button>
@@ -776,7 +776,7 @@ $$;`;
                               onClick={() => {
                                 notificationService.triggerHourlyReminder({ isTest: true });
                               }}
-                              className="px-2 py-1 text-[11px] font-semibold rounded-full bg-[#EBF1F8] dark:bg-[#16243B] text-[#0B1E38] dark:text-[#F8FAFC] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] hover:border-[#0B1E38]/30 dark:hover:border-white/30 cursor-pointer"
+                              className="px-2 py-1 text-[11px] font-semibold rounded-full bg-[#E0F7FF] dark:bg-[#16243B] text-[#0284C7] dark:text-[#00C8FF] border border-[#00C8FF]/35 dark:border-[#00C8FF]/30 hover:border-[#007BFF]/50 dark:hover:border-[#00C8FF]/50 cursor-pointer"
                             >
                               Test
                             </button>
@@ -787,9 +787,9 @@ $$;`;
                                 notificationService.setHourlyEnabled(next);
                                 setHourlyNotifEnabled(next);
                               }}
-                              className={`px-2.5 py-1 text-xs font-bold rounded-full border shadow-2xs cursor-pointer transition-colors ${
+                              className={`px-2.5 py-1 text-xs font-bold rounded-full border shadow-2xs cursor-pointer transition-all ${
                                 hourlyNotifEnabled
-                                  ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] border-transparent'
+                                  ? 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border-[#00E5FF]/35 shadow-[0_2px_8px_rgba(0,123,255,0.28)]'
                                   : 'bg-[#EBF1F8] dark:bg-[#16243B] text-[#475569] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]'
                               }`}
                             >
@@ -920,7 +920,7 @@ $$;`;
                     onClick={() => setRulesSubTab('rules')}
                     className={`py-1.5 px-2 rounded-full flex items-center justify-center gap-1.5 transition-all select-none truncate cursor-pointer ${
                       rulesSubTab === 'rules'
-                        ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] font-bold shadow-xs'
+                        ? 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border border-[#00E5FF]/35 font-bold shadow-[0_3px_10px_rgba(0,123,255,0.3)]'
                         : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] font-semibold'
                     }`}
                   >
@@ -933,7 +933,7 @@ $$;`;
                     onClick={() => setRulesSubTab('schedule')}
                     className={`py-1.5 px-2 rounded-full flex items-center justify-center gap-1.5 transition-all select-none truncate cursor-pointer ${
                       rulesSubTab === 'schedule'
-                        ? 'bg-[#0B1E38] text-white dark:bg-[#F1F5F9] dark:text-[#0B1E38] font-bold shadow-xs'
+                        ? 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border border-[#00E5FF]/35 font-bold shadow-[0_3px_10px_rgba(0,123,255,0.3)]'
                         : 'text-[#475569] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] font-semibold'
                     }`}
                   >
@@ -946,7 +946,7 @@ $$;`;
                   <div className="space-y-3.5">
                     <div className="p-3.5 rounded-2xl bg-white dark:bg-[#111C2E] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] shadow-xs space-y-2">
                       <div className="flex items-center gap-1.5 text-[#0F172A] dark:text-[#F8FAFC] font-bold text-xs">
-                        <Info className="w-4 h-4 text-[#0B1E38] dark:text-[#60A5FA]" />
+                        <Info className="w-4 h-4 text-[#0284C7] dark:text-[#00C8FF]" />
                         <span>Rotation System Engine Rules</span>
                       </div>
                       <ul className="list-disc pl-4 space-y-1.5 text-[#475569] dark:text-[#94A3B8] text-[11px]">
@@ -962,7 +962,7 @@ $$;`;
                     <div className="p-3.5 rounded-2xl bg-white dark:bg-[#111C2E] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] shadow-xs space-y-2.5 text-xs">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5 font-bold text-[#0F172A] dark:text-[#F8FAFC]">
-                          <Database className="w-4 h-4 text-[#0B1E38] dark:text-[#60A5FA]" />
+                          <Database className="w-4 h-4 text-[#0284C7] dark:text-[#00C8FF]" />
                           <span>Supabase Cloud Database</span>
                         </div>
                         {isSupabaseConfigured ? (
@@ -992,7 +992,7 @@ $$;`;
                               value={dbUrl}
                               onChange={(e) => setDbUrl(e.target.value)}
                               placeholder="https://xyzcompany.supabase.co"
-                              className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-[#CBD5E1] dark:border-[rgba(148,184,232,0.2)] focus:border-[#0B1E38] dark:focus:border-[#60A5FA] focus:outline-hidden font-mono bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC]"
+                              className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-[#CBD5E1] dark:border-[rgba(148,184,232,0.2)] focus:border-[#007BFF] dark:focus:border-[#00C8FF] focus:outline-hidden font-mono bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC]"
                             />
                           </div>
 
@@ -1005,7 +1005,7 @@ $$;`;
                               value={dbKey}
                               onChange={(e) => setDbKey(e.target.value)}
                               placeholder="eyJhbGciOi..."
-                              className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-[#CBD5E1] dark:border-[rgba(148,184,232,0.2)] focus:border-[#0B1E38] dark:focus:border-[#60A5FA] focus:outline-hidden font-mono bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC]"
+                              className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-[#CBD5E1] dark:border-[rgba(148,184,232,0.2)] focus:border-[#007BFF] dark:focus:border-[#00C8FF] focus:outline-hidden font-mono bg-[#F5F7FA] dark:bg-[#080E1A] text-[#0F172A] dark:text-[#F8FAFC]"
                             />
                           </div>
 
@@ -1013,7 +1013,7 @@ $$;`;
                             <button
                               type="button"
                               onClick={handleSaveCredentials}
-                              className="flex-1 py-2 px-3 rounded-full bg-[#0B1E38] hover:bg-[#102A4C] text-white dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] shadow-xs text-xs font-bold transition-colors flex items-center justify-center gap-1 cursor-pointer"
+                              className="flex-1 py-2 px-3 rounded-full bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] hover:brightness-105 text-white border border-[#00E5FF]/40 shadow-[0_4px_12px_rgba(0,123,255,0.3)] text-xs font-bold transition-all flex items-center justify-center gap-1 cursor-pointer"
                             >
                               {savedSuccess ? 'Saved! Reloading...' : 'Save & Connect'}
                             </button>
@@ -1101,7 +1101,7 @@ $$;`;
               <div className="space-y-3 animate-fadeIn text-xs text-[#0F172A] dark:text-[#F8FAFC]">
                 <div className="p-3.5 rounded-2xl bg-white dark:bg-[#111C2E] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] shadow-xs text-[#0F172A] dark:text-[#F8FAFC] space-y-1">
                   <span className="font-bold flex items-center gap-1.5 text-xs text-[#0F172A] dark:text-[#F8FAFC]">
-                    <FileSpreadsheet className="w-4 h-4 text-[#0B1E38] dark:text-[#60A5FA]" />
+                    <FileSpreadsheet className="w-4 h-4 text-[#0284C7] dark:text-[#00C8FF]" />
                     Upload Updated Timetable Excel
                   </span>
                   <p className="text-[11px] text-[#475569] dark:text-[#94A3B8] leading-snug">
@@ -1112,7 +1112,7 @@ $$;`;
                 {/* Upload Area */}
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="p-5 rounded-2xl border-2 border-dashed border-[#CBD5E1] dark:border-[rgba(148,184,232,0.2)] hover:border-[#0B1E38] dark:hover:border-[#60A5FA] bg-white dark:bg-[#111C2E] shadow-xs flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors active-scale text-center"
+                  className="p-5 rounded-2xl border-2 border-dashed border-[#CBD5E1] dark:border-[rgba(148,184,232,0.2)] hover:border-[#007BFF] dark:hover:border-[#00C8FF] bg-white dark:bg-[#111C2E] shadow-xs flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors active-scale text-center"
                 >
                   <input
                     ref={fileInputRef}
@@ -1121,8 +1121,8 @@ $$;`;
                     onChange={handleFileChange}
                     className="hidden"
                   />
-                  <div className="w-10 h-10 rounded-full bg-[#EBF1F8] dark:bg-[#16243B] text-[#0B1E38] dark:text-[#60A5FA] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] flex items-center justify-center shadow-xs">
-                    <Upload className="w-5 h-5 text-[#0B1E38] dark:text-[#60A5FA]" />
+                  <div className="w-10 h-10 rounded-full bg-[#E0F7FF] dark:bg-[#00C8FF]/15 text-[#0284C7] dark:text-[#00C8FF] border border-[#00C8FF]/35 dark:border-[#00C8FF]/30 flex items-center justify-center shadow-xs">
+                    <Upload className="w-5 h-5 text-[#0284C7] dark:text-[#00C8FF]" />
                   </div>
                   <div>
                     <span className="font-bold text-xs text-[#0F172A] dark:text-[#F8FAFC] block">
@@ -1137,7 +1137,7 @@ $$;`;
                 {/* Status: Parsing */}
                 {uploadStatus === 'parsing' && (
                   <div className="p-3 rounded-xl bg-[#EBF1F8] dark:bg-[#16243B] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-2 text-xs">
-                    <Clock className="w-4 h-4 animate-spin text-[#0B1E38] dark:text-[#60A5FA]" />
+                    <Clock className="w-4 h-4 animate-spin text-[#0284C7] dark:text-[#00C8FF]" />
                     <span>Reading and analyzing timetable records...</span>
                   </div>
                 )}
@@ -1190,7 +1190,7 @@ $$;`;
                       <button
                         type="button"
                         onClick={handleApplyExcel}
-                        className="w-full py-2.5 px-3 rounded-full bg-[#0B1E38] hover:bg-[#102A4C] text-white dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] font-bold text-xs shadow-xs flex items-center justify-center gap-2 active-scale transition-all cursor-pointer"
+                        className="w-full py-2.5 px-3 rounded-full bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] hover:brightness-105 text-white border border-[#00E5FF]/40 font-bold text-xs shadow-[0_4px_14px_rgba(0,123,255,0.32)] flex items-center justify-center gap-2 active-scale transition-all cursor-pointer"
                       >
                         <Check className="w-4 h-4" />
                         <span>Apply &amp; Sync Timetable from Excel</span>

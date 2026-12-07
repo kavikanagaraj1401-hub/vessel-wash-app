@@ -122,7 +122,7 @@ export function TopAppBar({
               {isAdmin && (
                 <>
                   <span>&bull;</span>
-                  <span className="font-semibold text-[#0B1E38] dark:text-[#60A5FA]">Primary Admin</span>
+                  <span className="font-semibold text-[#0284C7] dark:text-[#00C8FF]">Primary Admin</span>
                 </>
               )}
             </div>
@@ -153,7 +153,7 @@ export function TopAppBar({
               title={`Logged in as ${resolvedName} (${resolvedCode}) - ${userEmail || 'Active session'}`}
               className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs select-none active-scale transition-all cursor-pointer ${
                 isAdmin
-                  ? 'bg-[#0B1E38] dark:bg-[#F1F5F9] text-white dark:text-[#0B1E38] border border-[#102A4C] dark:border-white shadow-xs'
+                  ? 'bg-gradient-to-br from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border border-[#00E5FF]/40 shadow-[0_2px_10px_rgba(0,123,255,0.3)]'
                   : 'bg-[#EBF1F8] dark:bg-[#16243B] hover:bg-[#DCE6F2] dark:hover:bg-[#1B2B44] text-[#0B1E38] dark:text-[#F8FAFC] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-[0_2px_4px_rgba(11,30,56,0.06)] dark:shadow-[0_2px_4px_rgba(0,0,0,0.4)]'
               }`}
             >

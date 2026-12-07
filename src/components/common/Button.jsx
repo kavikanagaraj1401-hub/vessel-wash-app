@@ -18,7 +18,7 @@ export function Button({
   type = 'button',
   ...props
 }) {
-  const baseStyles = 'inline-flex items-center justify-center font-semibold transition-all duration-150 select-none outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active-scale disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 rounded-xl font-sans cursor-pointer';
+  const baseStyles = 'inline-flex items-center justify-center font-semibold transition-all duration-150 select-none outline-none focus-visible:ring-2 focus-visible:ring-[#00C8FF]/60 focus-visible:ring-offset-2 active-scale disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 rounded-xl font-sans cursor-pointer';
 
   const sizeStyles = {
     sm: 'h-8 px-3 text-xs gap-1.5',
@@ -28,8 +28,8 @@ export function Button({
   };
 
   const variantStyles = {
-    // Primary Deep Navy (Light) & Crisp Ice-White / Sky-Slate (Dark)
-    primary: 'bg-[#0B1E38] hover:bg-[#102A4C] text-white border-t border-white/20 shadow-[0_3px_8px_rgba(11,30,56,0.25)] dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] dark:border-t dark:border-white dark:shadow-[0_3px_12px_rgba(241,245,249,0.3)] font-bold active:scale-95 transition-all',
+    // Primary Cyan -> Electric Blue Gradient (Shared across Light & Dark themes)
+    primary: 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] hover:brightness-105 text-white border border-[#00E5FF]/40 shadow-[0_4px_14px_rgba(0,123,255,0.32)] font-bold active:scale-95 transition-all',
     // Tactile Dark Surface Button
     dark: 'bg-[#16243B] hover:bg-[#1B2B44] text-[#F8FAFC] border border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-[0_2px_4px_rgba(0,0,0,0.4)] font-semibold active:scale-95',
     // Secondary Ice-Blue / Dark Slate Surface
@@ -41,7 +41,7 @@ export function Button({
     // Semantic OK
     success: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20 shadow-2xs',
     // Admin Button
-    admin: 'bg-[#0B1E38] hover:bg-[#102A4C] text-white border-t border-white/20 shadow-[0_3px_8px_rgba(11,30,56,0.25)] dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] dark:border-t dark:border-white dark:shadow-[0_3px_12px_rgba(241,245,249,0.3)] font-bold',
+    admin: 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] hover:brightness-105 text-white border border-[#00E5FF]/40 shadow-[0_4px_14px_rgba(0,123,255,0.32)] font-bold',
   };
 
   const currentSizeStyle = variant === 'icon' ? sizeStyles.icon : sizeStyles[size];

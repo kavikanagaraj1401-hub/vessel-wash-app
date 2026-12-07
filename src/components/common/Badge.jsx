@@ -44,19 +44,19 @@ export function Badge({
       icon: Clock,
       label: 'Pending',
     },
-    // Admin Badge (Deep Navy in Light, Dark Navy-Slate with Sky Blue in Dark)
+    // Admin Badge (Cyan -> Electric Blue Primary Gradient in both themes)
     admin: {
-      bg: 'bg-[#0B1E38] dark:bg-[#1B2B44]',
-      text: 'text-white dark:text-[#60A5FA] font-bold',
-      border: 'border-[#102A4C] dark:border-[rgba(148,184,232,0.3)] shadow-2xs',
+      bg: 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF]',
+      text: 'text-white font-bold',
+      border: 'border-[#00E5FF]/40 shadow-[0_2px_8px_rgba(0,123,255,0.28)]',
       icon: Crown,
       label: 'Admin',
     },
     // Highlight / Accent Badge
     gold: {
-      bg: 'bg-[#EBF1F8] dark:bg-[#16243B]',
-      text: 'text-[#0B1E38] dark:text-[#60A5FA] font-bold',
-      border: 'border-[#DCE6F2] dark:border-[rgba(148,184,232,0.25)] shadow-2xs',
+      bg: 'bg-[#00C8FF]/12 dark:bg-[#00C8FF]/15',
+      text: 'text-[#0284C7] dark:text-[#00E5FF] font-bold',
+      border: 'border-[#007BFF]/30 dark:border-[#00C8FF]/35 shadow-2xs',
       icon: Sparkles,
       label: 'Featured',
     },
@@ -82,9 +82,9 @@ export function Badge({
       label: '',
     },
     dark: {
-      bg: 'bg-[#0B1E38] dark:bg-[#F1F5F9]',
-      text: 'text-white dark:text-[#0B1E38] font-bold',
-      border: 'border-[#102A4C] dark:border-white',
+      bg: 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF]',
+      text: 'text-white font-bold',
+      border: 'border-[#00E5FF]/40',
       icon: null,
       label: '',
     },

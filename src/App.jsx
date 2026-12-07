@@ -1765,9 +1765,9 @@ export default function App() {
   // 1. Initial Session Loading Indicator
   if (authLoading) {
     return (
-      <div className="min-h-screen w-full bg-[#F5F7FA] dark:bg-[#080E1A] flex flex-col items-center justify-center p-4 selection:bg-[#0B1E38]/20 dark:selection:bg-[#3B82F6]/30 selection:text-current font-sans">
+      <div className="min-h-screen w-full bg-[#F5F7FA] dark:bg-[#080E1A] flex flex-col items-center justify-center p-4 selection:bg-[#007BFF]/20 dark:selection:bg-[#00C8FF]/30 selection:text-current font-sans">
         <div className="flex flex-col items-center gap-4 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-[#0B1E38] text-white dark:bg-[#111C2E] dark:text-[#60A5FA] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] flex items-center justify-center font-bold text-xl shadow-xl animate-pulse">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#00C8FF] via-[#007BFF] to-[#0066FF] text-white border border-[#00E5FF]/40 flex items-center justify-center font-bold text-xl shadow-[0_6px_20px_rgba(0,123,255,0.35)] animate-pulse">
             VW
           </div>
           <div className="space-y-1.5">

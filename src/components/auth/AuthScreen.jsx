@@ -86,7 +86,7 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F5F7FA] dark:bg-[#080E1A] flex flex-col justify-center items-center p-4 selection:bg-[#0B1E38]/20 dark:selection:bg-[#3B82F6]/30 selection:text-current font-sans text-[#0F172A] dark:text-[#F8FAFC]">
+    <div className="min-h-screen w-full bg-[#F5F7FA] dark:bg-[#080E1A] flex flex-col justify-center items-center p-4 selection:bg-[#007BFF]/20 dark:selection:bg-[#00C8FF]/30 selection:text-current font-sans text-[#0F172A] dark:text-[#F8FAFC]">
       {/* Container matching mobile / tablet app frame */}
       <div className="w-full max-w-[420px] bg-white dark:bg-[#111C2E] rounded-[24px] border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-xl dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.08),_0_8px_28px_rgba(0,0,0,0.6)] p-6 sm:p-7 space-y-6">
         {/* Brand Header */}
@@ -108,7 +108,7 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
 
         {/* Informative Admin-Managed Notice Banner */}
         <div className="p-3.5 rounded-2xl bg-[#EBF1F8] dark:bg-[#16243B] border border-[#DCE6F2] dark:border-[rgba(148,184,232,0.16)] text-xs text-[#0B1E38] dark:text-[#94A3B8] flex items-start gap-2.5">
-          <HelpCircle className="w-4 h-4 text-[#0B1E38] dark:text-[#60A5FA] flex-shrink-0 mt-0.5" />
+          <HelpCircle className="w-4 h-4 text-[#007BFF] dark:text-[#00C8FF] flex-shrink-0 mt-0.5" />
           <p className="text-[11px] leading-snug">
             <strong className="text-[#0B1E38] dark:text-[#F8FAFC]">Admin-Managed Access:</strong> Member accounts are created by your Administrator. Log in using your assigned username or email.
           </p>
@@ -149,7 +149,7 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
                 value={identifier}
                 onChange={handleIdentifierChange}
                 placeholder="e.g. arun or member@example.com"
-                className="w-full h-11 pl-10 pr-4 text-xs font-medium bg-[#F5F7FA] dark:bg-[#080E1A] rounded-xl border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#475569] dark:placeholder-[#94A3B8] focus:outline-none focus:border-[#0B1E38] dark:focus:border-[#60A5FA] focus:ring-1 focus:ring-[#0B1E38]/20 dark:focus:ring-[#60A5FA]/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-11 pl-10 pr-4 text-xs font-medium bg-[#F5F7FA] dark:bg-[#080E1A] rounded-xl border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#475569] dark:placeholder-[#94A3B8] focus:outline-none focus:border-[#007BFF] dark:focus:border-[#00C8FF] focus:ring-1 focus:ring-[#007BFF]/25 dark:focus:ring-[#00C8FF]/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 autoComplete="username"
                 autoCapitalize="none"
               />
@@ -185,7 +185,7 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
                 value={password}
                 onChange={handlePasswordChange}
                 placeholder="Enter password"
-                className="w-full h-11 pl-10 pr-10 text-xs font-medium bg-[#F5F7FA] dark:bg-[#080E1A] rounded-xl border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#475569] dark:placeholder-[#94A3B8] focus:outline-none focus:border-[#0B1E38] dark:focus:border-[#60A5FA] focus:ring-1 focus:ring-[#0B1E38]/20 dark:focus:ring-[#60A5FA]/30 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-11 pl-10 pr-10 text-xs font-medium bg-[#F5F7FA] dark:bg-[#080E1A] rounded-xl border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#475569] dark:placeholder-[#94A3B8] focus:outline-none focus:border-[#007BFF] dark:focus:border-[#00C8FF] focus:ring-1 focus:ring-[#007BFF]/25 dark:focus:ring-[#00C8FF]/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                 autoComplete="current-password"
               />
               <Lock className="w-4 h-4 text-[#475569] dark:text-[#94A3B8] absolute left-3.5 top-3.5 pointer-events-none" />
@@ -205,7 +205,7 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-11 rounded-full bg-[#0B1E38] hover:bg-[#102A4C] text-white border-t border-white/20 shadow-[0_3px_8px_rgba(11,30,56,0.25)] dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] dark:border-t dark:border-white dark:shadow-[0_3px_12px_rgba(241,245,249,0.3)] active-scale text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="w-full h-11 rounded-full bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] hover:brightness-105 text-white border border-[#00E5FF]/40 shadow-[0_4px_14px_rgba(0,123,255,0.32)] active-scale text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {loading ? (
               <>
@@ -234,7 +234,7 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
           <div className="w-full max-w-sm bg-white dark:bg-[#111C2E] rounded-[24px] p-5 border border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] dark:border-t-[rgba(148,184,232,0.25)] shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)]">
               <div className="flex items-center gap-2 text-[#0F172A] dark:text-[#F8FAFC] font-bold text-sm">
-                <ShieldAlert className="w-4 h-4 text-[#0B1E38] dark:text-[#60A5FA]" />
+                <ShieldAlert className="w-4 h-4 text-[#0284C7] dark:text-[#00C8FF]" />
                 <span>Password Reset Notice</span>
               </div>
               <button
@@ -265,7 +265,7 @@ export function AuthScreen({ onAuthSuccess, members = [] }) {
             <button
               type="button"
               onClick={() => setForgotModalOpen(false)}
-              className="w-full py-2.5 rounded-full bg-[#0B1E38] hover:bg-[#102A4C] text-white border-t border-white/20 dark:bg-[#F1F5F9] dark:hover:bg-white dark:text-[#0B1E38] text-xs font-bold shadow-[0_2px_6px_rgba(11,30,56,0.35)] dark:shadow-[0_2px_8px_rgba(241,245,249,0.3)] transition-colors cursor-pointer"
+              className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF] hover:brightness-105 text-white border border-[#00E5FF]/40 text-xs font-bold shadow-[0_4px_14px_rgba(0,123,255,0.32)] transition-all cursor-pointer"
             >
               Understood
             </button>

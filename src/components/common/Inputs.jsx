@@ -20,7 +20,7 @@ export function TextInput({
       {label && (
         <label htmlFor={id} className="text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC] flex items-center gap-1">
           {label}
-          {required && <span className="text-[#0B1E38] dark:text-[#60A5FA]">*</span>}
+          {required && <span className="text-[#007BFF] dark:text-[#00C8FF]">*</span>}
         </label>
       )}
       <div className="relative flex items-center">
@@ -40,7 +40,7 @@ export function TextInput({
             ${Icon ? 'pl-9' : ''}
             ${error
               ? 'border-red-500 focus:ring-1 focus:ring-red-500'
-              : 'border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] focus:border-[#0B1E38] dark:focus:border-[#60A5FA] focus:ring-1 focus:ring-[#0B1E38]/20 dark:focus:ring-[#60A5FA]/25'
+              : 'border-[#E2E8F0] dark:border-[rgba(148,184,232,0.14)] focus:border-[#007BFF] dark:focus:border-[#00C8FF] focus:ring-1 focus:ring-[#007BFF]/25 dark:focus:ring-[#00C8FF]/30'
             }
             ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
           `}
@@ -86,13 +86,13 @@ export function Toggle({ checked, onChange, label, description, disabled = false
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0B1E38] dark:focus-visible:ring-[#60A5FA] ${
-          checked ? 'bg-[#0B1E38] dark:bg-[#F1F5F9]' : 'bg-[#E2E8F0] dark:bg-[#16243B]'
+        className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-[#007BFF] dark:focus-visible:ring-[#00C8FF] ${
+          checked ? 'bg-gradient-to-r from-[#00C8FF] via-[#007BFF] to-[#0066FF]' : 'bg-[#E2E8F0] dark:bg-[#16243B]'
         }`}
       >
         <span
           aria-hidden="true"
-          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white dark:bg-[#0B1E38] shadow-sm ring-0 transition duration-200 ease-in-out ${
+          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
             checked ? 'translate-x-5' : 'translate-x-0'
           }`}
         />

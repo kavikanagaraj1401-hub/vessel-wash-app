@@ -13,11 +13,18 @@ export const tokens = {
     textPrimary: '#0F172A',
     textSecondary: '#475569',    // Accessible Slate secondary text
     textTertiary: '#94A3B8',     // Cool silver metadata text
-    activeDock: '#0B1E38',       // Deep Midnight Navy solid active pill
+    activeDock: 'linear-gradient(135deg, #00C8FF 0%, #007BFF 50%, #0066FF 100%)',
     activeDockText: '#FFFFFF',
     pillTrack: '#EBF1F8',
-    pillActive: '#0B1E38',
+    pillActive: '#007BFF',
     pillActiveText: '#FFFFFF',
+    primary: '#007BFF',
+    primaryCyan: '#00E5FF',
+    primaryAccent: '#00C8FF',
+    primaryVivid: '#0066FF',
+    primaryAzure: '#0284C7',
+    primaryGradient: 'linear-gradient(135deg, #00C8FF 0%, #007BFF 50%, #0066FF 100%)',
+    primaryText: '#FFFFFF',
     semanticOk: '#059669',
     semanticOkSubtle: '#E6F4EA',
     semanticWarn: '#D97706',
@@ -38,11 +45,18 @@ export const tokens = {
     textPrimary: '#F8FAFC',
     textSecondary: '#94A3B8',    // Accessible Cool Silver secondary text
     textTertiary: '#64748B',     // Slate tertiary text
-    activeDock: '#F1F5F9',       // Solid Ice-White active pill
-    activeDockText: '#0B1E38',
+    activeDock: 'linear-gradient(135deg, #00C8FF 0%, #007BFF 50%, #0066FF 100%)',
+    activeDockText: '#FFFFFF',
     pillTrack: '#1B2B44',
-    pillActive: '#F1F5F9',
-    pillActiveText: '#0B1E38',
+    pillActive: '#00C8FF',
+    pillActiveText: '#FFFFFF',
+    primary: '#00C8FF',
+    primaryCyan: '#00E5FF',
+    primaryAccent: '#00C8FF',
+    primaryVivid: '#0066FF',
+    primaryAzure: '#0284C7',
+    primaryGradient: 'linear-gradient(135deg, #00C8FF 0%, #007BFF 50%, #0066FF 100%)',
+    primaryText: '#FFFFFF',
     semanticOk: '#34D399',
     semanticOkSubtle: '#064E3B',
     semanticWarn: '#FBBF24',
