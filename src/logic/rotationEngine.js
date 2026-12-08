@@ -302,6 +302,31 @@ export function computeMonthRotation(members, daysConfig, initialQueueOrder, anc
       }
     }
 
+    // 8. Anchor Sunday, Dec 7, 2026 to Kavipriyan (M1) in the active alphabetical cycle,
+    // continuing cleanly to Marudhu (M2) -> Perumal (M5) -> Ponneelan (M4) -> Suryakumar (M3) on Dec 8,
+    // then resetting via advanceQueueAfterWash to full standardOrder (starting with Arun M6).
+    if (day.date === '2026-12-07') {
+      useCycleMode = true;
+      const dec07Cycle = ['m1', 'm2', 'm5', 'm4', 'm3']
+        .map(k => canonicalToActualId.get(k) || k)
+        .filter(id => permanentIds.has(id));
+      if (dec07Cycle.length > 0) {
+        currentQueue = dec07Cycle;
+      }
+    }
+
+    // 9. Ensure Tuesday, Dec 8, 2026 starts with Marudhu (M2) after Kavipriyan (M1) washed on Dec 7,
+    // preserving Suryakumar (M3) in the current cycle before resetting to Arun (M6) -> ...
+    if (day.date === '2026-12-08') {
+      useCycleMode = true;
+      const remainingCycle = ['m2', 'm5', 'm4', 'm3']
+        .map(k => canonicalToActualId.get(k) || k)
+        .filter(id => permanentIds.has(id));
+      if (remainingCycle.length > 0) {
+        currentQueue = remainingCycle;
+      }
+    }
+
     // Optional custom anchor reset
     if (anchorDate && day.date === anchorDate) {
       currentQueue = orderQueueByCanonicalKeys(initialQueueOrder);

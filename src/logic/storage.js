@@ -419,6 +419,19 @@ export const INITIAL_ATTENDANCE_LOGS = [
     remarks: 'Washed by Kavipriyan (Became available in current cycle)',
     markedBy: 'Kavipriyan',
   },
+  {
+    id: 'att-2026-12-07-dinner-1',
+    slotId: '2026-12-07-dinner-1',
+    date: '2026-12-07',
+    meal: 'dinner',
+    slotIndex: 1,
+    memberId: 'm1',
+    memberName: 'Kavipriyan',
+    status: 'present',
+    markedAt: '2026-12-07T21:30:00.000Z',
+    remarks: 'Washed by Kavipriyan',
+    markedBy: 'Kavipriyan',
+  },
 ];
 
 export const INITIAL_ACTIVITY_LOGS = [
@@ -696,6 +709,7 @@ const VERIFIED_HISTORICAL_SLOTS = [
   { date: '2026-11-27', meal: 'dinner', memberKey: 'm2', memberName: 'Marudhu', remarks: 'Washed by Marudhu (Kavipriyan unavailable at cycle start)' },
   { date: '2026-11-29', meal: 'lunch', memberKey: 'm5', memberName: 'Perumal', remarks: 'Washed by Perumal for Lunch (Dinner no food)' },
   { date: '2026-11-30', meal: 'dinner', memberKey: 'm1', memberName: 'Kavipriyan', remarks: 'Washed by Kavipriyan (Became available in current cycle)' },
+  { date: '2026-12-07', meal: 'dinner', memberKey: 'm1', memberName: 'Kavipriyan', remarks: 'Washed by Kavipriyan' },
 ];
 
 const NO_WASH_SLOTS = new Set([

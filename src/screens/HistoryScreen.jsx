@@ -712,6 +712,7 @@ function HistoryScreenContent({
           dinner: null,
         },
         '2026-11-30': { lunch: null, dinner: { id: 'm1', fallback: 'Kavipriyan', code: 'M1' } },
+        '2026-12-07': { lunch: null, dinner: { id: 'm1', fallback: 'Kavipriyan', code: 'M1' } },
       };
 
       const verifiedDay = verifiedHistoricalDays[safeKey];

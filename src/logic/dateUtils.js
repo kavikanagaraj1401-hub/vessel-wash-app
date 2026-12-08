@@ -240,6 +240,17 @@ export function ensureMultiYearCoverage(existingDays = [], targetDateStr) {
     nov30.dinnerEaters = ['m1', 'm2', 'm3', 'm4', 'm5'];
   }
 
+  // Monday, Dec 7, 2026: Kavipriyan (M1) washed dinner
+  const dec07 = updated.find(d => d.date === '2026-12-07');
+  if (dec07 && targetDateStr && targetDateStr > '2026-12-07') {
+    dec07.lunchProvided = false;
+    dec07.lunchEaters = [];
+    dec07.dinnerProvided = true;
+    if (!dec07.dinnerEaters || dec07.dinnerEaters.length === 0) {
+      dec07.dinnerEaters = ['m1', 'm2', 'm3', 'm4', 'm5'];
+    }
+  }
+
   updated.sort((a, b) => a.date.localeCompare(b.date));
   return updated;
 }

@@ -590,7 +590,11 @@ export default function App() {
 
         setAttendanceLogs(logsToSave);
         storage.saveAttendanceLogs(logsToSave);
-        if (!Array.isArray(remote.attendanceLogs) || logsToSave.length !== remote.attendanceLogs.length) {
+        const hasRemoteDec07Kavipriyan = Array.isArray(remote.attendanceLogs) && remote.attendanceLogs.some(
+          l => l && l.date === '2026-12-07' && l.meal === 'dinner' && l.status === 'present' &&
+            (l.memberId === 'm1' || String(l.memberName || '').toLowerCase().includes('kavipriyan'))
+        );
+        if (!Array.isArray(remote.attendanceLogs) || logsToSave.length !== remote.attendanceLogs.length || (actualTodayDateStr > '2026-12-07' && !hasRemoteDec07Kavipriyan)) {
           supabaseService.saveAttendanceLogs(logsToSave).catch(() => {});
         }
 
@@ -610,6 +614,22 @@ export default function App() {
           }).catch(() => {});
         }
 
+        // Ensure Dec 7, 2026 remote attendance_history & washer_activity record Kavipriyan (m1) as washed and Marudhu (m2) next
+        const dec07Wash = (remote.washerActivity || []).find(r => r && r.date === '2026-12-07' && (r.meal === 'dinner' || r.meal_type === 'dinner'));
+        const dec07WashIds = Array.isArray(dec07Wash?.assigned_washer_ids) ? dec07Wash.assigned_washer_ids : [];
+        if (actualTodayDateStr > '2026-12-07' && !dec07WashIds.includes('m1')) {
+          supabaseService.saveAttendanceAndWasherActivity({
+            date: '2026-12-07',
+            meal: 'dinner',
+            isProvided: true,
+            eaters: ['m1', 'm2', 'm3', 'm4', 'm5'],
+            washersCount: 1,
+            assignedSlots: [{ assignedMemberId: 'm1', assignedMemberName: 'Kavipriyan' }],
+            nextWasherId: 'm2',
+            nextWasherName: 'Marudhu',
+          }).catch(() => {});
+        }
+
         // Ensure daysConfig harmonizes with verified wash dates and multi-year coverage rules
         setDaysConfig(prev => {
           const logDates = new Set(logsToSave.map(l => `${l.date}_${l.meal}`));
@@ -618,6 +638,9 @@ export default function App() {
             const hasLunchLog = logDates.has(`${d.date}_lunch`);
             const hasDinnerLog = logDates.has(`${d.date}_dinner`);
             if (d.date === '2026-11-29' && Array.isArray(d.lunchEaters) && d.lunchEaters.includes('m2')) {
+              changed = true;
+            }
+            if (d.date === '2026-12-07' && actualTodayDateStr > '2026-12-07' && !d.dinnerProvided) {
               changed = true;
             }
             if ((hasLunchLog && !d.lunchProvided) || (hasDinnerLog && !d.dinnerProvided)) {
